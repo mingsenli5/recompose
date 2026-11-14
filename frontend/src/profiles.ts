@@ -1,11 +1,11 @@
 import type { Profile } from './services/plan/types'
 
-// Profiles 1-4 from BRIEF.md. Profiles 5-6 come in feature 17.
+// The 4 access profiles from BRIEF.md.
 export const PROFILES: { id: Profile; label: string }[] = [
-  { id: 'powerchair', label: 'Powerchair / scooter user' },
-  { id: 'manual_wheelchair', label: 'Manual wheelchair user' },
-  { id: 'walking_aid', label: 'Walking aid user' },
-  { id: 'limited_energy', label: 'Limited energy / chronic pain' },
+  { id: 'wheelchair', label: 'Wheelchair user' },
+  { id: 'walking_limited_energy', label: 'Walking aid / limited energy' },
+  { id: 'blind_low_vision', label: 'Blind / low vision' },
+  { id: 'sensory', label: 'Sensory / noise sensitive' },
 ]
 
 // The chosen profile is health information, so it's saved only in this browser, never sent

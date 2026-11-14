@@ -1,6 +1,6 @@
 // The shape of a plan request and a plan. Must match backend/src/backend/schemas.py.
 
-export type Profile = 'powerchair' | 'manual_wheelchair' | 'walking_aid' | 'limited_energy'
+export type Profile = 'wheelchair' | 'walking_limited_energy' | 'blind_low_vision' | 'sensory'
 
 export type PlanRequest = {
   profile: Profile

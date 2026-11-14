@@ -7,8 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
-# Profiles 1-4 from BRIEF.md. Profiles 5-6 come later (feature 17).
-Profile = Literal["powerchair", "manual_wheelchair", "walking_aid", "limited_energy"]
+# The 4 access profiles from BRIEF.md.
+Profile = Literal["wheelchair", "walking_limited_energy", "blind_low_vision", "sensory"]
 
 
 class PlanRequest(BaseModel):

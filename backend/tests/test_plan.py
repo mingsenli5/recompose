@@ -7,7 +7,7 @@ Run from the backend folder:
 from backend.planner import get_planner
 from backend.schemas import Plan, Score
 
-REQUEST = {"profile": "manual_wheelchair", "text": "Coffee near the cathedral, then the library, station by 4"}
+REQUEST = {"profile": "wheelchair", "text": "Coffee near the cathedral, then the library, station by 4"}
 
 
 def test_plan_has_stops_route_and_score(client):
@@ -22,13 +22,13 @@ def test_plan_has_stops_route_and_score(client):
 
 
 def test_profile_and_text_come_back(client):
-    plan = client.post("/api/plan", json={"profile": "walking_aid", "text": "  library  "}).json()
-    assert plan["profile"] == "walking_aid"
+    plan = client.post("/api/plan", json={"profile": "blind_low_vision", "text": "  library  "}).json()
+    assert plan["profile"] == "blind_low_vision"
     assert plan["request_text"] == "library"  # spaces at the ends removed
 
 
 def test_empty_text_is_refused(client):
-    response = client.post("/api/plan", json={"profile": "walking_aid", "text": "   "})
+    response = client.post("/api/plan", json={"profile": "sensory", "text": "   "})
     assert response.status_code == 422
 
 
