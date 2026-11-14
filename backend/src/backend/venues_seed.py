@@ -37,7 +37,7 @@ ITEM_MEANINGS = {
     "ramp_or_lift": "a ramp or lift wherever the level changes inside (not_shown if the photos show only one level)",
     "level_floor": "floors without steps, slopes or trip hazards",
     "handrails": "handrails beside steps and ramps",
-    "accessible_toilet": "a toilet with grab rails and room for a wheelchair",
+    "accessible_toilet": "a toilet with grab rails and room for a wheelchair (one ordinary toilet doesn't show there's none)",
     "seating": "somewhere to sit down",
     "seats_with_armrests": "at least some seats with armrests (harder to stand up from without them)",
     "lowered_counter": "a lowered section of counter, or payment a wheelchair user can reach",
@@ -45,7 +45,7 @@ ITEM_MEANINGS = {
     "good_contrast": "contrast that helps low vision: marked step edges, marked glass doors, doors that stand out from walls",
     "clear_signs": "large, clear, easy-to-read signs",
     "tactile_or_braille_signs": "raised letters or Braille on signs (cant_tell unless clearly visible close up)",
-    "tactile_paving": "bumpy tactile paving at crossings, steps or platform edges",
+    "tactile_paving": "bumpy tactile paving outdoors: at crossings, outside steps and platform edges (not expected on indoor stairs)",
     "quiet": "a quiet place (photos can't hear: cant_tell unless there is a clear clue, e.g. a busy road at the door; name the clue)",
 }
 assert set(ITEM_MEANINGS) == set(CHECKLIST_ITEMS), "every checklist item needs a meaning, and no extras"
@@ -61,6 +61,9 @@ For each checklist item answer exactly one of:
   "no"         clearly a problem in the photos
   "cant_tell"  the photos show it, but can't prove it (e.g. Braille, how heavy a door is, lighting with the lights off)
   "not_shown"  no photo shows that part of the place
+"no" is about the WHOLE PLACE: answer it only when the photos show the place lacks the thing.
+If they show just one example that falls short (e.g. one ordinary toilet), the place may still have
+a good one elsewhere: answer "cant_tell" and say what you saw.
 Give a short reason, and the numbers of the photos that show it.
 
 Checklist items:

@@ -59,6 +59,7 @@ def test_the_instructions_carry_every_item_and_the_lessons_from_the_photo_test()
     assert "ALL its photos together" in INSTRUCTIONS  # the TLC's stairs and lift
     assert "Braille" in INSTRUCTIONS and "cant_tell" in INSTRUCTIONS
     assert "seats_with_armrests" in INSTRUCTIONS
+    assert "WHOLE PLACE" in INSTRUCTIONS  # one ordinary toilet isn't "no accessible toilet" (TLC run 1)
 
 
 def test_photo_numbers_become_file_names_and_the_result_loads(venues_dir):
