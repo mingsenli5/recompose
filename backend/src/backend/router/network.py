@@ -1,4 +1,4 @@
-"""Feature 4, step 5: save the finished path network, and load it for the router (feature 5).
+"""Feature 4, step 5 (bench_m added in feature 5): save the finished path network, and load it for the router (feature 5).
 
 What each piece of path carries (besides OpenStreetMap's own tags, like highway and surface):
     length            metres
@@ -6,6 +6,7 @@ What each piece of path carries (besides OpenStreetMap's own tags, like highway 
     slope_measured_m  how long the stretch the slope was measured over is
     slope_sure        True if we trust the slope (✅), False if not (🟡)
     busy_road_m       metres to the nearest busy road (busy_roads.py)
+    bench_m           metres to the nearest bench or picnic table (benches.py)
 And each point: elevation (after the bridge fix), elevation_raw (before it), and any
 crossing tags (tactile_paving, traffic_signals:sound, traffic_signals:vibration, ...).
 """
@@ -26,7 +27,7 @@ def true_false(text: str) -> bool:
 
 
 NODE_TYPES = {"elevation_raw": float}
-EDGE_TYPES = {"slope_measured_m": float, "slope_sure": true_false, "busy_road_m": float}
+EDGE_TYPES = {"slope_measured_m": float, "slope_sure": true_false, "busy_road_m": float, "bench_m": float}
 
 
 def save_network(graph: nx.MultiDiGraph, path: Path = NETWORK_FILE) -> None:

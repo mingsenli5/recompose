@@ -14,6 +14,7 @@ from pathlib import Path
 import networkx as nx
 import osmnx as ox
 
+from backend.router.benches import add_bench_distance, load_or_download_facilities
 from backend.router.busy_roads import BUSY_ROAD_TYPES, add_busy_road_distance
 from backend.router.heights import add_heights, bridge_report, fix_bridges
 from backend.router.network import NETWORK_FILE, load_network, save_network
@@ -28,6 +29,7 @@ DISTANCE_M = 1500
 DATA = Path(__file__).resolve().parents[3] / "data"  # backend/data/
 RAW_PATHS_FILE = DATA / "raw_paths.graphml"
 RAW_HEIGHTS_FILE = DATA / "raw_heights.json"
+RAW_FACILITIES_FILE = DATA / "raw_facilities.json"  # benches and toilets (feature 5; feature 6 reuses it)
 
 # OpenStreetMap tags kept on each piece of path (steps, slope, surface, bridges, crossings).
 PATH_TAGS = [
@@ -119,6 +121,17 @@ def busy_report(graph: nx.MultiDiGraph) -> None:
             print(f"  {name:16s} nearest {min(found):5.0f} m, furthest {max(found):5.0f} m")
 
 
+def bench_report(graph: nx.MultiDiGraph, facilities: list[dict]) -> None:
+    """Print how many benches and toilets there are, and how much of the network is near a bench."""
+    kinds = Counter(f["kind"] for f in facilities)
+    toilets = Counter(f["wheelchair"] or "unknown" for f in facilities if f["kind"] == "toilets")
+    print(f"Benches: {kinds['bench']}  Picnic tables: {kinds['picnic_table']}  "
+          f"Toilets: {kinds['toilets']} (wheelchair: {dict(toilets)})")
+    bands = Counter("under 50 m" if d["bench_m"] < 50 else "50-150 m" if d["bench_m"] < 150 else "over 150 m"
+                    for _, _, d in graph.edges(data=True))
+    print(f"Paths by distance from a bench: {dict(bands)}")
+
+
 if __name__ == "__main__":
     graph = load_or_download_paths()
     crossing_report(graph)
@@ -143,7 +156,12 @@ if __name__ == "__main__":
     add_busy_road_distance(graph)
     busy_report(graph)
 
-    # Step 5: save, then load it back the way the router will (network.py).
+    # Step 5: distance to the nearest bench (benches.py), for the Walking aid / limited energy profile.
+    facilities = load_or_download_facilities(RAW_FACILITIES_FILE, CENTRE, DISTANCE_M)
+    add_bench_distance(graph, facilities)
+    bench_report(graph, facilities)
+
+    # Step 6: save, then load it back the way the router will (network.py).
     save_network(graph)
     start = time.perf_counter()
     loaded = load_network()

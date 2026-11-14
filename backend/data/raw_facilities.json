@@ -1,0 +1,2978 @@
+[
+ {
+  "kind": "bench",
+  "osm": "node/287828380",
+  "lat": 54.7746939,
+  "lon": -1.5838373,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/291372849",
+  "lat": 54.7700579,
+  "lon": -1.5776264,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/304306283",
+  "lat": 54.7719491,
+  "lon": -1.580778,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/304308583",
+  "lat": 54.7667514,
+  "lon": -1.5920089,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/304310843",
+  "lat": 54.7654677,
+  "lon": -1.5832928,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/304310860",
+  "lat": 54.765422,
+  "lon": -1.583345,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/309783395",
+  "lat": 54.7701747,
+  "lon": -1.5705677,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/309783524",
+  "lat": 54.7703997,
+  "lon": -1.5704892,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/309783585",
+  "lat": 54.7708072,
+  "lon": -1.5704293,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/309783737",
+  "lat": 54.7709508,
+  "lon": -1.570292,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/309785218",
+  "lat": 54.7762234,
+  "lon": -1.5735879,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355846405",
+  "lat": 54.7758818,
+  "lon": -1.5723051,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355846410",
+  "lat": 54.7759263,
+  "lon": -1.5722708,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355848044",
+  "lat": 54.7707527,
+  "lon": -1.5742535,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355849913",
+  "lat": 54.7698683,
+  "lon": -1.5790805,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355850256",
+  "lat": 54.7715003,
+  "lon": -1.5783304,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355850396",
+  "lat": 54.7711396,
+  "lon": -1.5784485,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355850397",
+  "lat": 54.7711022,
+  "lon": -1.5783847,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355850493",
+  "lat": 54.7713927,
+  "lon": -1.5789788,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355850681",
+  "lat": 54.7742502,
+  "lon": -1.5773119,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/355851068",
+  "lat": 54.7727304,
+  "lon": -1.5780201,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/356495531",
+  "lat": 54.7653676,
+  "lon": -1.5709607,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/356511159",
+  "lat": 54.7641494,
+  "lon": -1.5674416,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/361643050",
+  "lat": 54.7817978,
+  "lon": -1.5548814,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/363790953",
+  "lat": 54.7642363,
+  "lon": -1.5751101,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385605415",
+  "lat": 54.7838756,
+  "lon": -1.581849,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385605710",
+  "lat": 54.7842859,
+  "lon": -1.5815432,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385605745",
+  "lat": 54.784235,
+  "lon": -1.5819544,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385605988",
+  "lat": 54.7840389,
+  "lon": -1.5808191,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385605989",
+  "lat": 54.7840686,
+  "lon": -1.5808276,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385605990",
+  "lat": 54.784133,
+  "lon": -1.5809736,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385606888",
+  "lat": 54.7841924,
+  "lon": -1.5805101,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385607118",
+  "lat": 54.7842122,
+  "lon": -1.5810937,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385607395",
+  "lat": 54.7840538,
+  "lon": -1.5824413,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385608402",
+  "lat": 54.7837172,
+  "lon": -1.581128,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385608404",
+  "lat": 54.7837367,
+  "lon": -1.5813638,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/385608418",
+  "lat": 54.7837321,
+  "lon": -1.5812482,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/391426661",
+  "lat": 54.7795131,
+  "lon": -1.5772154,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/391426664",
+  "lat": 54.7789214,
+  "lon": -1.577444,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441771168",
+  "lat": 54.7852993,
+  "lon": -1.5779048,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441775029",
+  "lat": 54.7861535,
+  "lon": -1.5773625,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441775085",
+  "lat": 54.7874057,
+  "lon": -1.5779804,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441791246",
+  "lat": 54.785624,
+  "lon": -1.5791477,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441791270",
+  "lat": 54.7858467,
+  "lon": -1.5786413,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441792347",
+  "lat": 54.7874211,
+  "lon": -1.5806888,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/441792390",
+  "lat": 54.7874891,
+  "lon": -1.5795484,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/922657768",
+  "lat": 54.7787756,
+  "lon": -1.5580761,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/922658495",
+  "lat": 54.7786993,
+  "lon": -1.5583843,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/922658893",
+  "lat": 54.7787451,
+  "lon": -1.5581882,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/922658994",
+  "lat": 54.7787999,
+  "lon": -1.5579967,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/950794960",
+  "lat": 54.7787458,
+  "lon": -1.568642,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/961472707",
+  "lat": 54.7703014,
+  "lon": -1.5705463,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/961473163",
+  "lat": 54.7703681,
+  "lon": -1.5705375,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/999670761",
+  "lat": 54.7730786,
+  "lon": -1.5710312,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1000255368",
+  "lat": 54.7736215,
+  "lon": -1.5712617,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1000255521",
+  "lat": 54.7737775,
+  "lon": -1.5713458,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1000255560",
+  "lat": 54.7705452,
+  "lon": -1.5683509,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1000255938",
+  "lat": 54.773541,
+  "lon": -1.5712126,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1000256420",
+  "lat": 54.7734058,
+  "lon": -1.5711172,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1000256428",
+  "lat": 54.7689958,
+  "lon": -1.5675702,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/1202361951",
+  "lat": 54.7764506,
+  "lon": -1.5735954,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1237361451",
+  "lat": 54.7772987,
+  "lon": -1.5753082,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1237361547",
+  "lat": 54.7773146,
+  "lon": -1.5753729,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1246876517",
+  "lat": 54.7760753,
+  "lon": -1.5839518,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1246876551",
+  "lat": 54.7761604,
+  "lon": -1.5842559,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1246876768",
+  "lat": 54.7749734,
+  "lon": -1.5839648,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1246876832",
+  "lat": 54.7760275,
+  "lon": -1.5796822,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1246877302",
+  "lat": 54.7749462,
+  "lon": -1.5839591,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1246877305",
+  "lat": 54.7759725,
+  "lon": -1.584041,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/1384426987",
+  "lat": 54.7773702,
+  "lon": -1.5763785,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1401062296",
+  "lat": 54.7690247,
+  "lon": -1.5794498,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785268",
+  "lat": 54.7768263,
+  "lon": -1.5758929,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785327",
+  "lat": 54.7769241,
+  "lon": -1.5759094,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785338",
+  "lat": 54.7769323,
+  "lon": -1.5755096,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785383",
+  "lat": 54.776976,
+  "lon": -1.5758761,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785389",
+  "lat": 54.7769788,
+  "lon": -1.5754651,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785443",
+  "lat": 54.7770192,
+  "lon": -1.5754684,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785471",
+  "lat": 54.7770412,
+  "lon": -1.5758129,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785498",
+  "lat": 54.7770978,
+  "lon": -1.5757447,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785506",
+  "lat": 54.7770998,
+  "lon": -1.5754285,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785548",
+  "lat": 54.7771564,
+  "lon": -1.5754069,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785552",
+  "lat": 54.7771708,
+  "lon": -1.5756848,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785568",
+  "lat": 54.7772437,
+  "lon": -1.5756249,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785569",
+  "lat": 54.7772543,
+  "lon": -1.5753303,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785578",
+  "lat": 54.7772543,
+  "lon": -1.5754202,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1574785581",
+  "lat": 54.7772908,
+  "lon": -1.57553,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/1744778413",
+  "lat": 54.7796943,
+  "lon": -1.5893439,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/2134215762",
+  "lat": 54.7703213,
+  "lon": -1.591306,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/2134215763",
+  "lat": 54.7703303,
+  "lon": -1.5912563,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/2134215769",
+  "lat": 54.7703521,
+  "lon": -1.5912563,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/2134215773",
+  "lat": 54.7703659,
+  "lon": -1.5912793,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/2139431434",
+  "lat": 54.7759478,
+  "lon": -1.5672708,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/2478943029",
+  "lat": 54.7714171,
+  "lon": -1.5545108,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/2478943032",
+  "lat": 54.7714227,
+  "lon": -1.554437,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/3455786645",
+  "lat": 54.777127,
+  "lon": -1.587163,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/3455786647",
+  "lat": 54.7771439,
+  "lon": -1.5871888,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4163515194",
+  "lat": 54.767594,
+  "lon": -1.5726163,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4163515195",
+  "lat": 54.7675573,
+  "lon": -1.5725026,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4163515196",
+  "lat": 54.7676322,
+  "lon": -1.5724048,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4163515197",
+  "lat": 54.767576,
+  "lon": -1.5723082,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4163515203",
+  "lat": 54.7675146,
+  "lon": -1.5723919,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4167747993",
+  "lat": 54.7706793,
+  "lon": -1.5802709,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4174343691",
+  "lat": 54.7725022,
+  "lon": -1.5773935,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4174897781",
+  "lat": 54.771784,
+  "lon": -1.5753765,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4174897782",
+  "lat": 54.7718072,
+  "lon": -1.5753455,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4174897783",
+  "lat": 54.7717688,
+  "lon": -1.5754029,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4174897784",
+  "lat": 54.7717516,
+  "lon": -1.5754498,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/4174897785",
+  "lat": 54.7718461,
+  "lon": -1.5751934,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/4176438275",
+  "lat": 54.7714293,
+  "lon": -1.5751976,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4178350104",
+  "lat": 54.7743776,
+  "lon": -1.5779015,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4178357990",
+  "lat": 54.7716202,
+  "lon": -1.5789659,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4178842209",
+  "lat": 54.7749257,
+  "lon": -1.5777451,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4178842210",
+  "lat": 54.773575,
+  "lon": -1.5781396,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4178842216",
+  "lat": 54.7716181,
+  "lon": -1.5785244,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/4191565791",
+  "lat": 54.7717477,
+  "lon": -1.5751332,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4197345800",
+  "lat": 54.7713523,
+  "lon": -1.5942225,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4197348916",
+  "lat": 54.7710253,
+  "lon": -1.5804095,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4197361200",
+  "lat": 54.7712808,
+  "lon": -1.5942252,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4198574058",
+  "lat": 54.7727971,
+  "lon": -1.5764163,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4198662781",
+  "lat": 54.772877,
+  "lon": -1.576944,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4198662782",
+  "lat": 54.772805,
+  "lon": -1.5769145,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4198662783",
+  "lat": 54.772839,
+  "lon": -1.5769088,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4198662784",
+  "lat": 54.7728757,
+  "lon": -1.5769077,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319935",
+  "lat": 54.7724902,
+  "lon": -1.5798045,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319936",
+  "lat": 54.7724927,
+  "lon": -1.5798469,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319937",
+  "lat": 54.7725475,
+  "lon": -1.5798484,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319939",
+  "lat": 54.7730124,
+  "lon": -1.5796847,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319940",
+  "lat": 54.773294,
+  "lon": -1.579456,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319942",
+  "lat": 54.7738066,
+  "lon": -1.5791974,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4200319944",
+  "lat": 54.7799245,
+  "lon": -1.5770258,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204695691",
+  "lat": 54.7785128,
+  "lon": -1.5775892,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204704593",
+  "lat": 54.7774703,
+  "lon": -1.576378,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204710791",
+  "lat": 54.7790499,
+  "lon": -1.5774161,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204710792",
+  "lat": 54.7797509,
+  "lon": -1.5771209,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204710793",
+  "lat": 54.779625,
+  "lon": -1.5764711,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204715193",
+  "lat": 54.7796015,
+  "lon": -1.5771876,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204723391",
+  "lat": 54.7725769,
+  "lon": -1.5798445,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204723392",
+  "lat": 54.7782525,
+  "lon": -1.5776816,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204723394",
+  "lat": 54.7791826,
+  "lon": -1.5773595,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204723397",
+  "lat": 54.7705923,
+  "lon": -1.5787713,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204729990",
+  "lat": 54.7768058,
+  "lon": -1.5782234,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204729992",
+  "lat": 54.7783826,
+  "lon": -1.5776378,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204729997",
+  "lat": 54.7752615,
+  "lon": -1.5776344,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204730090",
+  "lat": 54.779714,
+  "lon": -1.5764231,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204730191",
+  "lat": 54.7748959,
+  "lon": -1.5787578,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204730490",
+  "lat": 54.7793582,
+  "lon": -1.5772837,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/4204730496",
+  "lat": 54.7777208,
+  "lon": -1.5763022,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4204730689",
+  "lat": 54.7777531,
+  "lon": -1.5764721,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207725629",
+  "lat": 54.7768957,
+  "lon": -1.5722203,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207725630",
+  "lat": 54.7769371,
+  "lon": -1.5702472,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887595",
+  "lat": 54.7762058,
+  "lon": -1.5736201,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887596",
+  "lat": 54.7761918,
+  "lon": -1.5736453,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887631",
+  "lat": 54.7758749,
+  "lon": -1.5669734,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887633",
+  "lat": 54.7758654,
+  "lon": -1.566912,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887634",
+  "lat": 54.7758797,
+  "lon": -1.5668683,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887635",
+  "lat": 54.7759022,
+  "lon": -1.5668589,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887637",
+  "lat": 54.7759485,
+  "lon": -1.5668494,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887638",
+  "lat": 54.7757714,
+  "lon": -1.5657527,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887639",
+  "lat": 54.775734,
+  "lon": -1.5655154,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887640",
+  "lat": 54.7757013,
+  "lon": -1.5653077,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887641",
+  "lat": 54.7756427,
+  "lon": -1.5648532,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887642",
+  "lat": 54.775608,
+  "lon": -1.5646336,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887643",
+  "lat": 54.7758778,
+  "lon": -1.5664269,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887645",
+  "lat": 54.7758373,
+  "lon": -1.5662001,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887650",
+  "lat": 54.7753968,
+  "lon": -1.5624615,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887651",
+  "lat": 54.7754137,
+  "lon": -1.562401,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887652",
+  "lat": 54.7753851,
+  "lon": -1.5623698,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887831",
+  "lat": 54.7763871,
+  "lon": -1.5659382,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4207887832",
+  "lat": 54.7764849,
+  "lon": -1.5667445,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/4207887837",
+  "lat": 54.7765671,
+  "lon": -1.5707384,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4209665066",
+  "lat": 54.7716527,
+  "lon": -1.5547898,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4209665067",
+  "lat": 54.771156,
+  "lon": -1.5547219,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4211260191",
+  "lat": 54.7818261,
+  "lon": -1.5714027,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4211272589",
+  "lat": 54.7819532,
+  "lon": -1.5692049,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4211272789",
+  "lat": 54.7813368,
+  "lon": -1.5737847,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4258535939",
+  "lat": 54.7795107,
+  "lon": -1.5836121,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/4418251867",
+  "lat": 54.7804842,
+  "lon": -1.5829038,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4586775490",
+  "lat": 54.7655656,
+  "lon": -1.5804332,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4586777473",
+  "lat": 54.7650582,
+  "lon": -1.5797335,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4586777474",
+  "lat": 54.7650393,
+  "lon": -1.5798211,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4715105891",
+  "lat": 54.7848872,
+  "lon": -1.5900873,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4727726174",
+  "lat": 54.7806404,
+  "lon": -1.5973951,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4732229059",
+  "lat": 54.7724868,
+  "lon": -1.5930323,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4836727610",
+  "lat": 54.7811639,
+  "lon": -1.5835145,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4899676807",
+  "lat": 54.7834183,
+  "lon": -1.5857161,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/4909667813",
+  "lat": 54.7835924,
+  "lon": -1.5568104,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5141827821",
+  "lat": 54.7858087,
+  "lon": -1.5786722,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5141827822",
+  "lat": 54.7821136,
+  "lon": -1.582823,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5275406717",
+  "lat": 54.7855445,
+  "lon": -1.5861948,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5275406718",
+  "lat": 54.7856707,
+  "lon": -1.5863334,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5275406719",
+  "lat": 54.7856298,
+  "lon": -1.5866908,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5275417333",
+  "lat": 54.7845439,
+  "lon": -1.5836818,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5473716639",
+  "lat": 54.7749287,
+  "lon": -1.5772983,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5473720885",
+  "lat": 54.7738493,
+  "lon": -1.5768805,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5473722035",
+  "lat": 54.7739257,
+  "lon": -1.5768181,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5473722036",
+  "lat": 54.7738792,
+  "lon": -1.5766584,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5514562971",
+  "lat": 54.7718402,
+  "lon": -1.5807608,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5514563341",
+  "lat": 54.772139,
+  "lon": -1.5807246,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5531558855",
+  "lat": 54.7757115,
+  "lon": -1.5801603,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5540828180",
+  "lat": 54.7773885,
+  "lon": -1.5844733,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5643729275",
+  "lat": 54.7773415,
+  "lon": -1.5620372,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5659462761",
+  "lat": 54.7775445,
+  "lon": -1.5664766,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/5659462762",
+  "lat": 54.7775445,
+  "lon": -1.5665437,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/6389317123",
+  "lat": 54.7745812,
+  "lon": -1.5962892,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/6412718959",
+  "lat": 54.7719794,
+  "lon": -1.5720555,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/6602767285",
+  "lat": 54.7844817,
+  "lon": -1.5963797,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/6875509853",
+  "lat": 54.7768696,
+  "lon": -1.5729322,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "bench",
+  "osm": "node/6932742341",
+  "lat": 54.7654048,
+  "lon": -1.5832865,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7022536847",
+  "lat": 54.7746822,
+  "lon": -1.5549275,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7294449426",
+  "lat": 54.7638492,
+  "lon": -1.5723518,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7294449429",
+  "lat": 54.7638156,
+  "lon": -1.5720347,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449431",
+  "lat": 54.7638744,
+  "lon": -1.5725523,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449432",
+  "lat": 54.7638612,
+  "lon": -1.5724759,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449433",
+  "lat": 54.7638442,
+  "lon": -1.572378,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449434",
+  "lat": 54.7638295,
+  "lon": -1.5722787,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449435",
+  "lat": 54.7638179,
+  "lon": -1.5721822,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449436",
+  "lat": 54.7638148,
+  "lon": -1.5720709,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449437",
+  "lat": 54.7638094,
+  "lon": -1.5719609,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449438",
+  "lat": 54.7638016,
+  "lon": -1.5718402,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/7294449439",
+  "lat": 54.7638016,
+  "lon": -1.5717369,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7306766574",
+  "lat": 54.7647611,
+  "lon": -1.5720668,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7330192565",
+  "lat": 54.7802327,
+  "lon": -1.5826358,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7399677930",
+  "lat": 54.7844856,
+  "lon": -1.5836956,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7399677931",
+  "lat": 54.7844972,
+  "lon": -1.5836044,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7468293524",
+  "lat": 54.7894897,
+  "lon": -1.5790493,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7596496899",
+  "lat": 54.7724075,
+  "lon": -1.5944948,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7598917698",
+  "lat": 54.7789689,
+  "lon": -1.5768211,
+  "name": "Lightbenches",
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7658780982",
+  "lat": 54.7899358,
+  "lon": -1.5783459,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7714503420",
+  "lat": 54.78072,
+  "lon": -1.5801309,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7775622912",
+  "lat": 54.7814111,
+  "lon": -1.5835485,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7775622922",
+  "lat": 54.7855077,
+  "lon": -1.5866039,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7775622923",
+  "lat": 54.7857308,
+  "lon": -1.5865401,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7775622924",
+  "lat": 54.7857188,
+  "lon": -1.5865781,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7830588533",
+  "lat": 54.773971,
+  "lon": -1.5764685,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7841011315",
+  "lat": 54.7768751,
+  "lon": -1.575832,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/7985712315",
+  "lat": 54.7791197,
+  "lon": -1.5835199,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/8112515965",
+  "lat": 54.7801159,
+  "lon": -1.5840704,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8112515970",
+  "lat": 54.7802114,
+  "lon": -1.5840389,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8112515971",
+  "lat": 54.7802381,
+  "lon": -1.5840409,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/8119156413",
+  "lat": 54.7763866,
+  "lon": -1.5736031,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/8119156414",
+  "lat": 54.7764056,
+  "lon": -1.5736185,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8361994584",
+  "lat": 54.7640539,
+  "lon": -1.5724061,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8361994585",
+  "lat": 54.7641425,
+  "lon": -1.5720937,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8406488254",
+  "lat": 54.7743526,
+  "lon": -1.5567005,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8521946704",
+  "lat": 54.7705443,
+  "lon": -1.5685987,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8558086191",
+  "lat": 54.7770375,
+  "lon": -1.572154,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/8589858091",
+  "lat": 54.775571,
+  "lon": -1.5892974,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/8608924950",
+  "lat": 54.7690534,
+  "lon": -1.591761,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/8608924951",
+  "lat": 54.7689942,
+  "lon": -1.591767,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8608924952",
+  "lat": 54.7689822,
+  "lon": -1.5913519,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/8765909197",
+  "lat": 54.7803951,
+  "lon": -1.582907,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/8765909199",
+  "lat": 54.7803066,
+  "lon": -1.5828795,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8778837408",
+  "lat": 54.7753954,
+  "lon": -1.5629433,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8778857629",
+  "lat": 54.7755597,
+  "lon": -1.5642288,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8839649403",
+  "lat": 54.7800069,
+  "lon": -1.5831363,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8839649404",
+  "lat": 54.7800297,
+  "lon": -1.5831001,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8839649405",
+  "lat": 54.7800459,
+  "lon": -1.5830465,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8839649408",
+  "lat": 54.780445,
+  "lon": -1.5832912,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8839649409",
+  "lat": 54.7803568,
+  "lon": -1.5832584,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8839649410",
+  "lat": 54.7802563,
+  "lon": -1.5832503,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8968863293",
+  "lat": 54.7736154,
+  "lon": -1.5827572,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8968863294",
+  "lat": 54.7735791,
+  "lon": -1.582814,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8983897038",
+  "lat": 54.784573,
+  "lon": -1.5840456,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8988502601",
+  "lat": 54.7761256,
+  "lon": -1.5599956,
+  "name": "Pelaw Wood",
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8996917152",
+  "lat": 54.7792649,
+  "lon": -1.5838679,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/8996917156",
+  "lat": 54.7792136,
+  "lon": -1.5840345,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/9272106467",
+  "lat": 54.7768503,
+  "lon": -1.571806,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/9272806559",
+  "lat": 54.7726462,
+  "lon": -1.5614131,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/9272806560",
+  "lat": 54.7726694,
+  "lon": -1.5614788,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/9272806561",
+  "lat": 54.7726895,
+  "lon": -1.5615419,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/9272806562",
+  "lat": 54.7727119,
+  "lon": -1.5616076,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/9897353255",
+  "lat": 54.7751747,
+  "lon": -1.5685099,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/10212547454",
+  "lat": 54.7790122,
+  "lon": -1.5818596,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "bench",
+  "osm": "node/10269396836",
+  "lat": 54.776686,
+  "lon": -1.5784927,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/10269396837",
+  "lat": 54.7767231,
+  "lon": -1.5784787,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/10269396840",
+  "lat": 54.7767713,
+  "lon": -1.5782762,
+  "name": null,
+  "wheelchair": "no"
+ },
+ {
+  "kind": "bench",
+  "osm": "node/10652854739",
+  "lat": 54.777509,
+  "lon": -1.5978134,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/11071722364",
+  "lat": 54.7644268,
+  "lon": -1.5706775,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/11071722365",
+  "lat": 54.7645386,
+  "lon": -1.5706681,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11071850540",
+  "lat": 54.770542,
+  "lon": -1.572201,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/11102527651",
+  "lat": 54.7665267,
+  "lon": -1.5745687,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/11102527652",
+  "lat": 54.7665251,
+  "lon": -1.574619,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033364",
+  "lat": 54.7684073,
+  "lon": -1.5721162,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033365",
+  "lat": 54.7683839,
+  "lon": -1.5721009,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033366",
+  "lat": 54.7683664,
+  "lon": -1.5720856,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033367",
+  "lat": 54.7683481,
+  "lon": -1.5720686,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033368",
+  "lat": 54.7683319,
+  "lon": -1.5720424,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033369",
+  "lat": 54.7684343,
+  "lon": -1.5722444,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033370",
+  "lat": 54.7684226,
+  "lon": -1.5722773,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/11167033371",
+  "lat": 54.7684086,
+  "lon": -1.5723063,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/11241881946",
+  "lat": 54.7736889,
+  "lon": -1.5743554,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/11650346342",
+  "lat": 54.7782975,
+  "lon": -1.574965,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/11688691692",
+  "lat": 54.7774351,
+  "lon": -1.5818797,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/12003242086",
+  "lat": 54.7807378,
+  "lon": -1.5838042,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/12063074163",
+  "lat": 54.7789583,
+  "lon": -1.5809181,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/12063074164",
+  "lat": 54.7788714,
+  "lon": -1.5810244,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/12592991653",
+  "lat": 54.782575,
+  "lon": -1.5747343,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/12641775522",
+  "lat": 54.7639757,
+  "lon": -1.5811796,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/12901471918",
+  "lat": 54.7801268,
+  "lon": -1.5760578,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574433237",
+  "lat": 54.7799742,
+  "lon": -1.5819616,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574437313",
+  "lat": 54.7799311,
+  "lon": -1.5819489,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574437972",
+  "lat": 54.7799646,
+  "lon": -1.5819009,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574443016",
+  "lat": 54.7799511,
+  "lon": -1.5819243,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574443017",
+  "lat": 54.7800077,
+  "lon": -1.5819994,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574443260",
+  "lat": 54.7800234,
+  "lon": -1.5819757,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574445333",
+  "lat": 54.7799692,
+  "lon": -1.5820391,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574445334",
+  "lat": 54.7799948,
+  "lon": -1.581947,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574448822",
+  "lat": 54.7799918,
+  "lon": -1.5820163,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574449624",
+  "lat": 54.7798503,
+  "lon": -1.5816897,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574457492",
+  "lat": 54.7799786,
+  "lon": -1.5818858,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574464038",
+  "lat": 54.7801355,
+  "lon": -1.58137,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574472262",
+  "lat": 54.7799248,
+  "lon": -1.581594,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574472904",
+  "lat": 54.7799716,
+  "lon": -1.5820628,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574475909",
+  "lat": 54.7800349,
+  "lon": -1.5814735,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574476653",
+  "lat": 54.7799644,
+  "lon": -1.581547,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574478894",
+  "lat": 54.7796909,
+  "lon": -1.5818813,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574483782",
+  "lat": 54.7797305,
+  "lon": -1.5818341,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574484023",
+  "lat": 54.7800994,
+  "lon": -1.581404,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574484024",
+  "lat": 54.7800103,
+  "lon": -1.5814981,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574484427",
+  "lat": 54.7801799,
+  "lon": -1.5813295,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574485444",
+  "lat": 54.7798883,
+  "lon": -1.5816433,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574485445",
+  "lat": 54.779806,
+  "lon": -1.5817453,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574489425",
+  "lat": 54.7797653,
+  "lon": -1.5817905,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574495021",
+  "lat": 54.7802058,
+  "lon": -1.581292,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13574504367",
+  "lat": 54.7799092,
+  "lon": -1.5817744,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589692082",
+  "lat": 54.7782579,
+  "lon": -1.5755432,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589719841",
+  "lat": 54.7782402,
+  "lon": -1.5755825,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589719842",
+  "lat": 54.7782308,
+  "lon": -1.5755671,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589725936",
+  "lat": 54.7782465,
+  "lon": -1.5755168,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589737718",
+  "lat": 54.7782393,
+  "lon": -1.5755388,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589738725",
+  "lat": 54.7782353,
+  "lon": -1.5755995,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589740412",
+  "lat": 54.7782229,
+  "lon": -1.5755789,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13589754309",
+  "lat": 54.7782188,
+  "lon": -1.5755335,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13589817142",
+  "lat": 54.7766726,
+  "lon": -1.5741931,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590243290",
+  "lat": 54.7766715,
+  "lon": -1.5742452,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590521365",
+  "lat": 54.7780757,
+  "lon": -1.5750845,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590525646",
+  "lat": 54.7780479,
+  "lon": -1.5751356,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590527724",
+  "lat": 54.7780907,
+  "lon": -1.5750522,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590535719",
+  "lat": 54.7770166,
+  "lon": -1.5757311,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590539220",
+  "lat": 54.7770189,
+  "lon": -1.5755694,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590540283",
+  "lat": 54.7770193,
+  "lon": -1.5756488,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13590631203",
+  "lat": 54.7763414,
+  "lon": -1.5786184,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/13590631204",
+  "lat": 54.7765138,
+  "lon": -1.5786163,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13590649201",
+  "lat": 54.7772923,
+  "lon": -1.5780052,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "picnic_table",
+  "osm": "node/13590649401",
+  "lat": 54.7772923,
+  "lon": -1.5780052,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590649502",
+  "lat": 54.7772968,
+  "lon": -1.5780351,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590652757",
+  "lat": 54.7746194,
+  "lon": -1.5763769,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590653202",
+  "lat": 54.7775196,
+  "lon": -1.5779635,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590653401",
+  "lat": 54.7773563,
+  "lon": -1.5780096,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590661601",
+  "lat": 54.7776998,
+  "lon": -1.5767355,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590661920",
+  "lat": 54.7775396,
+  "lon": -1.5753521,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590662175",
+  "lat": 54.7742806,
+  "lon": -1.5765224,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590670110",
+  "lat": 54.7744726,
+  "lon": -1.5754008,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590673153",
+  "lat": 54.7743733,
+  "lon": -1.5754243,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590675517",
+  "lat": 54.7745272,
+  "lon": -1.5764053,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590688707",
+  "lat": 54.7743691,
+  "lon": -1.5765012,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13590692406",
+  "lat": 54.7748869,
+  "lon": -1.5760692,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13611729187",
+  "lat": 54.7822786,
+  "lon": -1.5744547,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13611750813",
+  "lat": 54.7824021,
+  "lon": -1.5743738,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13611775726",
+  "lat": 54.7823172,
+  "lon": -1.5747196,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13611797382",
+  "lat": 54.7831833,
+  "lon": -1.5745425,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13611827724",
+  "lat": 54.7832156,
+  "lon": -1.5740593,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13611892768",
+  "lat": 54.7829201,
+  "lon": -1.5740757,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13612002533",
+  "lat": 54.774882,
+  "lon": -1.5759329,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13612054740",
+  "lat": 54.7769451,
+  "lon": -1.5781964,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13612075442",
+  "lat": 54.774886,
+  "lon": -1.5758219,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "node/13613988672",
+  "lat": 54.7819551,
+  "lon": -1.5740187,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "bench",
+  "osm": "node/13954517109",
+  "lat": 54.7889847,
+  "lon": -1.579176,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "way/130646898",
+  "lat": 54.7731132,
+  "lon": -1.5776632,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "toilets",
+  "osm": "way/253513718",
+  "lat": 54.7747948,
+  "lon": -1.5752452,
+  "name": null,
+  "wheelchair": "yes"
+ },
+ {
+  "kind": "toilets",
+  "osm": "way/783759870",
+  "lat": 54.7677092,
+  "lon": -1.570729,
+  "name": null,
+  "wheelchair": null
+ },
+ {
+  "kind": "toilets",
+  "osm": "way/1112447045",
+  "lat": 54.7797535,
+  "lon": -1.5820744,
+  "name": null,
+  "wheelchair": "yes"
+ }
+]
