@@ -5,7 +5,7 @@ frontend/src/services/plan/types.ts must match these.
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 # The 4 access profiles from BRIEF.md.
 Profile = Literal["wheelchair", "walking_limited_energy", "blind_low_vision", "sensory"]
@@ -99,6 +99,79 @@ class Entrance(BaseModel):
     note: str  # e.g. "step-free side door on Palace Green"
 
 
+# ---- Feature 7: each venue's photos and accessibility checklist, saved in its own folder:
+#   test-data/venues/<id>/photos.json      credit for each photo (author, licence, date, link)
+#   test-data/venues/<id>/checklist.json   Gemini's answers and problem boxes, then the team's check
+
+class VenuePhoto(BaseModel):
+    file: str  # the photo's file name, in the venue's folder
+    author: str  # e.g. "Recompose team", or the Commons author
+    licence: str  # e.g. "CC BY-SA 2.0", or "Own photo"
+    licence_url: str | None = None
+    date: str  # when it was taken, as precisely as known: "2014", "2014-05" or "2014-05-21"
+    source_url: str | None = None  # the Commons page; None for the team's own photos
+
+
+# The fixed checklist: the same items for every venue. Which items matter to which profile is
+# decided by the score (feature 8), not here.
+ChecklistItem = Literal[
+    # Getting in and around
+    "step_free_entrance", "wide_doorway", "easy_door", "ramp_or_lift", "level_floor", "handrails",
+    # Inside
+    "accessible_toilet", "seating", "seats_with_armrests", "lowered_counter",
+    # Vision
+    "good_lighting", "good_contrast", "clear_signs", "tactile_or_braille_signs", "tactile_paving",
+    # Noise (a photo can only show clues, so usually "cant_tell")
+    "quiet",
+]
+CHECKLIST_ITEMS: tuple[str, ...] = ChecklistItem.__args__
+
+# yes = clearly fine; no = clearly a problem; cant_tell = shown, but a photo can't prove it
+# (e.g. Braille, how heavy a door is, lighting with the lights off); not_shown = no photo shows it.
+Answer = Literal["yes", "no", "cant_tell", "not_shown"]
+FilledBy = Literal["ai", "team"]  # "team" = a person set or changed it while checking
+
+
+class ChecklistAnswer(BaseModel):
+    answer: Answer
+    reason: str
+    photos: list[str] = []  # the photo files that show it
+    by: FilledBy = "ai"
+
+
+class Problem(BaseModel):
+    """Something wrong, with a box round it on one photo."""
+    photo: str  # the photo file
+    label: str  # e.g. "Step at the entrance"
+    affects: list[Profile]
+    # [top, left, bottom, right], each 0-1000 of the photo's height or width (Gemini's own format)
+    box: tuple[int, int, int, int]
+    by: FilledBy = "ai"
+
+    @field_validator("box")
+    @classmethod
+    def box_is_on_the_photo(cls, box):
+        top, left, bottom, right = box
+        if not all(0 <= n <= 1000 for n in box) or top >= bottom or left >= right:
+            raise ValueError(f"box {list(box)} is not [top, left, bottom, right] within 0-1000")
+        return box
+
+
+class Checklist(BaseModel):
+    answers: dict[ChecklistItem, ChecklistAnswer]
+    problems: list[Problem] = []
+    model: str  # which Gemini filled it, e.g. "gemini-3.5-flash"
+    checked_by: str | None = None  # None = not checked by the team yet
+
+    @field_validator("answers")
+    @classmethod
+    def every_item_is_answered(cls, answers):
+        missing = [item for item in CHECKLIST_ITEMS if item not in answers]
+        if missing:
+            raise ValueError(f"checklist items missing: {', '.join(missing)}")
+        return answers
+
+
 class Venue(BaseModel):
     id: str
     name: str
@@ -112,6 +185,9 @@ class Venue(BaseModel):
     osm: str
     checked_by: str | None = None  # None = still a draft from OpenStreetMap
     draft_notes: list[str] = []
+    # Feature 7: read from the venue's own folder by venues.py, not written in venues.json.
+    photos: list[VenuePhoto] = []
+    checklist: Checklist | None = None  # None = not filled yet (every item counts as unknown)
 
 
 class Facility(BaseModel):

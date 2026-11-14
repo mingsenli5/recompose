@@ -1,6 +1,7 @@
 """Feature 6: venues and facilities, read from files and searched in Python (no database).
 
-    venues:      test-data/venues/venues.json (22 places, drafted from OpenStreetMap, checked by the team)
+    venues:      test-data/venues/venues.json (22 places, drafted from OpenStreetMap, checked by the team),
+                 plus each venue's photos and checklist in test-data/venues/<id>/ (feature 7)
     facilities:  backend/data/raw_facilities.json (benches, picnic tables, toilets; saved in feature 5)
 
 The data is tiny (about 25 venues and 370 facilities), so every search simply measures the
@@ -18,7 +19,7 @@ from shapely.geometry import LineString, Point
 from shapely.geometry.base import BaseGeometry
 
 from backend.router.build_graph import RAW_FACILITIES_FILE
-from backend.schemas import Facility, Venue, VenueType
+from backend.schemas import Checklist, Facility, Venue, VenuePhoto, VenueType
 
 VENUES_FILE = Path(__file__).resolve().parents[3] / "test-data" / "venues" / "venues.json"
 
@@ -29,9 +30,36 @@ class Places:
     facilities: list[Facility]
 
 
+def load_venue_folder(folder: Path) -> tuple[list[VenuePhoto], Checklist | None]:
+    """Feature 7: a venue's photos and checklist, from its own folder (test-data/venues/<id>/).
+
+    A missing folder or file just means "none yet". A photo listed but not on disk, or a checklist
+    pointing at a photo that isn't listed, stops here, naming the folder."""
+    photos_file, checklist_file = folder / "photos.json", folder / "checklist.json"
+    photos = [VenuePhoto(**p) for p in json.loads(photos_file.read_text())] if photos_file.exists() else []
+    for photo in photos:
+        if not (folder / photo.file).exists():
+            raise ValueError(f"{folder.name}/photos.json lists {photo.file}, but the file isn't there")
+    if not checklist_file.exists():
+        return photos, None
+    checklist = Checklist(**json.loads(checklist_file.read_text()))
+    listed = {p.file for p in photos}
+    used = {f for a in checklist.answers.values() for f in a.photos} | {p.photo for p in checklist.problems}
+    if used - listed:
+        raise ValueError(f"{folder.name}/checklist.json uses photos not in photos.json: {', '.join(sorted(used - listed))}")
+    return photos, checklist
+
+
 def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FACILITIES_FILE) -> Places:
-    """Read both files. A mistake in venues.json (e.g. "9am" for a time) stops here, naming the venue."""
-    venues = [Venue(**v) for v in json.loads(venues_file.read_text())]
+    """Read both files, and each venue's folder next to venues.json (feature 7).
+    A mistake in venues.json (e.g. "9am" for a time) stops here, naming the venue."""
+    venues = []
+    for v in json.loads(venues_file.read_text()):
+        written_here = v.pop("photos", None), v.pop("checklist", None)  # empty ones are just defaults
+        if any(written_here):
+            raise ValueError(f"{v.get('id')}: photos and checklist go in the venue's folder, not in {venues_file.name}")
+        photos, checklist = load_venue_folder(venues_file.parent / v["id"])
+        venues.append(Venue(**v, photos=photos, checklist=checklist))
     ids = [v.id for v in venues]
     if len(ids) != len(set(ids)):
         raise ValueError(f"Two venues share an id in {venues_file.name}")
