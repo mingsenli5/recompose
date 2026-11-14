@@ -5,13 +5,20 @@ with app.dependency_overrides. Feature 9 changes get_planner to return the Gemin
 """
 
 from collections.abc import Callable
+from functools import partial
+from typing import Annotated
+
+import networkx as nx
+from fastapi import Depends
 
 from backend.fake_plan import fake_planner
+from backend.router.network import get_network
 from backend.schemas import Plan, Profile
 
 Planner = Callable[[Profile, str], Plan]
 
 
-def get_planner() -> Planner:
-    """Return the planner to use. FAKE for now: the hard-coded plan in fake_plan.py."""
-    return fake_planner
+def get_planner(network: Annotated[nx.MultiDiGraph, Depends(get_network)]) -> Planner:
+    """Return the planner to use. FAKE for now: the hard-coded stops in fake_plan.py, with real
+    routes between them on the network (which tests can swap, like the planner itself)."""
+    return partial(fake_planner, network)

@@ -4,10 +4,30 @@ Run from the backend folder:
     uv run python -m pytest
 """
 
+import networkx as nx
+import pytest
+
+from backend.fake_plan import STOPS, route_between_stops
 from backend.planner import get_planner
+from backend.router.network import NETWORK_FILE, get_network, load_network
 from backend.schemas import Plan, Score
 
 REQUEST = {"profile": "wheelchair", "text": "Coffee near the cathedral, then the library, station by 4"}
+
+
+@pytest.fixture(autouse=True)
+def use_fake_network(app):
+    """FAKE: every test here routes on a tiny network with one point at each stop, joined
+    by straight footpaths, instead of loading real Durham."""
+    graph = nx.MultiDiGraph(crs="epsg:4326")
+    for i, stop in enumerate(STOPS):
+        graph.add_node(i, y=stop.lat, x=stop.lon)
+    for i in range(len(STOPS) - 1):
+        piece = {"length": 500.0, "highway": "footway", "surface": "asphalt", "slope_sure": True,
+                 "grade": 0.0, "grade_abs": 0.0, "busy_road_m": 500.0, "bench_m": 0.0}
+        graph.add_edge(i, i + 1, key=0, **piece)
+        graph.add_edge(i + 1, i, key=0, **piece)
+    app.dependency_overrides[get_network] = lambda: graph
 
 
 def test_plan_has_stops_route_and_score(client):
@@ -52,3 +72,12 @@ def test_route_uses_the_planner_it_is_given(app, client):
     app.dependency_overrides[get_planner] = lambda: test_planner
     plan = client.post("/api/plan", json=REQUEST).json()
     assert plan["score"]["reasons"] == ["from the test planner"]
+
+
+@pytest.mark.skipif(not NETWORK_FILE.exists(), reason="run backend.router.build_graph first")
+def test_real_route_line_changes_with_the_profile():
+    network = load_network()
+    wheelchair = route_between_stops(network, "wheelchair")
+    blind = route_between_stops(network, "blind_low_vision")
+    assert len(wheelchair) > 10 and len(blind) > 10  # follows the streets, not a few hand-typed points
+    assert wheelchair != blind
