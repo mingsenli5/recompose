@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 
 from backend.main import create_app
 from backend.router.network import get_network
+from backend.schemas import Facility, Venue
+from backend.venues import Places, get_places
 
 
 @pytest.fixture
@@ -43,3 +45,23 @@ def fake_network(app):
         graph.add_edge(v, u, key=0, **piece)
     app.dependency_overrides[get_network] = lambda: graph
     return graph
+
+
+# ---- Small fake venue and facility lists for the venue addresses (FAKE: made up, not real Durham).
+
+@pytest.fixture
+def fake_places(app):
+    """Swap the real venue and facility files for small fake lists, for this test only."""
+    places = Places(
+        venues=[
+            Venue(id="cafe-a", name="Cafe A", type="cafe", lat=54.7700, lon=-1.5800, osm="node/1"),
+            Venue(id="cafe-b", name="Cafe B", type="cafe", lat=54.7800, lon=-1.5800, osm="node/2"),
+            Venue(id="library", name="Library", type="library", lat=54.7701, lon=-1.5800, osm="node/3"),
+        ],
+        facilities=[
+            Facility(kind="toilets", osm="node/4", lat=54.7701, lon=-1.5790, wheelchair="yes"),
+            Facility(kind="bench", osm="node/5", lat=54.7700, lon=-1.5795),
+        ],
+    )
+    app.dependency_overrides[get_places] = lambda: places
+    return places

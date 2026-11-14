@@ -121,3 +121,19 @@ class Facility(BaseModel):
     lon: float
     name: str | None = None
     wheelchair: str | None = None  # toilets: "yes", "no", "limited", or None (not known)
+
+
+class VenueNearby(BaseModel):
+    venue: Venue
+    distance_m: float
+
+
+class FacilityNearby(BaseModel):
+    facility: Facility
+    distance_m: float
+
+
+class NearRouteRequest(BaseModel):
+    line: list[tuple[float, float]] = Field(min_length=1)  # the route line, (lat, lon) points
+    within_m: float = Field(default=200, gt=0, le=2000)
+    kind: Literal["bench", "picnic_table", "toilets"] | None = None  # None = all kinds

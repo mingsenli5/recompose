@@ -6,7 +6,7 @@ Run it from the backend folder:
 
 from fastapi import FastAPI
 
-from backend.routers import plan, route
+from backend.routers import plan, route, venues
 
 
 def create_app() -> FastAPI:
@@ -14,6 +14,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Recompose")
     app.include_router(plan.router)
     app.include_router(route.router)
+    app.include_router(venues.router)
     return app
 
 
