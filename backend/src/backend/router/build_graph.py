@@ -13,6 +13,8 @@ from pathlib import Path
 import networkx as nx
 import osmnx as ox
 
+from backend.router.heights import add_heights, bridge_report, fix_bridges
+
 # ---- Settings: written once here, so every later step (and the router) uses the same values.
 
 # Durham Market Place. 1500 m each way covers the cathedral, the TLC and the station.
@@ -21,6 +23,7 @@ DISTANCE_M = 1500
 
 DATA = Path(__file__).resolve().parents[3] / "data"  # backend/data/
 RAW_PATHS_FILE = DATA / "raw_paths.graphml"
+RAW_HEIGHTS_FILE = DATA / "raw_heights.json"
 
 # OpenStreetMap tags kept on each piece of path (steps, slope, surface, bridges, crossings).
 PATH_TAGS = [
@@ -72,4 +75,10 @@ def crossing_report(graph: nx.MultiDiGraph) -> None:
 
 
 if __name__ == "__main__":
-    crossing_report(load_or_download_paths())
+    graph = load_or_download_paths()
+    crossing_report(graph)
+
+    # Step 2: heights (heights.py), then the bridge fix.
+    add_heights(graph, RAW_HEIGHTS_FILE)
+    print(f"Fixed {fix_bridges(graph)} bridges")
+    bridge_report(graph)
