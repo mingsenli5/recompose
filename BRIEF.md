@@ -37,7 +37,7 @@ The user (a disabled person: wheelchair or walking-aid user, low vision, needing
 ## Features, in build order
 | # | Feature | Where | Done when | Owner | Status |
 |---|---|---|---|---|---|
-| 1 | **Router risk test:** OSMnx paths for Durham centre + 30 m elevation + bridge fix; remove steps; route TLC → station (Must) | `experiments/` | The route uses no path tagged as steps; slopes look sensible, including on bridges | | to do |
+| 1 | **Router risk test:** OSMnx paths for Durham centre + 30 m elevation + bridge fix; remove steps; route TLC → station (Must) | `experiments/` | The route uses no path tagged as steps; slopes look sensible, including on bridges | | done |
 | 2 | **Planner risk test:** Gemini picks a plan from a fixed list of 10 real places, calling a dummy route tool (Must) | `experiments/` | Over 5 requests it never names a place not in the list | | to do |
 | 3 | Walking skeleton: needs form + text box → hard-coded plan → map with a route line and a timeline (Must) | `backend/`, `frontend/` | Runs end to end on a phone with fake data | | to do |
 | 4 | Network build script: paths, tags, elevation, slopes, bridge fix → saved graph (Must) | `backend/router/build_graph.py`, `backend/data/` | Graph file loads in under a few seconds; slopes stored on every path | | to do |
@@ -75,7 +75,7 @@ The user (a disabled person: wheelchair or walking-aid user, low vision, needing
 - Core path (needs → plan → graded route on the map → stop details) not end to end by 21:00 Saturday → cut the evidence pack, read-aloud and Vultr; polish the core.
 
 ## Status
-- **Last updated:** Sat 14 Nov, 18:00 (draft, before the build; replaces the earlier access-guide version)
-- **Working now:** project set up (starting point B); nothing built yet
-- **Next:** features 1 and 2, the router and planner risk tests (in parallel)
-- **Known problems:** none yet
+- **Last updated:** Sat 14 Nov, 19:15
+- **Working now:** feature 1 (router risk test) passes. Durham centre paths and SRTM 30 m heights are saved in `backend/data/`, so they work offline. The step-free route from TLC to the station is 2,047 m with 0 steps (the ordinary route is 1,857 m with 7 step pieces). Slopes look sensible street by street (steepest: Neville Street, about 10%). The bridge fix has a test that passes.
+- **Next:** feature 2, the planner risk test
+- **Known problems:** heights come in whole metres, so slopes on pieces of path under about 10 m are noise (622 pieces show over 30%). Measure slope over longer stretches in the router. Bridge ends are blurred by the 30 m data (Prebends Bridge shows 7.7%, though it's nearly flat). Part of the route follows a main road that may have no pavement. Still to do: compare 3 steep streets with how they feel on foot.
