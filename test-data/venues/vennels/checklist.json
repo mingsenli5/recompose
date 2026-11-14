@@ -1,0 +1,143 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "cant_tell",
+   "reason": "A door is visible in the background, but the threshold details cannot be clearly seen to confirm if it is entirely step-free.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "cant_tell",
+   "reason": "The entrance doorway in the background cannot be accurately measured from this distance.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The door is closed, so its weight and ease of opening cannot be determined.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "Only one level is shown in the image.",
+   "photos": [],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "no",
+   "reason": " The outdoor patio floor consists of uneven, rough flagstones with gaps and irregular surfaces that pose trip hazards.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No steps or ramps requiring handrails are shown in the photo.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are visible in the photo.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "There is ample outdoor seating with tables and chairs.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "no",
+   "reason": "None of the visible outdoor chairs have armrests.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No service counter is shown in the photo.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The outdoor seating courtyard is well-lit by natural daylight.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "Dark door frames and window trims contrast clearly with the white rendered exterior walls.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "The sign for 'JEWELLERY STUDIO' and the menu sign for 'Vennels Cafe' have clear, high-contrast text.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are visible, but it cannot be determined from this distance whether tactile lettering or Braille is present.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "no",
+   "reason": "No tactile paving is present on the outdoor ground surface.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Noise levels cannot be determined from a photograph of an outdoor cafe courtyard.",
+   "photos": [
+    "vennels-cafe-durham-geograph-org-uk-3841582.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [
+  {
+   "photo": "vennels-cafe-durham-geograph-org-uk-3841582.jpg",
+   "label": "Uneven flagstone paving",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy"
+   ],
+   "box": [
+    642,
+    425,
+    996,
+    1000
+   ],
+   "by": "ai"
+  }
+ ],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}
