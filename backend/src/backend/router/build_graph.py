@@ -14,6 +14,7 @@ import networkx as nx
 import osmnx as ox
 
 from backend.router.heights import add_heights, bridge_report, fix_bridges
+from backend.router.slopes import add_slopes
 
 # ---- Settings: written once here, so every later step (and the router) uses the same values.
 
@@ -74,6 +75,35 @@ def crossing_report(graph: nx.MultiDiGraph) -> None:
         print(f"  {tag}: {dict(Counter(d[tag] for d in crossings if tag in d))}")
 
 
+# ---- Step 3: join short pieces into longer stretches, then slopes (slopes.py).
+
+def join_short_pieces(graph: nx.MultiDiGraph) -> nx.MultiDiGraph:
+    """Join pieces of path between junctions into one longer piece, without losing anything that
+    matters: a point stays if it has any crossing, kerb or barrier tag, and pieces are never
+    joined across a change in any path tag (e.g. steps, a bridge, a new street, a new surface)."""
+    return ox.simplify_graph(graph, node_attrs_include=POINT_TAGS, edge_attrs_differ=PATH_TAGS)
+
+
+def slope_report(graph: nx.MultiDiGraph, label: str) -> None:
+    """Print how many pieces look very steep (over 30%) or steeper than a ramp should be (1 in 12)."""
+    grades = [d.get("grade_abs", 0) for _, _, d in graph.edges(data=True)]
+    over_30 = sum(g > 0.30 for g in grades)
+    over_ramp = sum(g > 1 / 12 for g in grades)
+    print(f"{label}: {len(grades)} pieces, {over_30} over 30%, {over_ramp} steeper than 1 in 12 (8.3%)")
+
+
+def steepest_streets(graph: nx.MultiDiGraph, count: int = 8) -> None:
+    """Print the steepest named streets whose slope we're sure of, as a sense check."""
+    best: dict[str, tuple[float, float]] = {}
+    for _, _, d in graph.edges(data=True):
+        if d["slope_sure"] and d.get("name") and isinstance(d["name"], str):
+            if d["grade_abs"] > best.get(d["name"], (0, 0))[0]:
+                best[d["name"]] = (d["grade_abs"], d["slope_measured_m"])
+    print("Steepest named streets (sure slopes only):")
+    for name, (grade, length) in sorted(best.items(), key=lambda kv: -kv[1][0])[:count]:
+        print(f"  {name:28s} {grade:5.1%} over {length:.0f} m")
+
+
 if __name__ == "__main__":
     graph = load_or_download_paths()
     crossing_report(graph)
@@ -82,3 +112,14 @@ if __name__ == "__main__":
     add_heights(graph, RAW_HEIGHTS_FILE)
     print(f"Fixed {fix_bridges(graph)} bridges")
     bridge_report(graph)
+
+    # Step 3: slopes. First piece by piece, as in feature 1, to compare.
+    ox.elevation.add_edge_grades(graph, add_absolute=True)
+    slope_report(graph, "Before (each short piece on its own)")
+    graph = join_short_pieces(graph)
+    add_slopes(graph)
+    slope_report(graph, "After (stretches of at least 30 m)")
+    sure = sum(d["slope_sure"] for _, _, d in graph.edges(data=True))
+    print(f"Slope sure on {sure} of {graph.number_of_edges()} pieces ({sure / graph.number_of_edges():.0%})")
+    steepest_streets(graph)
+    crossing_report(graph)  # same crossing counts as before joining = no crossing points lost
