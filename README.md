@@ -8,8 +8,8 @@ Built at DurHack 2026. The full plan is in [BRIEF.md](BRIEF.md).
 - **Back end:** Python, FastAPI, uv
 - **Routing:** OSMnx (downloads OpenStreetMap paths), NetworkX (finds routes)
 - **AI:** Google Gemini API (`google-genai`)
-- **Database:** MongoDB Atlas (`pymongo`)
-- **Other Python:** NumPy, OpenCV, python-dotenv
+- **Data:** JSON files in the repo (venues, and saved OpenStreetMap answers for benches and toilets); no database
+- **Other Python:** NumPy, OpenCV, python-dotenv, Shapely and GeoPandas (map shapes and distances; they come with OSMnx)
 - **Testing:** pytest
 - **Front end:** React, TypeScript, Vite, TanStack Query
 - **Map:** Leaflet, React Leaflet, OpenStreetMap tiles

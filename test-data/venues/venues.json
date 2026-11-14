@@ -1,0 +1,340 @@
+[
+ {
+  "id": "cafedral",
+  "name": "Cafédral Durham",
+  "type": "cafe",
+  "lat": 54.7753836,
+  "lon": -1.5747206,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "node/6689604710",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "flat-white-kitchen",
+  "name": "Flat White Kitchen",
+  "type": "cafe",
+  "lat": 54.7759075,
+  "lon": -1.5745839,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "way/104242096",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "vennels",
+  "name": "Vennels",
+  "type": "cafe",
+  "lat": 54.7763412,
+  "lon": -1.5754408,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://vennels.com/",
+  "osm": "way/575645714",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "leonards",
+  "name": "Leonards",
+  "type": "cafe",
+  "lat": 54.7769114,
+  "lon": -1.5769101,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "way/582631280",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "cafe-cenno",
+  "name": "Cafe Cenno",
+  "type": "cafe",
+  "lat": 54.7774423,
+  "lon": -1.57632,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://www.durhammarkets.co.uk/find-a-trader/cafe-cenno",
+  "osm": "node/940851833",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "cosy-club",
+  "name": "Cosy Club",
+  "type": "food",
+  "lat": 54.7776192,
+  "lon": -1.5781273,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": "+44 191 205 8025",
+  "website": "https://cosyclub.co.uk/location/durham/",
+  "osm": "node/7706946612",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap opening_hours: Su-We 09:00-23:00, Th 09:00-24:00, Fr,Sa 09:00-01:00",
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "whitechurch",
+  "name": "Whitechurch",
+  "type": "food",
+  "lat": 54.7689944,
+  "lon": -1.5736658,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "way/86132269",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "inshanghai",
+  "name": "Inshanghai",
+  "type": "food",
+  "lat": 54.7765249,
+  "lon": -1.5783341,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://theriverwalk.co.uk/eat-drink/inshanghai/",
+  "osm": "node/940823093",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "bells-fish-and-chips",
+  "name": "Bells Fish and Chips",
+  "type": "food",
+  "lat": 54.7767265,
+  "lon": -1.575494,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "way/655031413",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: limited"
+  ]
+ },
+ {
+  "id": "durham-cathedral",
+  "name": "Durham Cathedral",
+  "type": "attraction",
+  "lat": 54.7733348,
+  "lon": -1.5765591,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://www.durhamcathedral.co.uk/",
+  "osm": "relation/3584722",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: limited"
+  ]
+ },
+ {
+  "id": "durham-castle",
+  "name": "Durham Castle",
+  "type": "attraction",
+  "lat": 54.7755198,
+  "lon": -1.5766171,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "way/81522967",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "cathedral-museum",
+  "name": "Durham Cathedral Museum",
+  "type": "attraction",
+  "lat": 54.7733807,
+  "lon": -1.5772355,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://www.durhamcathedral.co.uk/visit-us/museum",
+  "osm": "node/6689661473",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "crook-hall-gardens",
+  "name": "Crook Hall Gardens",
+  "type": "attraction",
+  "lat": 54.7826441,
+  "lon": -1.5743894,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://www.nationaltrust.org.uk/souter-lighthouse-and-the-leas/features/crook-hall-and-gardens",
+  "osm": "way/290823572",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: limited"
+  ]
+ },
+ {
+  "id": "tlc",
+  "name": "Teaching and Learning Centre",
+  "type": "library",
+  "lat": 54.767221,
+  "lon": -1.5762218,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "way/737137413",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "palace-green-library",
+  "name": "Palace Green Library",
+  "type": "library",
+  "lat": 54.7746051,
+  "lon": -1.5765994,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://www.dur.ac.uk/palace.green/",
+  "osm": "way/1435108905",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "clayport-library",
+  "name": "Durham Clayport Library",
+  "type": "library",
+  "lat": 54.777927,
+  "lon": -1.5752462,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": "+44 3000 265 524",
+  "website": null,
+  "osm": "way/95596515",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap opening_hours: Mo-Fr 09:30-19:00; Sa 09:00-17:00",
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "bill-bryson-library",
+  "name": "Bill Bryson Library",
+  "type": "library",
+  "lat": 54.7683755,
+  "lon": -1.5730674,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://www.durham.ac.uk/departments/library/",
+  "osm": "way/142676681",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "indoor-market",
+  "name": "Durham Indoor Market",
+  "type": "shop",
+  "lat": 54.7773129,
+  "lon": -1.5760902,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://durhammarkets.co.uk/",
+  "osm": "node/10276319058",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "sainsburys-local",
+  "name": "Sainsbury's Local",
+  "type": "shop",
+  "lat": 54.7790938,
+  "lon": -1.5547393,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": "https://stores.sainsburys.co.uk/4937/gilesgate-local",
+  "osm": "node/1602835188",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap opening_hours: Mo-Su 07:00-23:00",
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "monsoon",
+  "name": "Monsoon",
+  "type": "shop",
+  "lat": 54.7771528,
+  "lon": -1.5745465,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "node/6854262849",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap opening_hours: Mo-Fr 09:30-17:30; Sa 09:00-17:30; Su 11:00-17:00",
+   "OpenStreetMap wheelchair: yes"
+  ]
+ },
+ {
+  "id": "collected-books",
+  "name": "Collected Books",
+  "type": "shop",
+  "lat": 54.7764624,
+  "lon": -1.578653,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "node/3778784121",
+  "checked_by": null,
+  "draft_notes": []
+ },
+ {
+  "id": "durham-station",
+  "name": "Durham railway station",
+  "type": "station",
+  "lat": 54.7797488,
+  "lon": -1.5815122,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "node/7167810363",
+  "checked_by": null,
+  "draft_notes": [
+   "OpenStreetMap wheelchair: yes"
+  ]
+ }
+]
