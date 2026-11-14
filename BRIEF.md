@@ -3,80 +3,79 @@
 > Claude: read this at the start of every session. It's the plan. After each feature works and is committed, update the feature's status and the Status section at the bottom. Ask before changing anything else.
 
 ## The idea
-The user (a disabled person, a citizen or a business owner) photographs an accessibility barrier, such as a step at a shop entrance, with an A4 sheet or bank card held against it. The app measures the step and designs the fix, using OpenCV (the reference object gives scale and camera position), a rules file based on UK guidance, and the Gemini API for plain-English explanations. It saves each report in MongoDB Atlas so it has a shareable link. It shows the photo with the ramp drawn in (correct perspective), the measurements, a plain-English explanation linked to the rule behind it, a rough cost, and an optional AI-written covering message for the council, the business owner or a builder.
+The user (a small business owner, or a disabled visitor or their friend) takes a few photos of a venue: the entrance, inside, the counter, the toilet. The app spots possible access barriers using the Gemini API's vision (steps, narrow doors, no handrail, hard-to-see step edges, high counters, clutter), lets the user confirm or correct them, and matches each to fixes, cheapest first, from a rules file based on UK guidance. It saves an owner plan and a visitor access guide in MongoDB Atlas, each with a shareable link and QR code. It shows the confirmed barriers, the top fix drawn on the photo as a before/after, the owner's quick-wins list with rough cost bands and rule links, and a plain-English access guide for visitors.
 
-**Problem, and who has it:** fixing an inaccessible entrance is stuck at the first step. Disabled people and citizens can only make a vague complaint that's easy to ignore; business owners don't know what's required, what it costs or where to start. So barriers stay, because "that's just how the building is".
+**Problem, and who has it:** before going anywhere new, many disabled people have to phone ahead to ask whether they can get in, or risk being stuck outside. Venues rarely publish this, because an access guide sounds like expert work, and owners don't know what's wrong, what it costs or where to start. Everyone accepts it as "just how it is".
 
 ## Challenge and judging
 - **Main challenge:** Accenture: redesign a frustrating process people accept as "just the way things work" using modern AI and LLMs.
-- **Its must-haves / criteria:** Problem & user pain · Innovation & reimagination · Effective use of AI & LLMs · Impact & value · Prototype & technical execution · Responsible AI & feasibility.
+- **Its criteria:** Problem & user pain · Innovation & reimagination · Effective use of AI & LLMs · Impact & value · Prototype & technical execution · Responsible AI & feasibility.
 - **Also entering:** overall prizes (theme: Composition); Marshall Wace (New Worlds); MLH Best Use of Gemini API, MongoDB Atlas, Vultr, ElevenLabs (if read-aloud is built), Entire; DEV Writing Challenge after the event.
 - **How we meet each judging criterion:**
-  - Creativity / Innovation: "recompose" a place: see the accessible version drawn into your own photo; experience lenses; one photo becomes evidence or a plan.
-  - Technical execution: reference-object pose estimation (`solvePnP`), 3D ramp from rules drawn with `projectPoints`, LLM output checked against rule IDs, deployed web app.
-  - Research / Learning: Equality Act 2010 (reasonable adjustments), Approved Document M Vol 2 and BS 8300 ramp rules; measured accuracy against a tape measure; feedback from a disabled person at the event.
-  - Polish / Completion: one entrance step, done end to end on a phone, with demo mode.
+  - Creativity / Innovation: recompose a place: see it through someone else's eyes (live lenses), then see it fixed (before/after); one set of photos serves both owners and visitors.
+  - Technical execution: Gemini structured vision output validated against a rules file, human-in-the-loop confirmation, overlay drawing, deployed web app, shareable stored guides.
+  - Research / Learning: Equality Act 2010 (reasonable adjustments), Approved Document M Vol 2 and BS 8300; Gemini's accuracy measured against our own checklist on 10 photos; comparison with AccessAble (surveyor-written guides); feedback from a disabled person or venue owner at the event.
+  - Polish / Completion: photos → confirmed barriers → fixes → owner plan → visitor guide, end to end on a phone, with demo mode.
 
 ## The demo (2 minutes)
-1. Problem in one sentence, with one real figure. (Judges see the title page.)
-2. A judge holds an A4 sheet against a real step in the TLC and photographs it on their own phone via the QR code.
-3. "This step is 18 cm. That's too high for most wheelchair users, so it needs a ramp about 2.7 m long." Numbers, explanation and rule link appear.
-4. Drag the before/after slider: the same step with a ramp drawn in, in the right perspective.
-5. (If built) switch to the low-vision lens: the step edge fades; add contrast strips and it reappears.
-6. Tap Share, pick *the business owner*: the report page plus an AI-written covering message.
-7. (If built) View in AR: the ramp at real size at the step.
+1. Problem in one sentence, with one real figure.
+2. A judge photographs the TLC entrance on their own phone via the QR code.
+3. The list of possible barriers appears; untick or edit one to show the user stays in control.
+4. Drag the before/after slider: the cheapest fix drawn on the photo.
+5. (If built) live low-vision lens on the camera: step edges and signs fade.
+6. Open the owner plan (quick wins, cost bands) and the visitor guide (plain English, QR code); tap Read aloud (if built).
+7. (If built) View in AR: a full-size ramp at the entrance.
 
-**The "watch this" moment:** step 4, the ramp drawn into the judge's own photo.
+**The "watch this" moment:** step 4 (and step 5 for the overall judges).
 
 ## How it's built
-- **Day 0 starting point:** B (FastAPI + web front end; must work in a phone browser).
-- **Folders:** `backend/` (measure, ramp, render, explain, reports, privacy, voice), `frontend/` (upload, slider, lenses, report page), `experiments/` (risk tests), `test-data/` (photos + real heights), `deploy/` (Vultr).
+- **Day 0 starting point:** B (FastAPI + React/Vite front end; must work in a phone browser).
+- **Folders:** `backend/` (barriers.py for Gemini, rules.json, fixes.py, guides.py for MongoDB, render.py, privacy.py, voice.py, ramp.py), `frontend/` (upload, confirm screen, before/after, lenses, owner plan, visitor guide), `experiments/` (risk tests), `test-data/` (photos + expected.csv), `deploy/` (Vultr).
 - **Services and keys** (names only; the values are in `.env`): `GEMINI_API_KEY`, `MONGODB_URI`, `ELEVENLABS_API_KEY` (if built). Vultr for hosting. Entire for the repo mirror and agent sessions.
-- **Faked for the demo** (labelled in the code): rough costs come from a small price table; demo mode uses a saved example photo if the network fails.
+- **Faked for the demo** (labelled in the code): cost bands come from a small table; demo mode uses a saved example venue if the network fails. The guide is labelled as a self-assessment with AI help, not a survey.
 
 ## Features, in build order
 | # | Feature | Where | Done when | Owner | Status |
 |---|---|---|---|---|---|
-| 1 | Risk test: find the A4 sheet and measure the step | `experiments/` | Step height within ~1 cm on 10 test photos | | to do |
-| 2 | Walking skeleton: upload → hard-coded numbers and explanation → photo, numbers, placeholder slider, report page | `backend/`, `frontend/` | Runs end to end on a phone with fake data | | to do |
-| 3 | Reference detection: A4 or bank card → corners → pose → step height; printed-marker fallback | `backend/measure.py` | Real heights for the test photos appear on the page | | to do |
-| 4 | Rules file and ramp calculator (gradient lookup by rise, landings) | `backend/rules.json`, `backend/ramp.py` | 180 mm → 1 in 15, about 2.7 m; matches the rules table for 5 test values | | to do |
-| 5 | Ramp drawn into the photo with `projectPoints`, filled and shaded | `backend/render.py` | On 3 photos the ramp's top edge meets the step edge by eye | | to do |
-| 6 | Plain-English explanation (Gemini), citing rule IDs | `backend/explain.py` | Invalid or missing rule IDs rejected; no jargon | | to do |
-| 7 | Shareable report page, stored in MongoDB Atlas; "not legal advice" note | `frontend/report`, `backend/reports.py` | Opens from a link on another phone; prints to PDF | | to do |
-| 8 | Demo mode and error messages | both | Works with the network off; clear message when no A4 sheet is found | | to do |
-| 9 | Face and number-plate blurring before sharing | `backend/privacy.py` | Faces in a test photo are blurred in the report | | to do |
-| 10 | Fix options (straight ramp, side ramp, platform lift) with rough costs | `backend/ramp.py`, `frontend/` | Switching option redraws the ramp and cost | | to do |
-| 11 | Experience lenses: low vision, colour blindness, wheelchair eye height | `frontend/` | Switching lens changes the photo as described | | to do |
-| 12 | AI covering message, recipient chosen (council, business owner, builder) | `backend/explain.py` | Three different, sensible messages for one report | | to do |
-| 13 | Read aloud with ElevenLabs | `backend/voice.py`, `frontend/` | A play button reads the explanation in a natural voice | | to do |
-| 14 | Deploy to Vultr with a public link and QR code | `deploy/` | Opens on a judge's phone over mobile data | | to do |
-| 15 | AR view (`<model-viewer>`, ramp exported as glTF/USDZ) | `frontend/`, `backend/export.py` | Ramp opens in AR on a phone at real size | | to do |
-| 16 | Access score as music; under-the-hood debug overlay | `frontend/` | — | | stretch |
+| 1 | **Risk test:** Gemini barrier detection on real photos (Must) | `experiments/` | Valid JSON for 10 TLC photos; compared with a hand-written checklist (`test-data/expected.csv`), most barriers found and few invented | | to do |
+| 2 | Walking skeleton: upload photos → hard-coded barrier list → confirm screen → fixes → owner plan and guide pages (Must) | `backend/`, `frontend/` | Runs end to end on a phone with fake data | | to do |
+| 3 | Rules and fixes file: barrier types → rule IDs → fixes cheapest first, cost bands, plain-English text (Must) | `backend/rules.json` | Every barrier type used in the skeleton has at least one fix and a rule | | to do |
+| 4 | Barrier detection in the app (Gemini, structured output, types validated against `rules.json`) (Must) | `backend/barriers.py` | Unknown types rejected; a test with a fake Gemini passes without a key | | to do |
+| 5 | Confirm / edit screen (Must) | `frontend/` | Ticking, unticking and editing a barrier changes the fixes shown | | to do |
+| 6 | Owner plan page (quick wins first, cost bands, rule links, "not legal advice") (Must) | `frontend/`, `backend/fixes.py` | Shows the confirmed barriers' fixes in cheapest-first order | | to do |
+| 7 | Visitor access guide page + QR code, stored in MongoDB Atlas (Must) | `frontend/guide`, `backend/guides.py` | Opens from a link or QR on another phone | | to do |
+| 8 | Demo mode and error messages (Must) | both | Works with the network off; clear message when Gemini fails | | to do |
+| 9 | Before/after illustration of the top fix (labelled overlay or ramp sketch at the barrier's position) (Should) | `backend/render.py` | On 3 photos the overlay sits on the right barrier | | to do |
+| 10 | Live lenses (low vision, colour blindness) on the camera view (Should) | `frontend/` | Lenses work on a phone over https | | to do |
+| 11 | Read aloud with ElevenLabs (Should) | `backend/voice.py`, `frontend/` | A play button reads the guide in a natural voice | | to do |
+| 12 | Deploy to Vultr with a public link and QR code (Should) | `deploy/` | Opens on a judge's phone over mobile data | | to do |
+| 13 | Face and number-plate blurring before sharing (Should) | `backend/privacy.py` | Faces in a test photo are blurred in the guide | | to do |
+| 14 | AR "see the fix" (`<model-viewer>`, simple ramp model as glTF/USDZ) (Should) | `frontend/`, `backend/export.py` | Ramp opens in AR on a phone at real size | | to do |
+| 15 | Optional typed step height → ramp length from the rules (Could) | `backend/ramp.py` | 180 mm → 1 in 15, about 2.7 m | | to do |
+| 16 | Access score as music; AR guide on the door sticker (Stretch) | `frontend/` | — | | stretch |
 
 ## Risks and fallbacks
 | Risk | How we test it early | Fallback |
 |---|---|---|
-| A4 sheet or card not found reliably (glare, white on pale) | 10 photos indoors at the TLC plus 2–3 at its entrance, straight-on and angled, real heights noted | Printed ArUco marker mode |
-| Drawn ramp doesn't line up with the step | Draw a simple box at the measured step on 3 photos | Flat outline with dimensions |
-| The LLM invents rules or numbers | Check every rule ID on 5 cases | Show only sentences with a valid rule ID; template text |
-| Ramp numbers wrong | Check the table against the official Approved Document M Vol 2 PDF (Table 1) | Must be right before the demo |
-| AR looks unconvincing (only if attempted) | Open a simple ramp model at a real step | Skip AR |
+| **Gemini misses or invents barriers** | 10 photos indoors at the TLC plus 2–3 at its entrance; write your own checklist of barriers per photo in `test-data/expected.csv`; compare Gemini's JSON with it | Checklist mode: the user answers a few yes/no questions (steps? handrail? door width?) with the photo as illustration; Gemini only words the guide |
+| **Before/after overlay looks crude** | Ask Gemini for the barrier's position (box) and draw a labelled overlay on 3 photos | Labelled boxes and icons instead of a drawn fix |
+| **Gemini uses rules or types that don't exist** | Check every type and rule ID it returns on 5 photos | Reject anything not in `rules.json`; show the rest |
+| **Ramp numbers wrong** (only for the optional typed height) | Check the table against the official Approved Document M Vol 2 PDF (Table 1) | Must be right before the demo |
+| **Live lenses or AR fail on phones** | Open a test page with the camera and a filter over the tunnel on an iPhone and an Android | Skip; the core doesn't depend on them |
 
 ## Out of scope
-- Accounts and login; co-signing and a barrier map.
-- Architect-level detail, floor plans, interiors beyond one entrance step.
-- A native phone app.
-- Legal advice or certifying compliance; Northern Ireland and Scottish rules.
+- Accounts and login; visitor co-signing and a map.
+- Precise measurement as a core feature (a typed step height is optional).
+- Certifying compliance, legal advice or professional surveys; Northern Ireland and Scottish rules.
+- Floor plans; a native phone app.
 
 ## Pivot triggers
-- A4 detection unreliable after the risk test → printed-marker mode for the demo.
-- Drawn ramp doesn't line up by 21:00 Saturday → flat outline with dimensions.
-- Core path (photo → measurement → drawn ramp → explanation → report) not end to end by 21:00 → cut lenses, messages, read-aloud and AR; polish the core.
-- Both measurement approaches fail → switch to Resolve (runner-up).
+- Gemini's barrier lists poor after the risk test → checklist mode (user answers a few yes/no questions; Gemini writes the guide).
+- Before/after overlay not convincing by 21:00 Saturday → labelled boxes and icons.
+- Core path (photos → confirmed barriers → fixes → owner plan → visitor guide) not end to end by 21:00 → cut lenses, read-aloud and AR; polish the core.
 
 ## Status
-- **Last updated:** Sat 14 Nov, 15:45 (draft, before the build)
-- **Working now:** nothing yet
-- **Next:** feature 1, the A4 measurement risk test
+- **Last updated:** Sat 14 Nov, 16:55 (draft, before the build; replaces the earlier measuring version)
+- **Working now:** project set up (starting point B), nothing built yet
+- **Next:** feature 1, the Gemini barrier-detection risk test
 - **Known problems:** none yet
