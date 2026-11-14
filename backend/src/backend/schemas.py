@@ -83,3 +83,41 @@ class Route(BaseModel):
         for piece in self.pieces:
             points.extend(piece.line[1:])
         return points
+
+
+# ---- Feature 6: venues (test-data/venues/venues.json, checked by the team) and facilities
+# (benches and toilets from OpenStreetMap, backend/data/raw_facilities.json).
+
+VenueType = Literal["cafe", "food", "attraction", "library", "shop", "station"]
+Day = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-4]):[0-5]\d$")]  # "09:30"
+
+
+class Entrance(BaseModel):
+    lat: float
+    lon: float
+    note: str  # e.g. "step-free side door on Palace Green"
+
+
+class Venue(BaseModel):
+    id: str
+    name: str
+    type: VenueType
+    lat: float
+    lon: float
+    entrance: Entrance | None = None  # the step-free entrance, where the team knows it
+    opening_hours: dict[Day, tuple[ClockTime, ClockTime]] | None = None  # a missing day = closed; None = not known
+    phone: str | None = None
+    website: str | None = None
+    osm: str
+    checked_by: str | None = None  # None = still a draft from OpenStreetMap
+    draft_notes: list[str] = []
+
+
+class Facility(BaseModel):
+    kind: Literal["bench", "picnic_table", "toilets"]
+    osm: str
+    lat: float
+    lon: float
+    name: str | None = None
+    wheelchair: str | None = None  # toilets: "yes", "no", "limited", or None (not known)

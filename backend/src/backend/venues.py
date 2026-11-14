@@ -1,0 +1,83 @@
+"""Feature 6: venues and facilities, read from files and searched in Python (no database).
+
+    venues:      test-data/venues/venues.json (22 places, drafted from OpenStreetMap, checked by the team)
+    facilities:  backend/data/raw_facilities.json (benches, picnic tables, toilets; saved in feature 5)
+
+The data is tiny (about 25 venues and 370 facilities), so every search simply measures the
+distance to every place. All distances go through metres_from(), so "within 300 m" means the
+same thing everywhere: on the map, in the score and in Gemini's answers.
+"""
+
+import json
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+
+import geopandas as gpd  # comes with OSMnx
+from shapely.geometry import LineString, Point
+from shapely.geometry.base import BaseGeometry
+
+from backend.router.build_graph import RAW_FACILITIES_FILE
+from backend.schemas import Facility, Venue, VenueType
+
+VENUES_FILE = Path(__file__).resolve().parents[3] / "test-data" / "venues" / "venues.json"
+
+
+@dataclass(frozen=True)
+class Places:
+    venues: list[Venue]
+    facilities: list[Facility]
+
+
+def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FACILITIES_FILE) -> Places:
+    """Read both files. A mistake in venues.json (e.g. "9am" for a time) stops here, naming the venue."""
+    venues = [Venue(**v) for v in json.loads(venues_file.read_text())]
+    ids = [v.id for v in venues]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"Two venues share an id in {venues_file.name}")
+    facilities = [Facility(**f) for f in json.loads(facilities_file.read_text())]
+    return Places(venues, facilities)
+
+
+@cache
+def get_places() -> Places:
+    """The venues and facilities for the API, read on the first request and then kept.
+
+    Routes ask for them with Depends(get_places), so tests can swap in small fake lists."""
+    return load_places()
+
+
+def metres_from(target: BaseGeometry, places: list) -> list[float]:
+    """Metres from the target (a point or a line, in lon/lat) to each place (anything with lat and lon).
+
+    Works on the local map grid in metres (the right UTM zone for wherever the places are)."""
+    if not places:
+        return []
+    points = gpd.GeoSeries(gpd.points_from_xy([p.lon for p in places], [p.lat for p in places]), crs="epsg:4326")
+    grid = points.estimate_utm_crs()
+    target_m = gpd.GeoSeries([target], crs="epsg:4326").to_crs(grid).iloc[0]
+    return [float(d) for d in points.to_crs(grid).distance(target_m)]
+
+
+def within(target: BaseGeometry, places: list, within_m: float) -> list[tuple[object, float]]:
+    """The places within within_m of the target, nearest first, each with its distance in metres."""
+    found = [(p, round(d, 1)) for p, d in zip(places, metres_from(target, places)) if d <= within_m]
+    return sorted(found, key=lambda pair: pair[1])
+
+
+def find_venues(places: Places, near: tuple[float, float], within_m: float,
+                venue_type: VenueType | None = None) -> list[tuple[Venue, float]]:
+    """Venues (of one type, or all) within within_m of a point (lat, lon), nearest first.
+    e.g. find_venues(places, cathedral, 300, "cafe")."""
+    lat, lon = near
+    candidates = [v for v in places.venues if venue_type is None or v.type == venue_type]
+    return within(Point(lon, lat), candidates, within_m)
+
+
+def facilities_near_route(places: Places, line: list[tuple[float, float]], within_m: float,
+                          kind: str | None = None) -> list[tuple[Facility, float]]:
+    """Facilities (of one kind, or all) within within_m of any part of a route line [(lat, lon), ...],
+    nearest first. Measured from the whole line, not just its corners, like bench_m in feature 5."""
+    shape = LineString([(lon, lat) for lat, lon in line]) if len(line) > 1 else Point(line[0][1], line[0][0])
+    candidates = [f for f in places.facilities if kind is None or f.kind == kind]
+    return within(shape, candidates, within_m)
