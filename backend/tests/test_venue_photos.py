@@ -84,3 +84,11 @@ def test_photos_written_in_venues_json_are_refused(tmp_path):
     # One rule in one place: photos live only in the venue's folder.
     with pytest.raises(ValueError, match="venue's folder"):
         make_files(tmp_path, venue=VENUE | {"photos": [PHOTO]})()
+
+
+# ---- The real data
+
+def test_the_tlc_has_the_teams_13_credited_photos():
+    tlc = next(v for v in load_places().venues if v.id == "tlc")
+    assert len(tlc.photos) == 13
+    assert all(p.author == "Recompose team" and p.licence == "Own photo" for p in tlc.photos)
