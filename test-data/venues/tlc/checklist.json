@@ -1,0 +1,186 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The main entrance has a completely level threshold flush with the ground.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5536.jpg",
+    "IMG_5537.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "Entrance doors and interior double doors are wide enough for wheelchair access.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5536.jpg",
+    "IMG_5538.jpg",
+    "IMG_5541.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "yes",
+   "reason": "The main entrance features automatic sliding glass doors.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5536.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "yes",
+   "reason": "An elevator is provided alongside the internal staircase.",
+   "photos": [
+    "IMG_5540.jpg",
+    "IMG_5541.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "Floors are smooth and level throughout the building.",
+   "photos": [
+    "IMG_5545.jpg",
+    "IMG_5546.jpg",
+    "IMG_5547.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "yes",
+   "reason": "Handrails are installed along both sides of the staircase.",
+   "photos": [
+    "IMG_5540.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "no",
+   "reason": "The toilet cubicle shown does not have grab rails installed around the toilet or sink.",
+   "photos": [
+    "IMG_5542.jpg",
+    "IMG_5543.jpg"
+   ],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "There is ample seating available in the common/hall area.",
+   "photos": [
+    "IMG_5545.jpg",
+    "IMG_5547.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "yes",
+   "reason": "Armchairs with armrests are available near the stage wall in the hall.",
+   "photos": [
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "no",
+   "reason": "The ordering counter is at a uniform high level without a lowered section for wheelchair users.",
+   "photos": [
+    "IMG_5539.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "Public areas and corridors are brightly lit.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5539.jpg",
+    "IMG_5545.jpg",
+    "IMG_5546.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "Stair treads have high-contrast non-slip edges, and glass doors have visual manifestation patterns.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5536.jpg",
+    "IMG_5538.jpg",
+    "IMG_5540.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Wayfinding signs are large, clearly written, and contrasting.",
+   "photos": [
+    "IMG_5538.jpg",
+    "IMG_5542.jpg",
+    "IMG_5546.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are photographed from too far away to tell if raised letters or Braille are present.",
+   "photos": [
+    "IMG_5538.jpg",
+    "IMG_5542.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "no",
+   "reason": "No tactile warning paving is present at the landing of the internal stairs.",
+   "photos": [
+    "IMG_5540.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Noise levels cannot be evaluated from photographs.",
+   "photos": [
+    "IMG_5545.jpg",
+    "IMG_5546.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [
+  {
+   "photo": "IMG_5539.jpg",
+   "label": "Counter lacks a lowered section",
+   "affects": [
+    "wheelchair"
+   ],
+   "box": [
+    530,
+    67,
+    953,
+    868
+   ],
+   "by": "ai"
+  },
+  {
+   "photo": "IMG_5543.jpg",
+   "label": "Toilet lacks grab rails",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy"
+   ],
+   "box": [
+    447,
+    368,
+    991,
+    686
+   ],
+   "by": "ai"
+  }
+ ],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}
