@@ -1,8 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import './App.css'
+import { PlanMap } from './components/PlanMap'
 import { ProfilePicker } from './components/ProfilePicker'
 import { RequestBox } from './components/RequestBox'
+import { ScoreCard } from './components/ScoreCard'
+import { Timeline } from './components/Timeline'
 import { loadProfile, profileLabel, saveProfile } from './profiles'
 import { planAPI } from './services/plan/api'
 import type { Plan, Profile } from './services/plan/types'
@@ -35,11 +38,13 @@ function App() {
           {planMutation.error.message}
         </p>
       )}
-      {/* Placeholder until step 3 adds the score card, timeline and map. */}
       {plan && (
-        <p className="result" aria-live="polite">
-          Got a plan for {profileLabel(plan.profile)}: {plan.stops.length} stops, scoring {plan.score.percent}%.
-        </p>
+        <div className="results" aria-live="polite">
+          <p className="planned-for">Planned for: {profileLabel(plan.profile)}</p>
+          <ScoreCard score={plan.score} />
+          <PlanMap plan={plan} />
+          <Timeline stops={plan.stops} />
+        </div>
       )}
     </main>
   )

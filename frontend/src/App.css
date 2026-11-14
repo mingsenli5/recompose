@@ -80,9 +80,102 @@
   font-weight: 600;
 }
 
-.result {
-  margin-top: 20px;
-  padding: 12px 14px;
+/* The plan: score card, map and timeline. */
+.results {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.results h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.planned-for {
+  color: var(--muted);
+  margin: 0;
+}
+
+.score-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border-left: 8px solid var(--band);
+  background: var(--surface);
+}
+
+.band-good { --band: #1a7f37; }
+.band-some { --band: #bf8700; }
+.band-poor { --band: #cf222e; }
+
+.score-number {
+  font-size: 32px;
+}
+
+.score-band {
+  font-weight: 600;
+  margin: 0;
+}
+
+.score-sure {
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.score-reasons {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.plan-map {
+  height: 320px;
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* The number shown on each stop's circle on the map. */
+.leaflet-tooltip.stop-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.timeline li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
   border-radius: 10px;
   background: var(--surface);
+}
+
+.timeline-number {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0b57d0;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.timeline-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
