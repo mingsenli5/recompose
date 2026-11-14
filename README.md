@@ -14,5 +14,5 @@ Built at DurHack 2026. The full plan is in [BRIEF.md](BRIEF.md).
 - **Map data:** © OpenStreetMap contributors (ODbL)
 
 ## How AI was used
-- **In the app:** Gemini will plan the day by calling our tools (find places, plan a route, find facilities). Every place it names is checked against what the tools returned. (Not built yet.)
+- **In the app:** Gemini will plan the day by calling our tools (find venues, plan a route, find facilities, score the plan). Every venue it names is checked against what the tools returned, and the accessibility score is worked out in code, not by Gemini. Gemini will also fill in each venue's accessibility checklist from its photos and highlight problems; the team checks every result. (Not built yet.)
 - **Building the app:** we used Claude Code (Anthropic) to help write and explain code. The team chose the features, checked the results and made the decisions.
