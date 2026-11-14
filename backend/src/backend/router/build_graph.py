@@ -7,6 +7,7 @@ Each step saves its result, so running it again reuses what's already saved and 
 no internet. To download fresh data, delete the file in backend/data/ and run it again.
 """
 
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import osmnx as ox
 
 from backend.router.busy_roads import BUSY_ROAD_TYPES, add_busy_road_distance
 from backend.router.heights import add_heights, bridge_report, fix_bridges
+from backend.router.network import NETWORK_FILE, load_network, save_network
 from backend.router.slopes import add_slopes
 
 # ---- Settings: written once here, so every later step (and the router) uses the same values.
@@ -140,3 +142,10 @@ if __name__ == "__main__":
     # Step 4: distance to busy roads (busy_roads.py), for the Sensory profile.
     add_busy_road_distance(graph)
     busy_report(graph)
+
+    # Step 5: save, then load it back the way the router will (network.py).
+    save_network(graph)
+    start = time.perf_counter()
+    loaded = load_network()
+    print(f"Saved {NETWORK_FILE.name}: {loaded.number_of_nodes()} points, {loaded.number_of_edges()} pieces, "
+          f"loads in {time.perf_counter() - start:.1f} s")
