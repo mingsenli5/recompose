@@ -10,6 +10,7 @@ Built at DurHack 2026. The full plan is in [BRIEF.md](BRIEF.md).
 - **AI:** Google Gemini API (`google-genai`)
 - **Database:** MongoDB Atlas (`pymongo`)
 - **Other Python:** NumPy, OpenCV, python-dotenv
+- **Testing:** pytest
 - **Front end:** React, TypeScript, Vite, TanStack Query
 - **Map data:** © OpenStreetMap contributors (ODbL)
 
