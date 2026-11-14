@@ -37,3 +37,43 @@ class Plan(BaseModel):
     stops: list[Stop]
     route: list[tuple[float, float]]  # (lat, lon) points of the route line, in order
     score: Score
+
+
+# ---- Feature 5: a route for one profile (POST /api/route, and Gemini's plan_route tool).
+
+Grade = Literal["confirmed", "likely", "unknown"]  # ✅ / 🟡 / ⚪, decided in router/grading.py
+
+
+class RoutePiece(BaseModel):
+    line: list[tuple[float, float]]  # (lat, lon) points, in walking order
+    length_m: float
+    name: str  # street name, or e.g. "unnamed footway"
+    grade: Grade
+    notes: list[str]  # why it isn't confirmed (empty if it is)
+
+
+class RouteSummary(BaseModel):
+    """The short version, for Gemini and the score: no map line."""
+    length_m: int
+    shortest_length_m: int  # the ordinary shortest way between the same points, rules ignored
+    flights_of_steps: int
+    steepest_percent: float  # steepest piece that isn't steps
+    within_slope_limit: bool  # False only for the least-steep fallback
+    graded_m: dict[Grade, int]  # metres that are confirmed / likely / unknown
+    reasons: list[str]  # what the route avoided and why, and what it cost
+    warnings: list[str]  # what's still on the route, and what isn't known
+
+
+class Route(BaseModel):
+    profile: Profile
+    start: tuple[float, float]  # the points the route really starts and ends at (lat, lon)
+    end: tuple[float, float]
+    summary: RouteSummary
+    pieces: list[RoutePiece]
+
+    def line(self) -> list[tuple[float, float]]:
+        """The whole route as one line, for the map."""
+        points = [self.start]
+        for piece in self.pieces:
+            points.extend(piece.line[1:])
+        return points
