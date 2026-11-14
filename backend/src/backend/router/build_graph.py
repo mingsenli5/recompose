@@ -13,6 +13,7 @@ from pathlib import Path
 import networkx as nx
 import osmnx as ox
 
+from backend.router.busy_roads import BUSY_ROAD_TYPES, add_busy_road_distance
 from backend.router.heights import add_heights, bridge_report, fix_bridges
 from backend.router.slopes import add_slopes
 
@@ -104,6 +105,18 @@ def steepest_streets(graph: nx.MultiDiGraph, count: int = 8) -> None:
         print(f"  {name:28s} {grade:5.1%} over {length:.0f} m")
 
 
+def busy_report(graph: nx.MultiDiGraph) -> None:
+    """Print how much of the network is near busy roads, and the distance for a few known places."""
+    footpaths = [d for _, _, d in graph.edges(data=True) if d.get("highway") not in BUSY_ROAD_TYPES]
+    bands = Counter("under 25 m" if d["busy_road_m"] < 25 else "25-100 m" if d["busy_road_m"] < 100 else "over 100 m"
+                    for d in footpaths)
+    print(f"Paths (not counting the busy roads themselves) by distance from a busy road: {dict(bands)}")
+    for name in ["Milburngate", "North Road", "Silver Street", "Prebends Bridge", "Palace Green"]:
+        found = [d["busy_road_m"] for _, _, d in graph.edges(data=True) if d.get("name") == name]
+        if found:
+            print(f"  {name:16s} nearest {min(found):5.0f} m, furthest {max(found):5.0f} m")
+
+
 if __name__ == "__main__":
     graph = load_or_download_paths()
     crossing_report(graph)
@@ -123,3 +136,7 @@ if __name__ == "__main__":
     print(f"Slope sure on {sure} of {graph.number_of_edges()} pieces ({sure / graph.number_of_edges():.0%})")
     steepest_streets(graph)
     crossing_report(graph)  # same crossing counts as before joining = no crossing points lost
+
+    # Step 4: distance to busy roads (busy_roads.py), for the Sensory profile.
+    add_busy_road_distance(graph)
+    busy_report(graph)
