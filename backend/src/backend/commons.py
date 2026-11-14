@@ -140,7 +140,8 @@ def write_lists(venue: Venue, candidates: list[Candidate], folder: Path = CACHE)
     (folder / f"{venue.id}.json").write_text(json.dumps([c.model_dump() for c in candidates], indent=1))
     lines = [f"# {venue.name}: {len(candidates)} photos on Wikimedia Commons", "",
              "Pick the ones that clearly show the entrance (ideally with the ground at the door), "
-             "then copy their titles into step 4. Newer is better: shopfronts change.", ""]
+             f"then add them by number: `uv run python -m backend.venue_photos add {venue.id} 1 3`. "
+             "Newer is better: shopfronts change.", ""]
     for number, c in enumerate(candidates, 1):
         distance = f"{c.distance_m:.0f} m away" if c.distance_m is not None else "no location"
         lines += [f"## {number}. {c.title.removeprefix('File:')}",
