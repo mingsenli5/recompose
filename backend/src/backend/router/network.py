@@ -11,6 +11,7 @@ And each point: elevation (after the bridge fix), elevation_raw (before it), and
 crossing tags (tactile_paving, traffic_signals:sound, traffic_signals:vibration, ...).
 """
 
+from functools import cache
 from pathlib import Path
 
 import networkx as nx
@@ -38,3 +39,12 @@ def save_network(graph: nx.MultiDiGraph, path: Path = NETWORK_FILE) -> None:
 def load_network(path: Path = NETWORK_FILE) -> nx.MultiDiGraph:
     """Load the finished network, with numbers as numbers and True/False as True/False."""
     return ox.load_graphml(path, node_dtypes=NODE_TYPES, edge_dtypes=EDGE_TYPES)
+
+
+@cache
+def get_network() -> nx.MultiDiGraph:
+    """The Durham network for POST /api/route, loaded on the first request and then kept.
+
+    Routes ask for it with Depends(get_network), so tests can swap in a small fake network
+    with app.dependency_overrides (see tests/conftest.py)."""
+    return load_network()

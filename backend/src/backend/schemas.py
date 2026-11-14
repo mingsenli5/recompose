@@ -41,6 +41,12 @@ class Plan(BaseModel):
 
 # ---- Feature 5: a route for one profile (POST /api/route, and Gemini's plan_route tool).
 
+class RouteRequest(BaseModel):
+    profile: Profile
+    start: tuple[float, float]  # (lat, lon)
+    end: tuple[float, float]
+
+
 Grade = Literal["confirmed", "likely", "unknown"]  # ✅ / 🟡 / ⚪, decided in router/grading.py
 
 
