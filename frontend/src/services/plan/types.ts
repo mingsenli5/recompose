@@ -92,6 +92,7 @@ export type OrdinaryRoute = {
 export type MapPiece = {
   leg: number // which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
   line: [number, number][] // [lat, lon] points, in walking order
+  length_m?: number
   name: string
   grade: Grade
   notes: string[] // why it isn't confirmed (empty if it is)
@@ -118,7 +119,19 @@ export type Plan = {
   flights_of_steps: number
   score: Score
   timing?: DayTiming | null // feature 22; null = times not worked out
+  verdict?: Verdict | null // can you manage this day on your own? (decided by the back end, expect.py)
+  expect?: Fact[] // what to expect on the way, in plain facts (expect.py)
 }
+
+// Can you manage this day on your own? Decided only by the back end.
+export type Verdict = {
+  level: 'alone' | 'with_help'
+  headline: string // "Manageable on your own" / "Manageable with help"
+  why: string[]
+}
+
+// One line of "What to expect", e.g. { label: "Steepest part", value: "Station Approach, 11.1%" }.
+export type Fact = { label: string; value: string }
 
 // The fixed shape of "I don't know": what we can't do, why, and the closest thing we can offer.
 export type DontKnow = {

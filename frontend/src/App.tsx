@@ -74,7 +74,7 @@ function App() {
                 Planned for: {profileLabel(shown.profile)}
                 {shown !== answer.plan && ' (a better plan)'}
               </p>
-              <ScoreCard score={shown.score} />
+              <ScoreCard score={shown.score} verdict={shown.verdict} expect={shown.expect} />
               <ScoreBreakdown
                 parts={shown.score.parts}
                 shownLeg={shownLeg}

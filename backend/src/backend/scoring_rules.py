@@ -55,7 +55,16 @@ NO_ANSWER_WORDS = {
 
 # ---- Legs of the route: score = 100 x length / (length + extra metres), where the extra metres for
 # anything hard (steps, slopes, cobbles, crossings, busy roads) come from router/profiles.py.
-CANNOT_USE_CAP = 20  # a leg with something this profile can't use (least-steep fallback) scores at most this
+# A leg with something this profile can't use (on the least-steep fallback, a slope over the limit) gets a
+# sliding ceiling: CANNOT_USE_CEILING, minus 1 point for every OVER_METRES_PER_POINT metres over the limit,
+# never below CANNOT_USE_FLOOR. Metres count more the further over the limit they are (12.5% against a
+# limit of 8.3% counts 1.5 times), and half if we're not sure of the slope. Measured on all 462 wheelchair
+# legs between our venues (436 go over somewhere; 6 to 808 counted metres, middle 136), this spreads them
+# from about 48% down to 5% instead of all at 20%. The ceiling keeps them all "likely problems".
+CANNOT_USE_CEILING = 49
+CANNOT_USE_FLOOR = 5
+OVER_METRES_PER_POINT = 8
+UNSURE_OVER_WEIGHT = 0.5
 LIKELY_SURE = 0.5  # how sure: ✅ metres count fully, 🟡 metres half, ⚪ metres not at all (grading.py)
 
 # ---- Whole-day checks: things that build up over the day. Each check over its limit takes off

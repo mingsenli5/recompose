@@ -83,6 +83,21 @@ class Plan(BaseModel):
     flights_of_steps: int
     score: Score
     timing: DayTiming | None = None  # feature 22; None = times not worked out
+    verdict: "Verdict | None" = None  # can you manage this day on your own? (expect.py)
+    expect: list["Fact"] = []  # what to expect on the way, in plain facts (expect.py)
+
+
+class Verdict(BaseModel):
+    """Can you manage this day on your own? Decided by code (expect.py) from what's on the route and at the venues."""
+    level: Literal["alone", "with_help"]
+    headline: str  # "Manageable on your own" / "Manageable with help"
+    why: list[str]  # plain sentences, e.g. where help is needed, and what we haven't checked
+
+
+class Fact(BaseModel):
+    """One line of "What to expect", e.g. label "Steepest part", value "Station Approach, 11.1%"."""
+    label: str
+    value: str
 
 
 class DontKnow(BaseModel):
@@ -167,6 +182,7 @@ class MapPiece(BaseModel):
     """Feature 10: one piece of a plan's route, for the map. The grade comes from router/grading.py."""
     leg: int  # which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
     line: list[tuple[float, float]]  # (lat, lon) points, in walking order
+    length_m: float = 0.0
     name: str
     grade: Grade
     notes: list[str]  # why it isn't confirmed (empty if it is)

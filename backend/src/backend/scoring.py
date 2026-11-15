@@ -10,11 +10,12 @@ Everything is passed in, so tests use small fake data. Every number is in scorin
 from collections import defaultdict
 
 from backend.router.grading import CONFIRMED, LIKELY
-from backend.router.profiles import WALKING_BENCH_WITHIN_M
+from backend.router.profiles import SLOPE_LIMITS, WALKING_BENCH_WITHIN_M
 from backend.router.route import short_reason
 from backend.schemas import AI_REVIEWER, Band, Facility, Profile, Route, Score, ScorePart, Venue
-from backend.scoring_rules import (BANDS, CANNOT_USE_CAP, DAY_LIMITS, DAY_MAX_POINTS, LIKELY_SURE, NO_ANSWER_POINTS,
-                                   NO_ANSWER_WORDS, SURE_FACTOR, TOILET_WITHIN_M)
+from backend.scoring_rules import (BANDS, CANNOT_USE_CEILING, CANNOT_USE_FLOOR, DAY_LIMITS, DAY_MAX_POINTS, LIKELY_SURE, NO_ANSWER_POINTS,
+                                   NO_ANSWER_WORDS, OVER_METRES_PER_POINT, SURE_FACTOR, TOILET_WITHIN_M,
+                                   UNSURE_OVER_WEIGHT)
 from backend.venues import along_line
 
 KNOWN = ("yes", "no")  # "cant_tell" and "not_shown" are unknown
@@ -67,7 +68,7 @@ def score_venue(venue: Venue, profile: Profile) -> ScorePart:
 
 def score_leg(route: Route, name: str) -> ScorePart:
     """A leg's score: 100 x its length / (its length + the extra metres the profile rules add for
-    anything hard on it). A leg with something this profile can't use scores at most CANNOT_USE_CAP."""
+    anything hard on it). A leg with something this profile can't use gets a sliding ceiling (cannot_use_cap)."""
     length = sum(p.length_m for p in route.pieces)
     counted_as = length + sum(p.extra_m for p in route.pieces)
     percent = round(100 * length / counted_as) if counted_as else 100
@@ -79,9 +80,12 @@ def score_leg(route: Route, name: str) -> ScorePart:
             if piece.name not in cannot_use[short_reason(reason)]:
                 cannot_use[short_reason(reason)].append(piece.name)
     if cannot_use:
-        percent = min(percent, CANNOT_USE_CAP)
+        cap = cannot_use_cap(route)
+        percent = min(percent, cap)
+        over_m = sum(p.length_m for p in route.pieces if p.cannot_use)
         where = "; ".join(f"{what} on {', '.join(streets)}" for what, streets in cannot_use.items())
-        reasons.append(f"At most {CANNOT_USE_CAP}%: part of this leg is something you can't use ({where})")
+        reasons.append(f"At most {cap}%: {over_m:,.0f} m of this leg is something you can't use ({where}); "
+                       "the more of it, and the steeper, the lower")
     if counted_as > length:
         reasons.append(f"{length:,.0f} m, counted as {counted_as:,.0f} m for what's hard on it for you")
     reasons += route.summary.warnings
@@ -92,6 +96,21 @@ def score_leg(route: Route, name: str) -> ScorePart:
     sure = (metres[CONFIRMED] + LIKELY_SURE * metres[LIKELY]) / length if length else 1.0
     return ScorePart(kind="leg", name=name, percent=percent, sure_percent=round(sure * 100), reasons=reasons,
                      band=band(percent))
+
+
+def cannot_use_cap(route: Route) -> int:
+    """The sliding ceiling for a leg with parts this profile can't use: lower the more metres are over the
+    slope limit and the further over they are; slopes we're not sure of count less (scoring_rules.py)."""
+    limit = SLOPE_LIMITS.get(route.profile)
+    counted = 0.0
+    for piece in route.pieces:
+        if not piece.cannot_use:
+            continue
+        if limit is None or piece.steepness == "steps":  # not a slope (doesn't happen on today's routes)
+            return CANNOT_USE_FLOOR
+        how_far_over = abs(piece.slope_percent) / 100 / limit
+        counted += piece.length_m * how_far_over * (1 if piece.slope_sure else UNSURE_OVER_WEIGHT)
+    return max(CANNOT_USE_FLOOR, CANNOT_USE_CEILING - round(counted / OVER_METRES_PER_POINT))
 
 
 def score_plan(parts: list[ScorePart]) -> Score:

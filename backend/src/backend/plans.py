@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import networkx as nx
 
+from backend.expect import verdict, what_to_expect
 from backend.router.route import plan_route
 from backend.schemas import DayTiming, MapPiece, MapWarning, OrdinaryRoute, Plan, Profile, Route, Score, Stop, Venue
 from backend.scoring import score_day, score_leg, score_plan, score_venue
@@ -56,7 +57,7 @@ def to_plan(plan: BuiltPlan, profile: Profile, text: str, times: DayTimes | None
                  for stop, t in zip(stops, times.stops)]
         timing = DayTiming(start=clock(times.start), day=DAY_WORDS[times.start.weekday()], start_asked=start_asked,
                            problems=times.problems)
-    pieces = [MapPiece(leg=i, line=p.line, name=p.name, grade=p.grade, notes=p.notes,
+    pieces = [MapPiece(leg=i, line=p.line, length_m=p.length_m, name=p.name, grade=p.grade, notes=p.notes,
                        cannot_use=p.cannot_use, slope_percent=p.slope_percent, steepness=p.steepness,
                        slope_sure=p.slope_sure, surface_kind=p.surface_kind, busy_road=p.busy_road, details=p.details)
               for i, leg in enumerate(plan.legs, start=1) for p in leg.pieces]
@@ -65,12 +66,14 @@ def to_plan(plan: BuiltPlan, profile: Profile, text: str, times: DayTimes | None
         ordinary_line += leg.shortest_line if not ordinary_line else leg.shortest_line[1:]
     ordinary = OrdinaryRoute(line=ordinary_line, length_m=sum(leg.summary.shortest_length_m for leg in plan.legs),
                              flights_of_steps=sum(leg.summary.shortest_flights_of_steps for leg in plan.legs))
+    points = [p for leg in plan.legs for p in leg.points]
     return Plan(profile=profile, request_text=text, start=plan.start, stops=stops, route=plan.line(),
-                route_pieces=pieces, points=[p for leg in plan.legs for p in leg.points],
+                route_pieces=pieces, points=points,
                 warnings=warnings(pieces), ordinary_route=ordinary,
                 length_m=sum(leg.summary.length_m for leg in plan.legs),
                 flights_of_steps=sum(leg.summary.flights_of_steps for leg in plan.legs), score=plan.score,
-                timing=timing)
+                timing=timing, verdict=verdict(profile, pieces, plan.venues),
+                expect=what_to_expect(profile, pieces, points, times))
 
 
 def warnings(pieces: list[MapPiece]) -> list[MapWarning]:

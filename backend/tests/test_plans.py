@@ -112,3 +112,9 @@ def test_one_warning_per_street_the_profile_cant_use():
         network.edges[a, b, 0].update(grade=0.10 if a < b else -0.10, grade_abs=0.10, name="Steep Street")
     plan = to_plan(build_plan(network, PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
     assert [(w.label, abs(w.slope_percent)) for w in plan.warnings] == [("Steep Street: slope over 1 in 12 (10%)", 10.0)]
+
+
+def test_the_page_gets_a_verdict_and_what_to_expect():
+    plan = to_plan(build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
+    assert plan.verdict.headline in ("Manageable on your own", "Manageable with help")
+    assert [f.label for f in plan.expect][0] == "Distance and time"

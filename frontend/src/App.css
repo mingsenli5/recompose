@@ -100,8 +100,92 @@
 .score-card {
   padding: 14px 16px;
   border-radius: 10px;
-  border-left: 8px solid var(--band);
+  border-left: 8px solid var(--verdict, var(--border));
   background: var(--surface);
+}
+
+/* The verdict leads: green on your own, amber with help (with a symbol too, so not by colour alone). */
+.verdict-alone { --verdict: #1a7f37; }
+.verdict-with_help { --verdict: #bf8700; }
+
+.verdict-headline {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.verdict-headline span {
+  margin-right: 6px;
+}
+
+.verdict-why {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.expect-heading {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.expect {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.expect div {
+  display: grid;
+  grid-template-columns: minmax(7.5em, 30%) 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+/* On a phone, each label sits above its fact, so the fact gets the full width. */
+@media (max-width: 480px) {
+  .expect div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.expect dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.expect dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* The score, smaller: for comparing plans. Its band colour marks the line. */
+.score-line {
+  padding: 8px 12px;
+  border-left: 4px solid var(--band);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.score-line p {
+  margin: 0;
+}
+
+.score-line .score-band {
+  margin-left: 8px;
+}
+
+.score-why {
+  margin-top: 8px;
+}
+
+.score-why summary {
+  cursor: pointer;
+  color: var(--muted);
 }
 
 .band-good { --band: #1a7f37; }
@@ -110,7 +194,7 @@
 .band-unknown { --band: #8c959f; } /* not known: grey, never a good or bad colour */
 
 .score-number {
-  font-size: 32px;
+  font-size: 20px;
 }
 
 .score-band {

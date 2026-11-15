@@ -3,7 +3,8 @@
 from backend.schemas import (AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, Route,
                              RoutePiece, RouteSummary, Venue)
 from backend.scoring import band, score_day, score_leg, score_plan, score_venue
-from backend.scoring_rules import CANNOT_USE_CAP, DAY_LIMITS, NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
+from backend.scoring_rules import (CANNOT_USE_CEILING, CANNOT_USE_FLOOR, DAY_LIMITS, NO_ANSWER_POINTS, NO_ANSWER_WORDS,
+                                   PROFILES)
 
 
 def checklist(checked_by="Team member", default="yes", **answers) -> Checklist:
@@ -81,10 +82,18 @@ def test_the_points_table_only_names_real_checklist_items_and_profiles_and_cover
 MAP_FIELDS = dict(steepness="level", slope_sure=True, surface_kind="paved", busy_road=None, details=[])
 
 
-def piece(length_m=100, extra_m=0, grade="confirmed", cannot_use=(), name="Fake Street") -> RoutePiece:
+def piece(length_m=100, extra_m=0, grade="confirmed", cannot_use=(), name="Fake Street", slope_percent=0.0,
+          slope_sure=True) -> RoutePiece:
     """FAKE: one made-up piece of path (the line doesn't matter to the leg score)."""
+    fields = {**MAP_FIELDS, "slope_sure": slope_sure}
     return RoutePiece(line=[(54.77, -1.58), (54.771, -1.58)], length_m=length_m, name=name, grade=grade, notes=[],
-                      slope_percent=0.0, extra_m=extra_m, cannot_use=list(cannot_use), **MAP_FIELDS)
+                      slope_percent=slope_percent, extra_m=extra_m, cannot_use=list(cannot_use), **fields)
+
+
+def over(length_m, slope_percent=10.0, sure=True, name="Station Approach") -> RoutePiece:
+    """FAKE: a piece steeper than the wheelchair limit (1 in 12), as on the least-steep fallback route."""
+    return piece(length_m=length_m, slope_percent=slope_percent, slope_sure=sure, name=name,
+                 cannot_use=[f"slope over 1 in 12 ({slope_percent}%)"])
 
 
 def leg(*pieces: RoutePiece, warnings=()) -> Route:
@@ -108,11 +117,38 @@ def test_hard_bits_lower_the_leg_score_by_their_extra_metres():
     assert part.percent == 50
 
 
-def test_a_leg_with_a_piece_the_profile_cannot_use_scores_no_higher_than_the_cap_and_says_where():
-    part = score_leg(leg(piece(length_m=1000), piece(length_m=10, cannot_use=["slope over 1 in 12 (11%)"],
-                                                      name="Station Approach")), "Leg 1")
-    assert part.percent <= CANNOT_USE_CAP
+def test_a_leg_with_a_piece_the_profile_cannot_use_is_never_better_than_likely_problems_and_says_where():
+    part = score_leg(leg(piece(length_m=1000), over(1, slope_percent=8.4)), "Leg 1")
+    assert part.percent <= CANNOT_USE_CEILING and band(part.percent) == "poor"
     assert any("Station Approach" in r and "slope over 1 in 12" in r for r in part.reasons)
+
+
+# ---- The sliding cap: the more of a leg is over the limit, and the further over, the lower its ceiling
+
+def test_more_metres_over_the_limit_score_lower():
+    short, long = (score_leg(leg(piece(length_m=1000), over(m)), "Leg 1").percent for m in (20, 200))
+    assert short > long
+
+
+def test_further_over_the_limit_scores_lower():
+    just_over, far_over = (score_leg(leg(piece(length_m=1000), over(100, s)), "Leg 1").percent for s in (8.5, 13.0))
+    assert just_over > far_over
+
+
+def test_a_slope_we_are_not_sure_of_counts_less_than_one_we_are_sure_of():
+    sure = score_leg(leg(piece(length_m=1000), over(100, sure=True)), "Leg 1").percent
+    unsure = score_leg(leg(piece(length_m=1000), over(100, sure=False)), "Leg 1").percent
+    assert unsure > sure
+
+
+def test_the_sliding_cap_never_goes_below_its_floor():
+    part = score_leg(leg(over(5000, slope_percent=20.0)), "Leg 1")
+    assert part.percent == CANNOT_USE_FLOOR
+
+
+def test_the_cap_says_how_much_is_over_the_limit():
+    part = score_leg(leg(piece(length_m=1000), over(120)), "Leg 1")
+    assert any(r.startswith(f"At most {part.percent}%") and "120 m" in r for r in part.reasons)
 
 
 def test_likely_and_unknown_metres_lower_how_sure_not_the_leg_score():

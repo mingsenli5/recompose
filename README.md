@@ -16,9 +16,17 @@ Built at DurHack 2026. The full plan is in [BRIEF.md](BRIEF.md).
 - **Map data:** © OpenStreetMap contributors (ODbL)
 - **Venue photos:** the team's own (the TLC), and openly licensed photos from Wikimedia Commons and Geograph (CC BY-SA 2.0), found with their free APIs through httpx (which comes with FastAPI), each credited with its author, licence and date
 
+## The verdict and what to expect
+Before any number, each plan says in words whether you can manage it (`backend/src/backend/expect.py`, decided by code):
+- **Manageable on your own:** nothing on the route is over your limits.
+- **Manageable with help:** a slope over your limit (only when no route stays under it), or a step at a venue's entrance that matters to your profile. It names where (the 3 steepest streets; the rest are under "Along the route").
+- Venues we haven't checked are said plainly, without changing the verdict. There's no "not manageable": steps, raised kerbs and stiles are never put on a route for a profile that can't use them.
+- **What to expect:** a few plain facts that matter to your profile: distance and time, the steepest part, how much is steep, steps, crossings to take care at, cobbles and rough ground, busy roads. Good news is said too ("None to take care at").
+
 ## How the score works
+The score is for comparing plans (it's how the app and Gemini pick the better one); the verdict above says what it means for you.
 **A plan is only as good as its weakest part.** Each leg of the route, each venue and the whole day get a score from 0 to 100 for your profile, and the plan's score is the lowest of them, shown with the breakdown and the reasons.
-- **A leg** (the first one is the walk from your start): its length ÷ (its length + the extra metres the router's own rules add for anything hard for you: steps, slopes, cobbles, crossings, busy roads). A leg with something you can't use (e.g. steeper than 1 in 12 in a wheelchair) scores at most 20%.
+- **A leg** (the first one is the walk from your start): its length ÷ (its length + the extra metres the router's own rules add for anything hard for you: steps, slopes, cobbles, crossings, busy roads). A leg with something you can't use (e.g. steeper than 1 in 12 in a wheelchair, when no route stays under it) gets a sliding ceiling: at most 49% (so always "likely problems"), minus 1 point for every 8 m over the limit, never below 5%. Metres count more the further over the limit they are, and half if we're not sure of the slope. Before this, every such leg scored 20%, and 436 of the 462 wheelchair legs between our venues have one, so nearly every wheelchair plan scored 20%; now they spread from about 48% to 5%. These numbers are the team's choice, not from the guide.
 - **A venue:** 100, minus points for each checklist item that matters to your profile and is answered "no" (a step at the entrance takes 100 off for a wheelchair user and nothing for a blind user).
 - **The whole day:** total distance, total climbing, and the longest stretch with no bench or accessible toilet near the route (wheelchair and walking aid / limited energy).
 - **How sure we are** is a separate figure: "can't tell", "not shown", ⚪ route sections, unchecked or AI-checked checklists and toilets of unknown access lower it, never the score. A venue we have no photo of is "not known", not 100%.
