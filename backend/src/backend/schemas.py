@@ -188,6 +188,7 @@ class Venue(BaseModel):
     # Feature 7: read from the venue's own folder by venues.py, not written in venues.json.
     photos: list[VenuePhoto] = []
     checklist: Checklist | None = None  # None = not filled yet (every item counts as unknown)
+    no_photo_reason: str | None = None  # why there's no photo (the venue stays unknown, ⚪), from no_photo.txt
 
 
 class Facility(BaseModel):

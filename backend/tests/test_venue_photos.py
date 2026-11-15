@@ -92,3 +92,19 @@ def test_the_tlc_has_the_teams_13_credited_photos():
     tlc = next(v for v in load_places().venues if v.id == "tlc")
     assert len(tlc.photos) == 13
     assert all(p.author == "Recompose team" and p.licence == "Own photo" for p in tlc.photos)
+
+
+# ---- Venues with no usable photo (feature 7 step 8)
+
+def test_a_no_photo_reason_is_loaded(tmp_path):
+    load = make_files(tmp_path, photo_on_disk=False)
+    (tmp_path / "cafe" / "no_photo.txt").write_text("No open photo shows the entrance.\n")
+    cafe = load().venues[0]
+    assert cafe.photos == [] and cafe.no_photo_reason == "No open photo shows the entrance."
+
+
+def test_photos_and_a_no_photo_reason_together_are_refused(tmp_path):
+    load = make_files(tmp_path, [PHOTO])
+    (tmp_path / "cafe" / "no_photo.txt").write_text("No photo.")
+    with pytest.raises(ValueError, match="delete one"):
+        load()

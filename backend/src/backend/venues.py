@@ -30,24 +30,28 @@ class Places:
     facilities: list[Facility]
 
 
-def load_venue_folder(folder: Path) -> tuple[list[VenuePhoto], Checklist | None]:
-    """Feature 7: a venue's photos and checklist, from its own folder (test-data/venues/<id>/).
+def load_venue_folder(folder: Path) -> tuple[list[VenuePhoto], Checklist | None, str | None]:
+    """Feature 7: a venue's photos, checklist and (if it has no photos) why not, from its own folder
+    (test-data/venues/<id>/: photos.json, checklist.json, no_photo.txt).
 
-    A missing folder or file just means "none yet". A photo listed but not on disk, or a checklist
-    pointing at a photo that isn't listed, stops here, naming the folder."""
-    photos_file, checklist_file = folder / "photos.json", folder / "checklist.json"
+    A missing folder or file just means "none yet". A photo listed but not on disk, a checklist
+    pointing at a photo that isn't listed, or a no-photo reason next to photos stops here, naming the folder."""
+    photos_file, checklist_file, reason_file = folder / "photos.json", folder / "checklist.json", folder / "no_photo.txt"
     photos = [VenuePhoto(**p) for p in json.loads(photos_file.read_text())] if photos_file.exists() else []
+    reason = reason_file.read_text().strip() or None if reason_file.exists() else None
+    if photos and reason:
+        raise ValueError(f"{folder.name} has photos and no_photo.txt: delete one")
     for photo in photos:
         if not (folder / photo.file).exists():
             raise ValueError(f"{folder.name}/photos.json lists {photo.file}, but the file isn't there")
     if not checklist_file.exists():
-        return photos, None
+        return photos, None, reason
     checklist = Checklist(**json.loads(checklist_file.read_text()))
     listed = {p.file for p in photos}
     used = {f for a in checklist.answers.values() for f in a.photos} | {p.photo for p in checklist.problems}
     if used - listed:
         raise ValueError(f"{folder.name}/checklist.json uses photos not in photos.json: {', '.join(sorted(used - listed))}")
-    return photos, checklist
+    return photos, checklist, reason
 
 
 def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FACILITIES_FILE) -> Places:
@@ -55,11 +59,11 @@ def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FAC
     A mistake in venues.json (e.g. "9am" for a time) stops here, naming the venue."""
     venues = []
     for v in json.loads(venues_file.read_text()):
-        written_here = v.pop("photos", None), v.pop("checklist", None)  # empty ones are just defaults
+        written_here = v.pop("photos", None), v.pop("checklist", None), v.pop("no_photo_reason", None)  # empty = defaults
         if any(written_here):
             raise ValueError(f"{v.get('id')}: photos and checklist go in the venue's folder, not in {venues_file.name}")
-        photos, checklist = load_venue_folder(venues_file.parent / v["id"])
-        venues.append(Venue(**v, photos=photos, checklist=checklist))
+        photos, checklist, reason = load_venue_folder(venues_file.parent / v["id"])
+        venues.append(Venue(**v, photos=photos, checklist=checklist, no_photo_reason=reason))
     ids = [v.id for v in venues]
     if len(ids) != len(set(ids)):
         raise ValueError(f"Two venues share an id in {venues_file.name}")
