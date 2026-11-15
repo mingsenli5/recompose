@@ -35,6 +35,17 @@ export type DayTiming = {
   start_asked: boolean // true: the time the user asked for; false: now
   problems: TimeProblem[]
   arrive_by?: Record<string, string> // venue id -> "HH:MM", sent back when re-routing
+  end_arrive?: string | null // "HH:MM" at the plain end point, if the trip has one
+  end_walk_minutes?: number | null
+  end_rest_minutes?: number
+}
+
+// Straight there from the first map (Gemini isn't asked): to a place, or to a plain end point.
+export type DirectRequest = {
+  profile: Profile
+  start: [number, number]
+  venue_id?: string
+  end?: [number, number]
 }
 
 // Feature 13: the same day, re-routed round parts the user has blocked (Gemini isn't asked again).
@@ -43,6 +54,7 @@ export type RerouteRequest = {
   text: string
   start: [number, number]
   venue_ids: string[]
+  end: [number, number] | null // a plain end point after the venues, if the trip has one
   blocked: string[] // edge ids from the plan's route pieces
   start_time: string
   start_asked: boolean
@@ -141,6 +153,7 @@ export type Plan = {
   flights_of_steps: number
   score: Score
   timing?: DayTiming | null // feature 22; null = times not worked out
+  end_point?: [number, number] | null // a plain end point after the stops ("Go" on the first map)
   verdict?: Verdict | null // can you manage this day on your own? (decided by the back end, expect.py)
   expect?: Fact[] // what to expect on the way, in plain facts (expect.py)
 }

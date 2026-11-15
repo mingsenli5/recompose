@@ -9,9 +9,11 @@ import { TYPE_WORDS } from '../venueTypes'
 // grey where we have no photo (not known). Tapping a pin shows its name and a Details button.
 // Pins don't pass their tap on to the map, so tapping one doesn't also choose the start there.
 // popup: what the pin's window shows instead (the Places map uses it to manage the place).
-export function VenuePins({ onOpenVenue, popup }: {
+// onGo: given on the first map, the window also has "Go here" (straight from the start to this place).
+export function VenuePins({ onOpenVenue, popup, onGo }: {
   onOpenVenue: (venueId: string) => void
   popup?: (venue: Venue) => ReactNode
+  onGo?: (venueId: string) => void
 }) {
   const venues = useQuery(venuesQueries.list())
   if (!venues.data) return null
@@ -30,17 +32,18 @@ export function VenuePins({ onOpenVenue, popup }: {
         bubblingMouseEvents={false}
       >
         <Popup>
-          {popup ? popup(venue) : <DefaultPopup venue={venue} checked={checked} onOpenVenue={onOpenVenue} />}
+          {popup ? popup(venue) : <DefaultPopup venue={venue} checked={checked} onOpenVenue={onOpenVenue} onGo={onGo} />}
         </Popup>
       </CircleMarker>
     )
   })
 }
 
-function DefaultPopup({ venue, checked, onOpenVenue }: {
+function DefaultPopup({ venue, checked, onOpenVenue, onGo }: {
   venue: Venue
   checked: boolean
   onOpenVenue: (venueId: string) => void
+  onGo?: (venueId: string) => void
 }) {
   return (
     <>
@@ -50,9 +53,16 @@ function DefaultPopup({ venue, checked, onOpenVenue }: {
           <br />
           {checked ? 'Checked from photos' : 'Not known: we have no photo of it'}
           <br />
-          <button type="button" className="pin-details" onClick={() => onOpenVenue(venue.id)}>
-            Details
-          </button>
+          <span className="pin-actions">
+            {onGo && (
+              <button type="button" className="pin-go" onClick={() => onGo(venue.id)}>
+                Go here
+              </button>
+            )}
+            <button type="button" className="pin-details" onClick={() => onOpenVenue(venue.id)}>
+              Details
+            </button>
+          </span>
     </>
   )
 }

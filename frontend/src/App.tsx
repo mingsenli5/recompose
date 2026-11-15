@@ -24,6 +24,9 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(loadProfile)
   // Where the day starts: kept only while the page is open, never saved (see StartPicker).
   const [start, setStart] = useState<[number, number] | null>(null)
+  // A plain end point chosen on the first map, for "Go" (kept only while the page is open).
+  const [end, setEnd] = useState<[number, number] | null>(null)
+  const [goProblem, setGoProblem] = useState<string | null>(null)
   // The last answer that came back. Kept on screen if a later request fails.
   const [answer, setAnswer] = useState<PlanAnswer | null>(null)
   // The plan on the map: the answer's plan, or a better plan the user chose to see.
@@ -44,6 +47,15 @@ function App() {
   // Feature 13: parts the user has blocked, and the plan re-routed round them (null = nothing blocked).
   const blocking = useBlocks(shown)
   const plan = blocking.plan ?? shown
+  // "Go" / "Go here" on the first map: straight there, planned by code (no Gemini). Shown like any plan.
+  const directMutation = useMutation({
+    mutationFn: planAPI.direct,
+    onSuccess: (a: PlanAnswer) => {
+      setAnswer(a)
+      setShown(a.plan)
+      document.querySelector('.results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+  })
   const planMutation = useMutation({
     mutationFn: planAPI.getPlan,
     onSuccess: (a: PlanAnswer) => {
@@ -62,7 +74,29 @@ function App() {
           saveProfile(p)
         }}
       />
-      <StartPicker value={start} onChange={setStart} />
+      <StartPicker
+        value={start}
+        onChange={setStart}
+        end={end}
+        onEnd={setEnd}
+        going={directMutation.isPending}
+        onGo={(to) => {
+          setGoProblem(null)
+          if (!profile) return setGoProblem('Pick who the plan is for first (step 1).')
+          if (!start) return setGoProblem('Choose where you start first: tap the map with Start selected.')
+          directMutation.mutate({ profile, start, ...('end' in to ? { end: to.end } : { venue_id: to.venueId }) })
+        }}
+      />
+      {goProblem && (
+        <p className="error" role="alert">
+          {goProblem}
+        </p>
+      )}
+      {directMutation.isError && (
+        <p className="error" role="alert">
+          {directMutation.error.message}
+        </p>
+      )}
       <RequestBox
         hint={profile === null ? 'Pick who the plan is for first.' : start === null ? 'Choose where you start first.' : null}
         isPending={planMutation.isPending}

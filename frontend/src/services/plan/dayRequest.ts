@@ -9,6 +9,7 @@ export function dayRequest(plan: Plan, blocked: string[]): RerouteRequest {
     text: plan.request_text,
     start: plan.start,
     venue_ids: plan.stops.map((s) => s.venue_id),
+    end: plan.end_point ?? null,
     blocked,
     start_time: plan.timing?.start ?? '10:00',
     start_asked: plan.timing?.start_asked ?? false,

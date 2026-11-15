@@ -11,7 +11,7 @@ from backend.router.area import OUTSIDE_MESSAGE, covers
 from backend.router.network import get_network
 from backend.router.route import NoWayRound, street
 from backend.easier import easier_options
-from backend.schemas import (EasierAnswer, EasierStop, EasierSwap, PlanAnswer, PlanRequest, RerouteAnswer,
+from backend.schemas import (DirectRequest, EasierAnswer, EasierStop, EasierSwap, PlanAnswer, PlanRequest, RerouteAnswer,
                              RerouteRequest)
 from backend.timing import DayTimes, start_time, time_day
 from backend.venues import Places, get_places
@@ -42,11 +42,11 @@ def reroute(request: RerouteRequest, network: Annotated[nx.MultiDiGraph, Depends
     venues = [by_id[i] for i in request.venue_ids]
     names = blocked_names(network, request.blocked)
     try:
-        blocked = build_plan(network, places, request.profile, venues, request.start, set(request.blocked))
+        blocked = build_plan(network, places, request.profile, venues, request.start, set(request.blocked), request.end)
     except NoWayRound:
         raise HTTPException(409, f"Blocking {', '.join(names)} leaves no way round for you. "
                                  "Unblock it, or choose different stops.") from None
-    open_way = build_plan(network, places, request.profile, venues, request.start)
+    open_way = build_plan(network, places, request.profile, venues, request.start, end=request.end)
 
     def times(plan) -> DayTimes:
         return time_day(plan.legs, plan.venues, request.profile, start_time(request.start_time), request.stays,
@@ -84,7 +84,8 @@ def easier(request: RerouteRequest, network: Annotated[nx.MultiDiGraph, Depends(
         raise HTTPException(400, f"Unknown venue ids: {', '.join(unknown)}")
     blocked = set(request.blocked)
     try:
-        built = build_plan(network, places, request.profile, [by_id[i] for i in request.venue_ids], request.start, blocked)
+        built = build_plan(network, places, request.profile, [by_id[i] for i in request.venue_ids], request.start, blocked,
+                           request.end)
     except NoWayRound:
         raise HTTPException(409, "What you blocked leaves no way round, so there's no day to find easier options for.") from None
     stops = []
@@ -102,3 +103,23 @@ def easier(request: RerouteRequest, network: Annotated[nx.MultiDiGraph, Depends(
                                 message=option.message, why_hard=option.why_hard, why=option.why,
                                 closest=option.closest, swap=swap))
     return EasierAnswer(stops=stops)
+
+
+@router.post("/plan/direct")
+def direct(request: DirectRequest, network: Annotated[nx.MultiDiGraph, Depends(get_network)],
+           places: Annotated[Places, Depends(get_places)]) -> PlanAnswer:
+    """Straight there from the first map ("Go here" on a place's pin, or "Go" to an end point), routed and scored
+    by code like any plan; Gemini isn't asked. A start or end outside the area we cover is refused (error 400)."""
+    if not covers(network, *request.start) or (request.end and not covers(network, *request.end)):
+        raise HTTPException(400, OUTSIDE_MESSAGE)
+    venues = []
+    if request.venue_id:
+        venue = next((v for v in places.venues if v.id == request.venue_id), None)
+        if venue is None:
+            raise HTTPException(400, f"Unknown venue id: {request.venue_id}")
+        venues = [venue]
+    built = build_plan(network, places, request.profile, venues, request.start, end=request.end)
+    times = time_day(built.legs, built.venues, request.profile, start_time(request.start_time))
+    where = venues[0].name if venues else "your end point"
+    return PlanAnswer(kind="plan", message_by="code", plan=to_plan(built, request.profile, "", times),
+                      message=f"The way from your start to {where}, worked out by our code (Gemini wasn't asked).")

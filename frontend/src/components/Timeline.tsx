@@ -50,6 +50,21 @@ export function Timeline({ stops, timing, onOpenVenue }: {
           <StopRow key={`${stop.venue_id}-${i}`} stop={stop} number={i + 1} hoursUnknown={hoursUnknown.has(stop.venue_id)}
             onOpenVenue={onOpenVenue} />
         ))}
+        {timing?.end_arrive && (
+          <>
+            <li className="timeline-walk">
+              <span>
+                {timing.end_walk_minutes} min walk
+                {timing.end_rest_minutes ? ` + ${timing.end_rest_minutes} min rests` : ''}
+              </span>
+            </li>
+            <li className="timeline-start">
+              <span className="timeline-dot timeline-dot-end" aria-hidden="true" />
+              <time className="timeline-time">{timing.end_arrive}</time>
+              <span className="timeline-name">End</span>
+            </li>
+          </>
+        )}
       </ol>
     </section>
   )

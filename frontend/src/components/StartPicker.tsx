@@ -11,9 +11,19 @@ type LatLon = [number, number]
 // Where the day starts: a tap on the map, or the phone's location. Kept only while the page is open
 // (never saved): a location is more sensitive than a profile. The back end decides whether a start is
 // inside the area we cover; this map only draws the outline it sends.
-export function StartPicker({ value, onChange }: { value: LatLon | null; onChange: (start: LatLon) => void }) {
+// To go straight somewhere without typing a request: switch taps to "End" and tap the map, then Go; or tap a
+// place's pin and choose "Go here". Both are planned by code (onGo), not by Gemini.
+export function StartPicker({ value, onChange, end, onEnd, onGo, going }: {
+  value: LatLon | null
+  onChange: (start: LatLon) => void
+  end: LatLon | null
+  onEnd: (end: LatLon | null) => void
+  onGo: (to: { end: LatLon } | { venueId: string }) => void
+  going: boolean
+}) {
   const area = useQuery({ queryKey: ['area'], queryFn: areaAPI.getArea })
   const [locationProblem, setLocationProblem] = useState<string | null>(null)
+  const [tapSets, setTapSets] = useState<'start' | 'end'>('start')
   // A place opened from its pin on this map (a venue id), or null.
   const [openVenue, setOpenVenue] = useState<string | null>(null)
 
@@ -44,8 +54,18 @@ export function StartPicker({ value, onChange }: { value: LatLon | null; onChang
       )}
       <p className="hint">
         Or tap the map. The outlined area is the part of Durham we cover; the pins are the places we can plan with
-        (tap one for its details).
+        (tap one for its details, or <strong>Go here</strong> to go straight there). To go straight to any point,
+        switch to <strong>End</strong>, tap the map, then <strong>Go</strong>.
       </p>
+      <div className="tap-sets" role="radiogroup" aria-label="Tapping the map sets">
+        <span>Tapping the map sets:</span>
+        {(['start', 'end'] as const).map((which) => (
+          <button key={which} type="button" role="radio" aria-checked={tapSets === which}
+            className={tapSets === which ? 'active' : ''} onClick={() => setTapSets(which)}>
+            {which === 'start' ? 'Start' : 'End'}
+          </button>
+        ))}
+      </div>
       {area.isError && <p className="error">{area.error.message}</p>}
       {area.data && (
         <div className="big-map">
@@ -61,16 +81,29 @@ export function StartPicker({ value, onChange }: { value: LatLon | null; onChang
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             <Polygon positions={area.data.outline} pathOptions={{ color: '#0b57d0', weight: 2, fill: false }} />
-            <TapToChoose onChange={onChange} />
-            <VenuePins onOpenVenue={setOpenVenue} />
+            <TapToChoose onChange={(at) => (tapSets === 'start' ? onChange(at) : onEnd(at))} />
+            <VenuePins onOpenVenue={setOpenVenue} onGo={(venueId) => onGo({ venueId })} />
             {value && <StartMarker at={value} />}
+            {end && <EndMarker at={end} />}
           </MapContainer>
           <VenuePinsKey />
         </div>
       )}
-      <p className="start-status" aria-live="polite">
-        {value ? 'Start chosen.' : 'No start chosen yet.'}
-      </p>
+      <div className="start-go">
+        <p className="start-status" aria-live="polite">
+          {value ? 'Start chosen.' : 'No start chosen yet.'} {end ? 'End chosen.' : ''}
+        </p>
+        {end && (
+          <>
+            <button type="button" className="places-primary" disabled={going} onClick={() => onGo({ end })}>
+              {going ? 'Finding the way…' : 'Go: from start to end'}
+            </button>
+            <button type="button" onClick={() => onEnd(null)}>
+              Clear the end
+            </button>
+          </>
+        )}
+      </div>
       {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
     </fieldset>
   )

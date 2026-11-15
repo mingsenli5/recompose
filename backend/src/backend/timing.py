@@ -49,6 +49,7 @@ class DayTimes:
     start: datetime
     stops: list[StopTime]  # one for each venue, in order
     problems: list[TimeProblem]  # deadlines that can't be met, venues closed when you'd be there, hours not known
+    end: StopTime | None = None  # the plain end point after the venues, if there is one (no stay there)
     arrive_by: dict[str, str] = field(default_factory=dict)  # the deadlines checked (venue id -> "HH:MM"), so a re-route can check them again
 
 
@@ -103,12 +104,17 @@ def time_day(legs: list[Route], venues: list[Venue], profile: Profile, start: da
         now = arrive + timedelta(minutes=stay)
         stops.append(StopTime(arrive=arrive, leave=now, walk_minutes=round(walk), rest_minutes=rest,
                               stay_minutes=stay))
+    end = None
+    if len(legs) > len(venues):  # the last leg goes on to a plain end point
+        walk, rest = walk_minutes(legs[-1], profile), rest_minutes(legs[-1], profile)
+        arrive = to_the_minute(now + timedelta(minutes=walk + rest))
+        end = StopTime(arrive=arrive, leave=arrive, walk_minutes=round(walk), rest_minutes=rest, stay_minutes=0)
     problems = []
     for i, (venue, stop) in enumerate(zip(venues, stops)):
         if venue.id in arrive_by:
             problems += deadline_problem(venue, stop, arrive_by[venue.id], start, venues[:i], stops[:i])
         problems += hours_problem(venue, stop)
-    return DayTimes(start=start, stops=stops, problems=problems, arrive_by=arrive_by)
+    return DayTimes(start=start, stops=stops, problems=problems, end=end, arrive_by=arrive_by)
 
 
 def deadline_problem(venue: Venue, stop: StopTime, by: str, start: datetime, earlier: list[Venue],

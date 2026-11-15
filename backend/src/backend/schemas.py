@@ -5,7 +5,7 @@ frontend/src/services/plan/types.ts must match these.
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 
 # The 4 access profiles from BRIEF.md.
 Profile = Literal["wheelchair", "walking_limited_energy", "blind_low_vision", "sensory"]
@@ -52,6 +52,9 @@ class DayTiming(BaseModel):
     start_asked: bool  # True: the time the user asked for; False: now (they didn't say)
     arrive_by: dict[str, ClockTime] = {}  # venue id -> "HH:MM" the user must reach it by (sent back to re-route)
     problems: list[TimeProblem]
+    end_arrive: str | None = None  # "HH:MM" at the plain end point, if the trip has one
+    end_walk_minutes: int | None = None
+    end_rest_minutes: int = 0
 
 
 class ScorePart(BaseModel):
@@ -87,6 +90,7 @@ class Plan(BaseModel):
     flights_of_steps: int
     score: Score
     timing: DayTiming | None = None  # feature 22; None = times not worked out
+    end_point: tuple[float, float] | None = None  # a plain end point after the stops ("Go" on the first map)
     verdict: "Verdict | None" = None  # can you manage this day on your own? (expect.py)
     expect: list["Fact"] = []  # what to expect on the way, in plain facts (expect.py)
 
@@ -97,12 +101,35 @@ class RerouteRequest(BaseModel):
     profile: Profile
     text: str
     start: tuple[float, float]
-    venue_ids: list[str] = Field(min_length=1)
+    venue_ids: list[str] = []
+    end: tuple[float, float] | None = None  # a plain end point after the venues ("Go" on the first map)
     blocked: list[str]  # edge ids ("u|v") from the plan's route pieces
     start_time: ClockTime
     start_asked: bool
     stays: dict[str, Annotated[int, Field(ge=0, le=480)]] = {}
     arrive_by: dict[str, ClockTime] = {}
+
+    @model_validator(mode="after")
+    def somewhere_to_go(self):
+        if not self.venue_ids and self.end is None:
+            raise ValueError("give at least one venue id, or an end point")
+        return self
+
+
+class DirectRequest(BaseModel):
+    """Straight there from the first map, worked out by code (Gemini isn't asked): to a place ("Go here" on its
+    pin) or to a plain end point ("Go"). Exactly one of venue_id and end."""
+    profile: Profile
+    start: tuple[float, float]
+    venue_id: str | None = None
+    end: tuple[float, float] | None = None
+    start_time: ClockTime | None = None  # None: now
+
+    @model_validator(mode="after")
+    def one_destination(self):
+        if (self.venue_id is None) == (self.end is None):
+            raise ValueError("give exactly one of venue_id (a place) and end (a point on the map)")
+        return self
 
 
 class RerouteAnswer(BaseModel):

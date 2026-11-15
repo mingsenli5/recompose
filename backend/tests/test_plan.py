@@ -215,3 +215,45 @@ def test_the_sample_plan_has_times_too(client):
     plan = client.post("/api/plan", json=REQUEST).json()["plan"]
     assert all(re.fullmatch(r"\d\d:\d\d", s["arrive"]) for s in plan["stops"])
     assert not plan["timing"]["start_asked"]
+
+
+# ---- Straight there from the first map (no Gemini): to a place's pin ("Go here"), or to an end point ("Go")
+
+def direct(client, **body):
+    return client.post("/api/plan/direct", json={"profile": "wheelchair", "start": list(HOME), **body})
+
+
+def test_go_here_plans_straight_to_a_place_worked_out_by_code(client):
+    answer = direct(client, venue_id=STOP_IDS[1]).json()
+    assert answer["kind"] == "plan" and answer["message_by"] == "code"
+    plan = answer["plan"]
+    assert [s["venue_id"] for s in plan["stops"]] == [STOP_IDS[1]] and plan["end_point"] is None
+    assert [p["kind"] for p in plan["score"]["parts"]][:2] == ["leg", "venue"]
+    assert re.fullmatch(r"\d\d:\d\d", plan["stops"][0]["arrive"])
+
+
+def test_go_plans_straight_to_an_end_point_with_its_arrival_time(client):
+    end = [54.77 + 0.0045, -1.58]  # where the second fake place is, but as a plain point on the map
+    plan = direct(client, end=end).json()["plan"]
+    assert plan["stops"] == [] and plan["end_point"] == end
+    assert [p["kind"] for p in plan["score"]["parts"]] == ["leg", "day"]
+    assert re.fullmatch(r"\d\d:\d\d", plan["timing"]["end_arrive"]) and plan["timing"]["end_walk_minutes"] > 0
+    assert plan["route"][-1] == pytest.approx(end, abs=1e-4)
+
+
+def test_an_end_point_outside_the_area_is_refused(client):
+    response = direct(client, end=[51.5, -0.12])
+    assert response.status_code == 400 and "outside" in response.json()["detail"]
+
+
+def test_go_needs_exactly_one_place_or_end_point(client):
+    assert direct(client).status_code == 422
+    assert direct(client, venue_id=STOP_IDS[1], end=[54.7745, -1.58]).status_code == 422
+
+
+def test_a_trip_to_an_end_point_can_be_rerouted_and_get_easier_options(client):
+    end = [54.77 + 0.0045, -1.58]
+    body = {"profile": "wheelchair", "text": "", "start": list(HOME), "venue_ids": [], "end": end, "blocked": [],
+            "start_time": "10:00", "start_asked": True, "stays": {}, "arrive_by": {}}
+    assert client.post("/api/plan/reroute", json=body).json()["plan"]["end_point"] == end
+    assert client.post("/api/plan/easier", json=body).json()["stops"] == []

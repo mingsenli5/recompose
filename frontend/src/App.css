@@ -1617,3 +1617,60 @@
   background: #8250df;
   vertical-align: middle;
 }
+
+/* The first map: what a tap sets (Start or End), and Go. */
+.tap-sets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.tap-sets button {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 15px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.tap-sets button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.start-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.start-go .start-status {
+  margin-right: auto;
+}
+
+.pin-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pin-go {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 999px;
+  background: #0b57d0;
+  color: #ffffff;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.timeline-dot-end {
+  background: #1f2328;
+}
