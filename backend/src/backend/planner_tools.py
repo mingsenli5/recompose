@@ -56,6 +56,11 @@ class ToolBox:
         self.scored = 0
         self.trace: list[str] = []  # what Gemini did, in plain words (shown to judges and users)
 
+    @property
+    def limit_reached(self) -> bool:
+        """True once Gemini has scored the most plans allowed: then it must answer."""
+        return self.scored >= SCORE_LIMIT
+
     def run(self, name: str, args: dict) -> dict:
         tool = {"find_venues": self.find_venues, "score_plan": self.score_plan}.get(name)
         if tool is None:

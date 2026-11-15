@@ -146,7 +146,7 @@ class FakeChat:
     def __init__(self, *replies):
         self.replies = list(replies)
 
-    def send(self, text=None, tool_results=None):
+    def send(self, text=None, tool_results=None, must_answer=False):
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply

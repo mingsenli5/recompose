@@ -30,15 +30,38 @@ distances, slopes and times, and shows them to the user.
 - "message": one or two short, plain sentences for the user. Never state distances, slopes, times taken,
   scores or phone numbers: the app shows those from our data.
 
+First decide if the request is clear: it should say what kind of place or activity the person wants (a
+coffee, lunch, a museum, a library, the station...). If it doesn't (e.g. "somewhere nice", "plan my day"),
+don't call any tools: answer kind "question" with ONE short question in "message", e.g. "What would you
+like to do: have a coffee, see a museum, or something else?"
+
 When you can't do what was asked, answer kind "dont_know" with dont_know: what you can't do ("cant"), why
-("why"), and the closest thing we can offer ("closest"):
+("why"), and the closest thing we can offer ("closest"). Write each as a full sentence to the user, e.g.
+cant: "I can't plan a visit to the Oriental Museum.", why: "We haven't checked it, so we don't know how
+accessible it is.", closest: "Here are museums we have checked."
 - case "not_on_our_list": a place find_venues doesn't return. Put checked venues of a similar kind in
   venue_ids as the closest thing.
 - case "outside_area": somewhere outside Durham city centre ("outside the area we cover").
 - case "live_information": e.g. whether a lift works today or how busy it is. We can't know that; it's
   worth phoning ahead. Put the venues it's about in venue_ids (the app adds their phone numbers).
 - case "legal_or_medical": out of scope; say so briefly and point to the right kind of help.
-When the request is unclear, answer kind "question" with ONE short question in "message", instead of guessing."""
+"""
+
+
+def make_config(must_answer: bool) -> types.GenerateContentConfig:
+    """How each request is sent. must_answer=True: no tools may be called, so the reply is the answer."""
+    return types.GenerateContentConfig(
+        system_instruction=INSTRUCTIONS,
+        tools=[types.Tool(function_declarations=[
+            types.FunctionDeclaration(name=d["name"], description=d["description"],
+                                      parameters_json_schema=d["parameters"]) for d in DECLARATIONS])],
+        tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(
+            mode=types.FunctionCallingConfigMode.NONE)) if must_answer else None,
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        response_mime_type="application/json",
+        response_json_schema=GeminiAnswer.model_json_schema(),
+        max_output_tokens=MAX_OUTPUT_TOKENS,
+    )
 
 
 class GeminiUnavailable(Exception):
@@ -64,18 +87,9 @@ class GeminiChat:
         except ValueError as error:  # no GEMINI_API_KEY
             raise GeminiUnavailable(str(error)) from error
         self.contents: list[types.Content] = []
-        self.config = types.GenerateContentConfig(
-            system_instruction=INSTRUCTIONS,
-            tools=[types.Tool(function_declarations=[
-                types.FunctionDeclaration(name=d["name"], description=d["description"],
-                                          parameters_json_schema=d["parameters"]) for d in DECLARATIONS])],
-            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-            response_mime_type="application/json",
-            response_json_schema=GeminiAnswer.model_json_schema(),
-            max_output_tokens=MAX_OUTPUT_TOKENS,
-        )
 
-    def send(self, text: str | None = None, tool_results: list[tuple[str, dict]] | None = None) -> Reply:
+    def send(self, text: str | None = None, tool_results: list[tuple[str, dict]] | None = None,
+             must_answer: bool = False) -> Reply:
         if text is not None:
             parts = [types.Part.from_text(text=text)]
         else:
@@ -83,7 +97,8 @@ class GeminiChat:
         # role "user" for tool results too: the API refused "tool" (feature 9 risk test)
         self.contents.append(types.Content(role="user", parts=parts))
         try:
-            response = self.client.models.generate_content(model=MODEL, contents=self.contents, config=self.config)
+            response = self.client.models.generate_content(model=MODEL, contents=self.contents,
+                                                           config=make_config(must_answer))
         except (genai.errors.APIError, httpx.HTTPError) as error:
             raise GeminiUnavailable(str(error)[:200]) from error
         if response.candidates and response.candidates[0].content:

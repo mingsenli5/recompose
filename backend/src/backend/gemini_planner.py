@@ -59,8 +59,10 @@ class Reply:
 
 
 class Chat(Protocol):
-    """A conversation with Gemini: send the user's text, or the results of the tools it asked for."""
-    def send(self, text: str | None = None, tool_results: list[tuple[str, dict]] | None = None) -> Reply: ...
+    """A conversation with Gemini: send the user's text, or the results of the tools it asked for.
+    must_answer=True: Gemini may not call any more tools, so its reply is its answer."""
+    def send(self, text: str | None = None, tool_results: list[tuple[str, dict]] | None = None,
+             must_answer: bool = False) -> Reply: ...
 
 
 @dataclass
@@ -86,7 +88,10 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
     for _ in range(MAX_ROUNDS):
         if not reply.tool_calls:
             break
-        reply = chat.send(tool_results=[(name, tools.run(name, args)) for name, args in reply.tool_calls])
+        results = [(name, tools.run(name, args)) for name, args in reply.tool_calls]
+        if tools.limit_reached and not any("answer now" in t for t in tools.trace):
+            tools.trace.append("Told Gemini to answer now: it has scored the most plans allowed")
+        reply = chat.send(tool_results=results, must_answer=tools.limit_reached)
     else:
         raise Rejected(f"still calling tools after {MAX_ROUNDS} rounds", can_retry=False)
     if not reply.finished:

@@ -52,9 +52,11 @@ class FakeChat:
     def __init__(self, *replies: Reply):
         self.replies = list(replies)
         self.sent = []  # ("text", str) or ("tool_results", [(name, result), ...])
+        self.must_answer = []  # for each send: was Gemini told to answer now, with no more tools?
 
-    def send(self, text=None, tool_results=None) -> Reply:
+    def send(self, text=None, tool_results=None, must_answer=False) -> Reply:
         self.sent.append(("text", text) if text is not None else ("tool_results", tool_results))
+        self.must_answer.append(must_answer)
         return self.replies.pop(0)
 
 
@@ -283,3 +285,14 @@ def test_an_i_dont_know_answer_missing_its_parts_is_rejected():
     missing = Reply(tool_calls=[], finished=True, text=json.dumps(
         {"kind": "dont_know", "venue_ids": [], "message": "Sorry, I don't know."}))
     assert plan(FakeChat(missing, missing)).kind == "failed"
+
+
+# ---- After the score limit, Gemini must answer (real Gemini kept asking for tools: "somewhere nice")
+
+def test_once_the_score_limit_is_used_gemini_is_told_to_answer_with_no_more_tools():
+    tries = [("score_plan", {"venue_ids": ["cafe-a"]})] * SCORE_LIMIT
+    chat = FakeChat(calls(FIND_ALL), calls(*tries), answer(venue_ids=["cafe-a"]))
+    result = plan(chat)
+    assert result.kind == "plan"
+    assert chat.must_answer == [False, False, True]  # the request, find_venues' results, then the scores
+    assert any("answer now" in t for t in result.trace)

@@ -3,7 +3,7 @@ with Google's own classes (FAKE: no request is sent), so no key or internet is n
 
 from google.genai import types
 
-from backend.gemini_chat import to_reply
+from backend.gemini_chat import make_config, to_reply
 
 
 def response(*parts: types.Part, finish=types.FinishReason.STOP) -> types.GenerateContentResponse:
@@ -31,3 +31,8 @@ def test_a_cut_off_reply_is_marked_not_finished():
 
 def test_a_reply_with_nothing_in_it_is_marked_not_finished():
     assert not to_reply(types.GenerateContentResponse(candidates=[])).finished
+
+
+def test_told_to_answer_now_gemini_gets_no_tools_to_call():
+    assert make_config(must_answer=True).tool_config.function_calling_config.mode == types.FunctionCallingConfigMode.NONE
+    assert make_config(must_answer=False).tool_config is None
