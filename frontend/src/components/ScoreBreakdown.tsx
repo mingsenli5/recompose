@@ -8,10 +8,12 @@ export function ScoreBreakdown({
   parts,
   shownLeg,
   onShowLeg,
+  onOpenVenue,
 }: {
   parts: ScorePart[]
   shownLeg: number | null
   onShowLeg: (leg: number | null) => void
+  onOpenVenue: (venueId: string) => void
 }) {
   if (parts.length === 0) return null
   const legNumbers = parts.map((part, i) => (part.kind === 'leg' ? parts.slice(0, i + 1).filter((p) => p.kind === 'leg').length : null))
@@ -44,6 +46,11 @@ export function ScoreBreakdown({
               {leg !== null && (
                 <button type="button" aria-pressed={shownLeg === leg} onClick={() => onShowLeg(shownLeg === leg ? null : leg)}>
                   {shownLeg === leg ? 'Show the whole route' : `Show leg ${leg} on the map`}
+                </button>
+              )}
+              {part.venue_id !== null && (
+                <button type="button" onClick={() => onOpenVenue(part.venue_id as string)}>
+                  See details<span className="visually-hidden"> about {part.name}</span>
                 </button>
               )}
             </li>

@@ -336,3 +336,139 @@
   padding: 8px 12px;
   font-size: 16px;
 }
+
+/* Feature 10: one place's details. */
+.venue-details {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+}
+
+.venue-details-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.venue-details-top h2 {
+  margin: 0;
+}
+
+.venue-details button,
+.timeline button {
+  padding: 8px 12px;
+  font-size: 16px;
+}
+
+.venue-photo {
+  margin: 12px 0;
+}
+
+.venue-photo-frame {
+  position: relative;
+  line-height: 0;
+}
+
+.venue-photo-frame img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Red box with a white edge, so it shows on light and dark photos. */
+.problem-box {
+  position: absolute;
+  box-sizing: border-box; /* the border goes inside the box, so a box reaching the edge stays on the photo */
+  border: 3px solid #cf222e;
+  outline: 2px solid #ffffff;
+  border-radius: 4px;
+}
+
+.problem-number {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  padding: 2px 7px;
+  background: #cf222e;
+  color: #ffffff;
+  font: 700 14px/1.4 system-ui, sans-serif;
+}
+
+.problem-list {
+  margin: 6px 0;
+  padding-left: 24px;
+  font-weight: 600;
+}
+
+.photo-credit {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.more-photos summary {
+  cursor: pointer;
+}
+
+.not-known {
+  padding: 10px 12px;
+  border-left: 6px solid #8c959f;
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.checklist-who {
+  color: var(--muted);
+}
+
+.venue-details h4 {
+  margin: 12px 0 4px;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.checklist li {
+  display: flex;
+  gap: 10px;
+}
+
+.answer-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.answer-yes .answer-icon { border-color: #1a7f37; color: #1a7f37; }
+.answer-no .answer-icon { border-color: #cf222e; color: #cf222e; }
+
+.answer-reason {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.timeline-details {
+  margin-left: auto;
+}
+
+/* Read out by screen readers, not shown: e.g. "Details about Vennels" where the page shows "Details". */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -9,6 +9,7 @@ import { RequestBox } from './components/RequestBox'
 import { ScoreCard } from './components/ScoreCard'
 import { StartPicker } from './components/StartPicker'
 import { Timeline } from './components/Timeline'
+import { VenueDetails } from './components/VenueDetails'
 import { loadProfile, profileLabel, saveProfile } from './profiles'
 import { planAPI } from './services/plan/api'
 import type { Plan, PlanAnswer, Profile } from './services/plan/types'
@@ -23,9 +24,13 @@ function App() {
   const [shown, setShownPlan] = useState<Plan | null>(null)
   // A leg chosen in the score breakdown, shown on its own on the map (null = the whole day).
   const [shownLeg, setShownLeg] = useState<number | null>(null)
+  // The place whose details are open (a venue id), or null.
+  const [openVenue, setOpenVenue] = useState<string | null>(null)
+  // A different plan on screen starts with the whole route and no place open.
   function setShown(plan: Plan | null) {
     setShownPlan(plan)
     setShownLeg(null)
+    setOpenVenue(null)
   }
   const planMutation = useMutation({
     mutationFn: planAPI.getPlan,
@@ -77,9 +82,11 @@ function App() {
                   setShownLeg(leg)
                   document.getElementById('plan-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                 }}
+                onOpenVenue={setOpenVenue}
               />
-              <PlanMap plan={shown} shownLeg={shownLeg} />
-              <Timeline stops={shown.stops} />
+              <PlanMap plan={shown} shownLeg={shownLeg} onOpenVenue={setOpenVenue} />
+              <Timeline stops={shown.stops} onOpenVenue={setOpenVenue} />
+              {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
             </>
           )}
           <BetterPlans plans={answer.alternatives.filter((p) => p !== shown)} onShow={setShown} />

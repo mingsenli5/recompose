@@ -8,9 +8,13 @@ import { StartMarker } from './StartPicker'
 
 // The route, piece by piece in the pattern of its grade (✅ / 🟡 / ⚪, decided by the back end), and the
 // numbered stops, on an OpenStreetMap map, with a key in words underneath. shownLeg: a leg chosen in the
-// score breakdown, which the map zooms to while the other legs fade.
+// score breakdown, which the map zooms to while the other legs fade. Tapping a stop opens its details.
 // Circle markers are used instead of Leaflet's pin images, which often go missing in Vite builds.
-export function PlanMap({ plan, shownLeg }: { plan: Plan; shownLeg: number | null }) {
+export function PlanMap({ plan, shownLeg, onOpenVenue }: {
+  plan: Plan
+  shownLeg: number | null
+  onOpenVenue: (venueId: string) => void
+}) {
   const points = useMemo(
     (): [number, number][] => [plan.start, ...plan.route, ...plan.stops.map((s): [number, number] => [s.lat, s.lon])],
     [plan],
@@ -91,6 +95,7 @@ export function PlanMap({ plan, shownLeg }: { plan: Plan; shownLeg: number | nul
             center={[stop.lat, stop.lon]}
             radius={12}
             pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#0b57d0', fillOpacity: 1 }}
+            eventHandlers={{ click: () => onOpenVenue(stop.venue_id) }}
           >
             <Tooltip direction="center" permanent className="stop-label">
               {i + 1}
