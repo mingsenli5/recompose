@@ -33,6 +33,7 @@ from backend.venues import find_venues, load_places  # noqa: E402
 MODEL = "gemini-3.5-flash"
 TIMEOUT_MS = 120_000
 MAX_ROUNDS = 6  # tool rounds per request, to cap cost and waiting
+SCORE_LIMIT = 4  # score_plan calls per request; after that it tells Gemini to answer
 
 REQUESTS = [
     ("wheelchair", "Coffee near the cathedral, then the library, station by 4"),
@@ -42,7 +43,7 @@ REQUESTS = [
 
 INSTRUCTIONS = """You plan accessible days out in Durham for one disabled person, whose access profile is given.
 You only CHOOSE: which venues (by id, from find_venues results only), in what order. Code does every sum.
-Use score_plan to compare orders or venues; prefer the plan with the higher score.
+Use score_plan to compare orders or venues (at most 4 times); prefer the plan with the higher score.
 Never state distances, slopes, times or scores in your message: the app shows those.
 If the request is for a place find_venues doesn't return, answer kind "dont_know": say what you can't do,
 why, and offer the closest venues we do have. If the request is unclear, answer kind "question"."""
@@ -142,7 +143,11 @@ def plan_once(client, profile, text, network, places):
         contents.append(response.candidates[0].content)
         replies = []
         for call in response.function_calls:
-            result = run_tool(call.name, dict(call.args or {}), profile, network, places, seen_ids)
+            if call.name == "score_plan" and sum(c.startswith("score_plan") for c in calls) >= SCORE_LIMIT:
+                result = {"error": f"You have scored {SCORE_LIMIT} plans, the most allowed. "
+                                   "Give your final answer now, choosing from the plans you scored."}
+            else:
+                result = run_tool(call.name, dict(call.args or {}), profile, network, places, seen_ids)
             calls.append(f"{call.name}({dict(call.args or {})})")
             replies.append(types.Part.from_function_response(name=call.name, response=result))
         # role "user": the API refused "tool" (the library docs' example uses it) with 400 INVALID_ARGUMENT
@@ -175,8 +180,10 @@ if __name__ == "__main__":
     client = genai.Client(http_options=types.HttpOptions(
         timeout=TIMEOUT_MS, retry_options=types.HttpRetryOptions(attempts=1)))
     network, places = load_network(), load_places()
+    # Optional: run only some requests, e.g. "... planner_tools_test.py 1" runs request 1.
+    chosen = [REQUESTS[int(n) - 1] for n in sys.argv[1:]] or REQUESTS
     failures = errors = 0
-    for profile, text in REQUESTS:
+    for profile, text in chosen:
         print(f"\n[{profile}] {text}", flush=True)
         started = time.time()
         try:
@@ -195,7 +202,7 @@ if __name__ == "__main__":
             print(f"    FAIL: {result['problem']}")
         else:
             print("    OK")
-    tested = len(REQUESTS) - errors
+    tested = len(chosen) - errors
     verdict = "FAIL" if failures else ("PASS" if not errors else "INCOMPLETE")
     print(f"\n{verdict}: {tested - failures} of {tested} tested requests passed"
           f"{f'; {errors} not tested (Gemini errors)' if errors else ''}")
