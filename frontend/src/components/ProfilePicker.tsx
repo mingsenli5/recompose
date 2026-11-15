@@ -11,7 +11,7 @@ export function ProfilePicker({
 }) {
   return (
     <fieldset className="profile-picker">
-      <legend>1. Who is this plan for?</legend>
+      <legend className="visually-hidden">Who is this plan for?</legend>
       {PROFILES.map((p) => (
         <label key={p.id} className="profile-option">
           <input

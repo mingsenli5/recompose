@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css'
 import { BaseTiles } from './BaseTiles'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CircleMarker, MapContainer, Polygon, Tooltip, useMapEvents } from 'react-leaflet'
 import { areaAPI } from '../services/area/api'
 import { VenueDetails } from './VenueDetails'
@@ -14,13 +14,14 @@ type LatLon = [number, number]
 // inside the area we cover; this map only draws the outline it sends.
 // To go straight somewhere without typing a request: switch taps to "End" and tap the map, then Go; or tap a
 // place's pin and choose "Go here". Both are planned by code (onGo), not by Gemini.
-export function StartPicker({ value, onChange, end, onEnd, onGo, going }: {
+export function StartPicker({ value, onChange, end, onEnd, onGo, going, children }: {
   value: LatLon | null
   onChange: (start: LatLon) => void
   end: LatLon | null
   onEnd: (end: LatLon | null) => void
   onGo: (to: { end: LatLon } | { venueId: string }) => void
   going: boolean
+  children?: ReactNode // problems with Go, shown by its button
 }) {
   const area = useQuery({ queryKey: ['area'], queryFn: areaAPI.getArea })
   const [locationProblem, setLocationProblem] = useState<string | null>(null)
@@ -43,26 +44,34 @@ export function StartPicker({ value, onChange, end, onEnd, onGo, going }: {
   }
 
   return (
-    <fieldset className="start-picker">
-      <legend>2. Where are you starting from?</legend>
-      <button type="button" onClick={askForLocation}>
-        Use my location
-      </button>
+    <div className="start-picker">
+      <ul className="start-howto">
+        <li>
+          <strong>Tap the map</strong> to set your start (inside the blue outline: the part of Durham we cover), or{' '}
+          <button type="button" className="link-button" onClick={askForLocation}>
+            use my location
+          </button>
+          .
+        </li>
+        <li>
+          <strong>Tap a pin</strong> for that place's details, or <strong>Go here</strong> to go straight there.
+        </li>
+        <li>
+          <strong>Going to any other point?</strong> Switch taps to <strong>End</strong>, tap the map, then{' '}
+          <strong>Go</strong>.
+        </li>
+      </ul>
       {locationProblem && (
         <p className="error" role="alert">
           {locationProblem}
         </p>
       )}
-      <p className="hint">
-        Or tap the map. The outlined area is the part of Durham we cover; the pins are the places we can plan with
-        (tap one for its details, or <strong>Go here</strong> to go straight there). To go straight to any point,
-        switch to <strong>End</strong>, tap the map, then <strong>Go</strong>.
-      </p>
       <div className="tap-sets" role="radiogroup" aria-label="Tapping the map sets">
         <span>Tapping the map sets:</span>
         {(['start', 'end'] as const).map((which) => (
           <button key={which} type="button" role="radio" aria-checked={tapSets === which}
             className={tapSets === which ? 'active' : ''} onClick={() => setTapSets(which)}>
+            <span className={`tap-dot tap-dot-${which}`} aria-hidden="true" />
             {which === 'start' ? 'Start' : 'End'}
           </button>
         ))}
@@ -88,9 +97,16 @@ export function StartPicker({ value, onChange, end, onEnd, onGo, going }: {
         </div>
       )}
       <div className="start-go">
-        <p className="start-status" aria-live="polite">
-          {value ? 'Start chosen.' : 'No start chosen yet.'} {end ? 'End chosen.' : ''}
-        </p>
+        <ul className="start-status" aria-live="polite">
+          <li className={value ? 'set' : ''}>
+            <span className="tap-dot tap-dot-start" aria-hidden="true" />
+            Start: {value ? 'chosen' : 'not chosen yet'}
+          </li>
+          <li className={end ? 'set' : ''}>
+            <span className="tap-dot tap-dot-end" aria-hidden="true" />
+            End: {end ? 'chosen' : 'none (optional)'}
+          </li>
+        </ul>
         {end && (
           <>
             <button type="button" className="places-primary" disabled={going} onClick={() => onGo({ end })}>
@@ -102,8 +118,9 @@ export function StartPicker({ value, onChange, end, onEnd, onGo, going }: {
           </>
         )}
       </div>
+      {children}
       {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
-    </fieldset>
+    </div>
   )
 }
 

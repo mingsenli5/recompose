@@ -13,6 +13,7 @@ import { ScoreBreakdown } from './components/ScoreBreakdown'
 import { RequestBox } from './components/RequestBox'
 import { ScoreCard } from './components/ScoreCard'
 import { StartPicker } from './components/StartPicker'
+import { Step } from './components/Step'
 import { Timeline } from './components/Timeline'
 import { VenueDetails } from './components/VenueDetails'
 import { loadProfile, profileLabel, saveProfile } from './profiles'
@@ -70,57 +71,66 @@ function App() {
   return (
     <main>
       <h1>Recompose</h1>
-      <ProfilePicker
-        value={profile}
-        onChange={(p) => {
-          setProfile(p)
-          saveProfile(p)
-        }}
-      />
-      <StartPicker
-        value={start}
-        onChange={setStart}
-        end={end}
-        onEnd={setEnd}
-        going={directMutation.isPending}
-        onGo={(to) => {
-          setGoProblem(null)
-          if (!profile) return setGoProblem('Pick who the plan is for first (step 1).')
-          if (!start) return setGoProblem('Choose where you start first: tap the map with Start selected.')
-          directMutation.mutate({ profile, start, ...('end' in to ? { end: to.end } : { venue_id: to.venueId }) })
-        }}
-      />
-      {goProblem && (
-        <p className="error" role="alert">
-          {goProblem}
-        </p>
-      )}
-      {directMutation.isError && (
-        <p className="error" role="alert">
-          {directMutation.error.message}
-        </p>
-      )}
-      <RequestBox
-        hint={profile === null ? 'Pick who the plan is for first.' : start === null ? 'Choose where you start first.' : null}
-        isPending={planMutation.isPending}
-        onSubmit={(text) => {
-          if (profile && start) planMutation.mutate({ profile, text, start, demo })
-        }}
-      />
-      <label className="demo-switch">
-        <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
-        <span>
-          <strong>Demo mode:</strong> use Gemini's answers saved earlier for the demo requests, so it works without
-          internet. Each saved answer says so.
-        </span>
-      </label>
-      {planMutation.isError && (
-        <p className="error" role="alert">
-          {planMutation.error.message}
-        </p>
-      )}
+      <Step n={1} title="Who is this plan for?" done={profile && profileLabel(profile)}>
+        <ProfilePicker
+          value={profile}
+          onChange={(p) => {
+            setProfile(p)
+            saveProfile(p)
+          }}
+        />
+      </Step>
+      <Step n={2} title="Where are you starting from?" wide done={start && (end ? 'Start and end chosen' : 'Start chosen')}>
+        <StartPicker
+          value={start}
+          onChange={setStart}
+          end={end}
+          onEnd={setEnd}
+          going={directMutation.isPending}
+          onGo={(to) => {
+            setGoProblem(null)
+            if (!profile) return setGoProblem('Pick who the plan is for first (step 1).')
+            if (!start) return setGoProblem('Choose where you start first: tap the map with Start selected.')
+            directMutation.mutate({ profile, start, ...('end' in to ? { end: to.end } : { venue_id: to.venueId }) })
+          }}
+        >
+          {goProblem && (
+            <p className="error" role="alert">
+              {goProblem}
+            </p>
+          )}
+          {directMutation.isError && (
+            <p className="error" role="alert">
+              {directMutation.error.message}
+            </p>
+          )}
+        </StartPicker>
+      </Step>
+      <Step n={3} title="What would you like to do in Durham?">
+        <RequestBox
+          hint={profile === null ? 'Pick who the plan is for first.' : start === null ? 'Choose where you start first.' : null}
+          isPending={planMutation.isPending}
+          onSubmit={(text) => {
+            if (profile && start) planMutation.mutate({ profile, text, start, demo })
+          }}
+        >
+          <label className="demo-switch">
+            <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+            <span>
+              <strong>Demo mode:</strong> use Gemini's answers saved earlier for the demo requests, so it works without
+              internet. Each saved answer says so.
+            </span>
+          </label>
+        </RequestBox>
+        {planMutation.isError && (
+          <p className="error" role="alert">
+            {planMutation.error.message}
+          </p>
+        )}
+      </Step>
       {answer && (
         <div className="results" aria-live="polite">
+          <p className="results-title">Your result</p>
           <AnswerMessage answer={answer} />
           {answer.dont_know && <DontKnowCard dontKnow={answer.dont_know} offered={answer.offered} />}
           <Notes notes={answer.notes} />
