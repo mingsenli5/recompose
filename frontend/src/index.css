@@ -1,32 +1,64 @@
-/* Colours and base text for the whole app, phone first. Light and dark mode. */
+/* Colours and base text for the whole app, phone first. Light and dark mode.
+   The look: Durham's palatinate purple on cool paper, with the status colours (green, amber, red) kept
+   for meaning only. The typeface is Atkinson Hyperlegible Next, designed for low-vision readers. */
 :root {
-  --text: #1f2328;
-  --muted: #57606a;
-  --bg: #ffffff;
-  --surface: #f6f8fa;
-  --border: #d0d7de;
-  --accent: #0b57d0;
+  --text: #1d1626;
+  --muted: #5b5266;
+  --bg: #f4f2f7; /* the page: cool paper */
+  --surface: #ffffff; /* cards on the page */
+  --border: #ddd6e6;
+  --accent: #68246d; /* palatinate */
+  --accent-soft: #f3e9f4;
   --accent-text: #ffffff;
   --error: #b42318;
+  --ok: #1a7f37;
+  --shadow: 0 1px 2px rgb(40 20 50 / 6%), 0 10px 28px -14px rgb(40 20 50 / 22%);
+  --shadow-lift: 0 2px 4px rgb(40 20 50 / 8%), 0 18px 40px -16px rgb(40 20 50 / 32%);
+  --radius: 16px;
+  --tiles: saturate(0.8) contrast(0.96); /* the map's background, calmer so the route stands out */
 
-  font: 18px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
+  font: 18px/1.5 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
+/* Dark mode: the phone's own setting, unless the switch at the top says light (theme.ts sets data-theme). */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --text: #e6edf3;
-    --muted: #9da7b3;
-    --bg: #0d1117;
-    --surface: #161b22;
-    --border: #30363d;
-    --accent: #6ea8fe;
-    --accent-text: #0d1117;
-    --error: #ff7b72;
+  :root:not([data-theme='light']) {
+    --text: #efe9f5;
+    --muted: #ab9fb9;
+    --bg: #15101b;
+    --surface: #1f1828;
+    --border: #3a2f47;
+    --accent: #dba8e0;
+    --accent-soft: #2e2037;
+    --accent-text: #1d1626;
+    --error: #ff8a80;
+    --ok: #4cc26b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px -14px rgb(0 0 0 / 60%);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 35%), 0 18px 40px -16px rgb(0 0 0 / 70%);
+    --tiles: invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.9) contrast(0.92);
+    color-scheme: dark;
   }
+}
+
+:root[data-theme='dark'] {
+  --text: #efe9f5;
+  --muted: #ab9fb9;
+  --bg: #15101b;
+  --surface: #1f1828;
+  --border: #3a2f47;
+  --accent: #dba8e0;
+  --accent-soft: #2e2037;
+  --accent-text: #1d1626;
+  --error: #ff8a80;
+  --ok: #4cc26b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px -14px rgb(0 0 0 / 60%);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 35%), 0 18px 40px -16px rgb(0 0 0 / 70%);
+  --tiles: invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.9) contrast(0.92);
+  color-scheme: dark;
 }
 
 body {
@@ -34,20 +66,84 @@ body {
   background: var(--bg);
 }
 
-#root {
-  max-width: 640px;
+/* The page's column: wide enough for the maps on a big screen. */
+.page {
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 24px 16px 48px;
   box-sizing: border-box;
 }
 
-h1 {
-  font-size: 28px;
-  margin: 8px 0 16px;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+p,
+li {
+  max-width: 75ch; /* a comfortable line length, however wide the card */
+}
+
+/* Every plain button: a rounded outline. Buttons with their own class (Plan my day, Go…) override this. */
+button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+a {
+  color: var(--accent);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
 }
 
 /* A clear outline for keyboard users on everything they can focus. */
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* The maps: our typeface, rounded, and a calmer background (dark in dark mode). Only the background images
+   are filtered: routes, pins and warnings keep their true colours. */
+.leaflet-container {
+  font-family: inherit;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+}
+
+.leaflet-tile-pane {
+  filter: var(--tiles);
+}
+
+/* For people who ask their device for less motion: nothing moves on its own. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

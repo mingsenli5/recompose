@@ -3,7 +3,9 @@ import { useState } from 'react'
 import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
 import { BlockBar } from './components/BlockBar'
+import { Composing } from './components/Composing'
 import { EasierOptions } from './components/EasierOptions'
+import { Hero } from './components/Hero'
 import { PlanTabs, type PlanTab } from './components/PlanTabs'
 import { MapHelp } from './components/MapHelp'
 import { PlacesPage } from './components/PlacesPage'
@@ -69,8 +71,9 @@ function App() {
   })
 
   return (
-    <main>
-      <h1>Recompose</h1>
+    <>
+    <Hero />
+    <main className="page">
       <Step n={1} title="Who is this plan for?" done={profile && profileLabel(profile)}>
         <ProfilePicker
           value={profile}
@@ -128,6 +131,10 @@ function App() {
           </p>
         )}
       </Step>
+      {planMutation.isPending && (
+        <Composing words="Composing your day: Gemini (AI) picks the places, then our code works out the route, the times and the score. This takes 5 to 15 seconds." />
+      )}
+      {directMutation.isPending && <Composing words="Finding the way…" />}
       {answer && (
         <div className="results" aria-live="polite">
           <p className="results-title">Your result</p>
@@ -141,16 +148,11 @@ function App() {
                 {shown !== answer.plan && ' (not your first plan: Back to the first plan is below)'}
                 {blocking.blocks.length > 0 && ', re-routed round what you blocked'}
               </p>
-              <ScoreCard score={plan.score} verdict={plan.verdict} expect={plan.expect} />
-              <ScoreBreakdown
-                parts={plan.score.parts}
-                shownLeg={shownLeg}
-                onShowLeg={(leg) => {
-                  setShownLeg(leg)
-                  document.getElementById('plan-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                }}
-                onOpenVenue={setOpenVenue}
-              />
+              {/* The verdict and the day side by side on a big screen (one under the other on a phone). */}
+              <div className="result-summary">
+                <ScoreCard score={plan.score} verdict={plan.verdict} expect={plan.expect} />
+                <Timeline stops={plan.stops} timing={plan.timing} onOpenVenue={setOpenVenue} />
+              </div>
               {/* A new profile starts the map with that profile's own view and layers. */}
               <PlanTabs tab={tab} onTab={setTab} hard={plan.score.band !== 'good'} />
               {tab === 'easier' ? (
@@ -170,7 +172,15 @@ function App() {
                   onBackToOriginal={blocking.blocks.length > 0 ? blocking.clear : undefined} />
                 </>
               )}
-              <Timeline stops={plan.stops} timing={plan.timing} onOpenVenue={setOpenVenue} />
+              <ScoreBreakdown
+                parts={plan.score.parts}
+                shownLeg={shownLeg}
+                onShowLeg={(leg) => {
+                  setShownLeg(leg)
+                  document.getElementById('plan-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                }}
+                onOpenVenue={setOpenVenue}
+              />
               {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
             </>
           )}
@@ -185,6 +195,7 @@ function App() {
       )}
       <PlacesPage />
     </main>
+    </>
   )
 }
 

@@ -5,8 +5,20 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 8px;
+  gap: 10px;
+}
+
+/* One column on a phone, two by two on a tablet, all four in a row on a big screen (never three and one). */
+@media (min-width: 560px) {
+  .profile-picker {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1000px) {
+  .profile-picker {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .profile-picker legend,
@@ -18,26 +30,29 @@
 
 /* Each profile is a big tile (at least 48px tall) that's easy to tap. */
 .profile-option {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
-  padding: 8px 14px;
+  min-height: 64px;
+  padding: 12px 14px;
   border: 2px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface);
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
 .profile-option:has(input:checked) {
   border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow);
 }
 
 .profile-option input {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--accent);
+  /* The radio button itself is hidden (still there for keyboards and screen readers); the tile shows the choice. */
+  position: absolute;
+  opacity: 0;
 }
 
 .request-box {
@@ -47,22 +62,24 @@
 
 .request-box textarea {
   font: inherit;
-  padding: 10px;
+  padding: 14px 16px;
   border: 2px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: 14px;
+  background: var(--bg);
   color: var(--text);
   resize: vertical;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .request-box button {
   font: inherit;
-  font-weight: 600;
-  min-height: 48px;
+  font-weight: 700;
+  min-height: 52px;
   border: none;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-text);
+  box-shadow: var(--shadow);
   cursor: pointer;
 }
 
@@ -85,12 +102,12 @@
 .results {
   margin-top: 24px;
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
 .results h2 {
-  font-size: 20px;
-  margin: 0 0 8px;
+  font-size: 22px;
+  margin: 0 0 10px;
 }
 
 .planned-for {
@@ -99,10 +116,11 @@
 }
 
 .score-card {
-  padding: 14px 16px;
-  border-radius: 10px;
-  border-left: 8px solid var(--verdict, var(--border));
-  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--verdict, var(--border)) 40%, var(--border));
+  background: linear-gradient(color-mix(in srgb, var(--verdict, var(--border)) 12%, var(--surface)), var(--surface) 150px);
+  box-shadow: var(--shadow);
 }
 
 /* The verdict leads: green on your own, amber with help (with a symbol too, so not by colour alone). */
@@ -110,8 +128,8 @@
 .verdict-with_help { --verdict: #bf8700; }
 
 .verdict-headline {
-  margin: 0 0 6px;
-  font-size: 22px;
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3.4vw, 32px);
 }
 
 .verdict-headline span {
@@ -126,10 +144,8 @@
 .expect-heading {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .expect {
@@ -166,9 +182,11 @@
 
 /* The score, smaller: for comparing plans. Its band colour marks the line. */
 .score-line {
-  padding: 8px 12px;
-  border-left: 4px solid var(--band);
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--bg);
 }
 
@@ -229,14 +247,12 @@
 
 /* The start map: tall, and wider than the page's column on a big screen (up to 1100 px). */
 .big-map {
-  --map-width: max(100%, min(1100px, 100vw - 64px));
-  width: var(--map-width);
-  margin-left: calc((100% - var(--map-width)) / 2);
+  width: 100%;
 }
 
 .start-map {
   height: clamp(420px, 70vh, 780px);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 .pins-key {
@@ -290,7 +306,7 @@
 .plan-map {
   height: clamp(420px, 75vh, 820px);
   width: 100%;
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 /* Feature 10: above the plan map, the view and the layers. */
@@ -306,7 +322,7 @@
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 16px;
+  gap: 6px 8px;
 }
 
 .map-controls legend {
@@ -319,6 +335,13 @@
   align-items: center;
   gap: 6px;
   min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
 /* Markers on the plan map. */
@@ -338,7 +361,7 @@
   height: 28px;
   border-radius: 50%;
   border: 3px solid #ffffff;
-  background: #0b57d0;
+  background: #2f1035;
   color: #ffffff;
   font: 700 14px/1 system-ui, sans-serif;
   box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
@@ -443,7 +466,7 @@
   flex-direction: column;
   min-height: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--bg);
   overflow: hidden;
 }
@@ -461,6 +484,7 @@
   min-height: 48px;
   padding: 10px 14px;
   border: none;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -504,10 +528,8 @@
 .route-notes h4 {
   margin: 12px 0 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .route-notes ol {
@@ -631,9 +653,9 @@
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: var(--surface);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg);
 }
 
 /* Feature 22: the start, the walks between stops, and problems with the times. */
@@ -709,7 +731,7 @@
   padding: 10px 14px;
   border-left: 4px solid #cf222e;
   border-radius: 8px;
-  background: var(--surface);
+  background: color-mix(in srgb, #cf222e 9%, var(--surface));
 }
 
 .time-problems li > span:first-child {
@@ -720,13 +742,13 @@
 .timeline-number {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: #0b57d0;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15px;
   flex-shrink: 0;
 }
 
@@ -738,9 +760,12 @@
 /* Feature 9: the answer around the plan */
 .answer-message {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
+  max-width: none;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .answer-message.by-code {
@@ -758,10 +783,11 @@
 }
 
 .dont-know {
-  padding: 14px 16px;
-  border-radius: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
   border-left: 8px solid #8c959f;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .dont-know h2 {
@@ -805,7 +831,8 @@
   margin-bottom: 12px;
   padding: 10px 14px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
+  background: var(--surface);
   font-size: 16px;
   line-height: 1.4;
 }
@@ -813,10 +840,8 @@
 .key-group h4 {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .key-group-note {
@@ -868,14 +893,18 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 12px;
 }
 
 .breakdown-part {
-  padding: 10px 14px;
-  border-radius: 10px;
+  max-width: none;
+  padding: 14px 16px;
+  border-radius: 14px;
   border-left: 6px solid var(--band);
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .breakdown-part h3 {
@@ -901,16 +930,32 @@
 
 /* Feature 10: one place's details. */
 .venue-details {
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 2px solid var(--border);
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 2000; /* over the maps and their notes */
+  width: min(480px, 100vw);
+  box-sizing: border-box;
+  padding: 0 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  animation: panel-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .venue-details-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  margin: 0 -20px 4px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .venue-details-top h2 {
@@ -975,7 +1020,7 @@
 .not-known {
   padding: 10px 12px;
   border-left: 6px solid #8c959f;
-  background: var(--surface);
+  background: var(--bg);
   border-radius: 8px;
 }
 
@@ -1040,7 +1085,7 @@
   margin-block: 8px; /* top and bottom only: the sides centre it like the map (.big-map) */
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface);
 }
 
@@ -1117,7 +1162,7 @@
   margin-block: 8px; /* top and bottom only: the sides centre it like the map (.big-map) */
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface);
   font-size: 16px;
 }
@@ -1162,10 +1207,12 @@
 /* Feature 18: the Places page (add or remove places), folded away under the planner. */
 .places-page {
   box-sizing: border-box;
-  margin-block: 32px 0; /* top and bottom only: the sides centre it like the other big maps (.big-map) */
+  margin-block: 40px 0;
   padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .places-page > summary {
@@ -1190,6 +1237,8 @@
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
   font: inherit;
   font-weight: 400;
 }
@@ -1200,7 +1249,7 @@
 
 .places-map {
   height: clamp(420px, 70vh, 780px); /* as big as the start map */
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 /* The form and the list keep the page's reading width; the map between them uses the full width. */
@@ -1262,8 +1311,6 @@
   color: #57606a;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .place-popup-photos li {
@@ -1302,7 +1349,7 @@
   border: 1px solid #d0d7de;
   border-radius: 999px;
   background: #ffffff;
-  color: #0b57d0;
+  color: #68246d;
   font: 600 13px/1.2 system-ui, sans-serif;
   cursor: pointer;
 }
@@ -1440,26 +1487,34 @@
 
 /* Tabs above the plan map: "Your route" and "Easier options". */
 .plan-tabs {
+  /* A switch with two sides: the chosen one is filled. */
   display: flex;
   gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
   margin-top: 8px;
-  border-bottom: 2px solid var(--border);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .plan-tabs button {
-  margin-bottom: -2px;
-  padding: 10px 16px;
+  padding: 10px 18px;
   border: none;
-  border-bottom: 3px solid transparent;
   background: none;
   color: var(--muted);
-  font: 600 16px/1.2 system-ui, sans-serif;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .plan-tabs button.active {
-  border-bottom-color: var(--accent);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The Easier options tab. */
@@ -1482,10 +1537,11 @@
 }
 
 .easier-card {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-left: 6px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .easier-card p {
@@ -1559,7 +1615,7 @@
 .easier-map {
   height: clamp(420px, 75vh, 820px);
   width: 100%;
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 .easier-key {
@@ -1578,10 +1634,8 @@
 .easier-side-label {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .easier-side-label:not(:first-child) {
@@ -1683,7 +1737,7 @@
   padding: 4px 12px;
   border: none;
   border-radius: 999px;
-  background: #0b57d0;
+  background: #68246d;
   color: #ffffff;
   font: 600 13px/1.4 system-ui, sans-serif;
   cursor: pointer;
@@ -1815,13 +1869,15 @@
 
 /* Steps 1-3 at the top: each a card with its number, title and, once done, a summary of the choice. */
 .step {
+  position: relative;
   display: grid;
-  gap: 12px;
-  margin: 0 0 16px;
-  padding: 16px;
+  gap: 14px;
+  margin: 0 0 22px;
+  padding: 20px;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .step-head {
@@ -1834,31 +1890,32 @@
 .step-head h2 {
   flex: 1 1 200px; /* stays beside its number on a phone; the summary wraps under it instead */
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.25;
 }
 
 .step-number {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-text);
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: 800;
+  font-size: 17px;
 }
 
 .step-summary {
   margin-left: auto;
-  padding: 2px 10px;
+  padding: 3px 12px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--muted);
+  background: var(--accent-soft);
+  color: var(--text);
   font-size: 15px;
+  font-weight: 600;
+  animation: pop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 /* Step 2: three short "how to" lines, and the Start / End dots (the same colours as the map's markers). */
@@ -1878,6 +1935,7 @@
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
+  border-radius: 0;
   cursor: pointer;
 }
 
@@ -1897,8 +1955,8 @@
 
 .start-go {
   padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: 14px;
+  background: var(--bg);
 }
 
 /* Step 3: the button and demo mode side by side when there's room. */
@@ -1921,29 +1979,304 @@
 
 /* Where the result starts, under the three steps. */
 .results-title {
-  margin: 8px 0 0;
-  padding-top: 16px;
-  border-top: 2px solid var(--border);
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Step 2's card is as wide as its map (see .big-map), and the map fills the card instead of breaking out of it. */
-.step-wide {
-  --step-width: max(100%, min(1100px, 100vw - 32px));
-  width: var(--step-width);
-  margin-left: calc((100% - var(--step-width)) / 2);
-  box-sizing: border-box;
-}
-
-.step-wide .big-map {
-  width: 100%;
-  margin-left: 0;
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .step-wide .start-howto {
   max-width: 720px;
+}
+
+/* ---- The look added with the redesign: new pieces, and the movement. ---- */
+
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+/* Step 1's tiles: a picture, the name, and one line on what the route does for that profile. */
+.profile-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.profile-option:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.profile-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.profile-option:has(input:checked) .profile-icon {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.profile-words {
+  display: grid;
+  line-height: 1.25;
+}
+
+.profile-name {
+  font-weight: 700;
+}
+
+.profile-does {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* A tick on the corner of the chosen tile's picture. */
+.profile-option::after {
+  content: '✓';
+  position: absolute;
+  top: 6px;
+  left: 44px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--accent-soft);
+  border-radius: 50%;
+  background: var(--ok);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.profile-option:has(input:checked)::after {
+  transform: scale(1);
+}
+
+/* The steps are joined like stops on a route: a dotted line from each number to the next. */
+.step + .step::before {
+  content: '';
+  position: absolute;
+  top: -23px;
+  left: 37px;
+  height: 22px;
+  border-left: 3px dotted var(--accent);
+}
+
+.step-summary::before {
+  content: '✓ ';
+  color: var(--ok);
+  font-weight: 800;
+}
+
+.request-box textarea:focus {
+  border-color: var(--accent);
+}
+
+.request-box button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* While a plan is being made: a route that keeps flowing between three stops. */
+.composing {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  text-align: center;
+}
+
+.composing svg {
+  width: 240px;
+  max-width: 100%;
+}
+
+.composing path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  animation: route-flow 0.9s linear infinite;
+}
+
+.composing circle {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stop-pulse 1.5s ease-in-out infinite;
+}
+
+.composing circle:nth-of-type(2) { animation-delay: 0.25s; }
+.composing circle:nth-of-type(3) { animation-delay: 0.5s; }
+
+.composing p {
+  margin: 0;
+  max-width: 52ch;
+  font-weight: 600;
+}
+
+/* The result arrives piece by piece, top first. (The place panel has its own way in.) */
+.results > *:not(.venue-details) {
+  animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.results > :nth-child(2) { animation-delay: 0.06s; }
+.results > :nth-child(3) { animation-delay: 0.12s; }
+.results > :nth-child(4) { animation-delay: 0.18s; }
+.results > :nth-child(5) { animation-delay: 0.24s; }
+.results > :nth-child(n + 6) { animation-delay: 0.3s; }
+
+/* The verdict and the day: side by side on a big screen, each a card. */
+.result-summary {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .result-summary {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.result-summary > section:not(.score-card) {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.verdict-icon {
+  display: inline-block;
+  animation: pop-in 0.5s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+/* The score as a dial that fills, beside the same figure in words. */
+.score-dial {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+
+.score-dial circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.score-dial-track {
+  stroke: var(--border);
+}
+
+.score-dial-fill {
+  stroke: var(--band);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.score-dial text {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.score-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.sure-bar {
+  display: block;
+  height: 6px;
+  max-width: 220px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.sure-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--muted);
+  animation: bar-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  transform-origin: left;
+}
+
+.score-line .score-sure {
+  margin-bottom: 6px;
+}
+
+/* The chosen layers above the plan map show as filled chips. */
+.map-controls label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.map-controls legend {
+  margin-bottom: 4px;
+}
+
+/* On a phone the place panel comes up from the bottom and leaves the top of the page showing. */
+@media (max-width: 640px) {
+  .venue-details {
+    inset: 10vh 0 0 0;
+    width: 100%;
+    border-left: none;
+    border-radius: 20px 20px 0 0;
+    animation-name: sheet-in;
+  }
+
+  .venue-details-top {
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@keyframes panel-in {
+  from { transform: translateX(100%); }
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+
+@keyframes route-flow {
+  to { stroke-dashoffset: -11; }
+}
+
+@keyframes stop-pulse {
+  50% { transform: scale(1.25); }
 }

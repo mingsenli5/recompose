@@ -17,6 +17,14 @@ export function VenueDetails({ venueId, onClose }: { venueId: string; onClose: (
     heading.current?.focus()
   }, [venueId, status])
 
+  // Escape closes the panel, like its Close button.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  // Shown as a panel that slides in over the side of the page (from the bottom on a phone).
   return (
     <section className="venue-details" aria-labelledby="venue-heading">
       <div className="venue-details-top">
