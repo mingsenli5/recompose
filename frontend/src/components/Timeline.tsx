@@ -11,7 +11,7 @@ export function Timeline({ stops }: { stops: Stop[] }) {
             <span className="timeline-number" aria-hidden="true">
               {i + 1}
             </span>
-            <time className="timeline-time">{stop.arrive}</time>
+            {stop.arrive && <time className="timeline-time">{stop.arrive}</time>}
             <span className="timeline-name">{stop.name}</span>
           </li>
         ))}

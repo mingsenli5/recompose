@@ -4,14 +4,18 @@ Run from the backend folder:
     uv run python -m pytest
 """
 
+import json
+
 import networkx as nx
 import pytest
 
 from backend.fake_plan import STOP_IDS, stop_venues
-from backend.planner import get_planner
+from backend.gemini_chat import GeminiUnavailable
+from backend.gemini_planner import Reply
+from backend.planner import get_chat_maker, get_planner
 from backend.plans import build_plan
 from backend.router.network import NETWORK_FILE, get_network, load_network
-from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, Plan, Score, Venue
+from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, PlanAnswer, Venue
 from backend.venues import Places, get_places, load_places
 
 HOME = (54.77 - 0.0045, -1.58)  # FAKE: the user's start, 500 m south of the first stop
@@ -47,10 +51,15 @@ def use_fake_network_and_places(app):
     app.dependency_overrides[get_places] = lambda: Places(venues=venues, facilities=toilets)
 
 
+def plan_of(client, **changes) -> dict:
+    """POST /api/plan and return the plan in the answer."""
+    response = client.post("/api/plan", json={**REQUEST, **changes})
+    assert response.status_code == 200, response.text
+    return response.json()["plan"]
+
+
 def test_plan_has_stops_route_and_score(client):
-    response = client.post("/api/plan", json=REQUEST)
-    assert response.status_code == 200
-    plan = response.json()
+    plan = plan_of(client)
     assert len(plan["stops"]) >= 2
     assert len(plan["route"]) >= 2
     assert 0 <= plan["score"]["percent"] <= 100
@@ -59,21 +68,21 @@ def test_plan_has_stops_route_and_score(client):
 
 
 def test_the_score_is_the_real_score_with_a_breakdown_of_legs_venues_and_the_whole_day(client):
-    score = client.post("/api/plan", json=REQUEST).json()["score"]
+    score = plan_of(client)["score"]
     kinds = [part["kind"] for part in score["parts"]]
     assert kinds == ["leg", "venue", "leg", "venue", "leg", "venue", "day"]
     assert score["percent"] == min(p["percent"] for p in score["parts"] if p["percent"] is not None)
 
 
 def test_the_same_request_scores_differently_for_each_profile(client):
-    wheelchair = client.post("/api/plan", json=REQUEST).json()["score"]
-    blind = client.post("/api/plan", json={**REQUEST, "profile": "blind_low_vision"}).json()["score"]
+    wheelchair = plan_of(client)["score"]
+    blind = plan_of(client, profile="blind_low_vision")["score"]
     assert wheelchair["percent"] < blind["percent"]  # the fake venues have a step at the entrance
     assert any("a step at the entrance" in r for r in wheelchair["reasons"])
 
 
 def test_profile_and_text_come_back(client):
-    plan = client.post("/api/plan", json={**REQUEST, "profile": "blind_low_vision", "text": "  library  "}).json()
+    plan = plan_of(client, profile="blind_low_vision", text="  library  ")
     assert plan["profile"] == "blind_low_vision"
     assert plan["request_text"] == "library"  # spaces at the ends removed
 
@@ -92,18 +101,11 @@ def test_route_uses_the_planner_it_is_given(app, client):
     """The planner can be swapped for a fake: how feature 9 will test Gemini without a key."""
 
     def test_planner(profile, text, start):
-        return Plan(
-            profile=profile,
-            request_text=text,
-            start=start,
-            stops=[],
-            route=[],
-            score=Score(percent=99, sure_percent=99, reasons=["from the test planner"], band="good"),
-        )
+        return PlanAnswer(kind="question", message="from the test planner", message_by="code")
 
     app.dependency_overrides[get_planner] = lambda: test_planner
-    plan = client.post("/api/plan", json=REQUEST).json()
-    assert plan["score"]["reasons"] == ["from the test planner"]
+    answer = client.post("/api/plan", json=REQUEST).json()
+    assert answer["message"] == "from the test planner"
 
 
 @pytest.mark.skipif(not NETWORK_FILE.exists(), reason="run backend.router.build_graph first")
@@ -119,7 +121,7 @@ def test_real_route_line_changes_with_the_profile():
 # ---- Feature 21's Done when
 
 def test_the_plan_starts_from_the_chosen_point(client):
-    plan = client.post("/api/plan", json=REQUEST).json()
+    plan = plan_of(client)
     assert tuple(plan["start"]) == HOME
     assert tuple(plan["route"][0]) == HOME
     assert plan["score"]["parts"][0]["name"] == "Leg 1"
@@ -134,3 +136,63 @@ def test_a_start_outside_the_area_gets_outside_the_area_we_cover(client):
 def test_a_request_with_no_start_is_refused(client):
     response = client.post("/api/plan", json={"profile": "wheelchair", "text": "library"})
     assert response.status_code == 422
+
+
+# ---- Feature 9: Gemini plans, or the sample plan says honestly why it's shown
+
+class FakeChat:
+    """FAKE Gemini: gives back the scripted replies in order (or raises, like a busy Gemini)."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def send(self, text=None, tool_results=None):
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def use_fake_gemini(app, *replies):
+    app.dependency_overrides[get_chat_maker] = lambda: (lambda: FakeChat(*replies))
+
+
+def gemini_answer(**answer) -> Reply:
+    return Reply(tool_calls=[], text=json.dumps({"venue_ids": [], "message": "", **answer}), finished=True)
+
+
+FIND_ALL = Reply(tool_calls=[("find_venues", {})], text=None, finished=True)
+
+
+def test_with_no_gemini_key_the_sample_plan_is_shown_and_says_so(client):
+    answer = client.post("/api/plan", json=REQUEST).json()
+    assert answer["kind"] == "plan" and answer["message_by"] == "code"
+    assert "sample plan" in answer["message"]
+
+
+def test_gemini_chooses_the_stops_and_code_builds_and_scores_the_plan(app, client):
+    use_fake_gemini(app, FIND_ALL, gemini_answer(kind="plan", venue_ids=["durham-station"], message="Straight to the station."))
+    answer = client.post("/api/plan", json=REQUEST).json()
+    assert answer["kind"] == "plan" and answer["message_by"] == "gemini"
+    assert answer["message"] == "Straight to the station."
+    assert [s["name"] for s in answer["plan"]["stops"]] == ["Fake durham-station"]
+    assert answer["plan"]["stops"][0]["arrive"] is None  # times aren't worked out yet (feature 22)
+    assert any(t.startswith("find_venues") for t in answer["trace"])
+
+
+def test_an_i_dont_know_answer_comes_back_in_the_fixed_shape(app, client):
+    use_fake_gemini(app, FIND_ALL, gemini_answer(
+        kind="dont_know", venue_ids=["clayport-library"],
+        dont_know={"case": "not_on_our_list", "cant": "I can't plan a visit to the Oriental Museum.",
+                   "why": "We haven't checked it.", "closest": "A library we have checked."}))
+    answer = client.post("/api/plan", json=REQUEST).json()
+    assert answer["kind"] == "dont_know" and answer["plan"] is None
+    assert answer["dont_know"]["cant"] == "I can't plan a visit to the Oriental Museum."
+    assert answer["offered"] == ["Fake clayport-library"]
+
+
+def test_when_gemini_is_busy_the_sample_plan_is_shown_and_says_why(app, client):
+    use_fake_gemini(app, GeminiUnavailable("503 high demand"))
+    answer = client.post("/api/plan", json=REQUEST).json()
+    assert answer["kind"] == "plan" and answer["message_by"] == "code"
+    assert "Gemini isn't answering" in answer["message"] and "sample plan" in answer["message"]

@@ -13,7 +13,7 @@ export type Stop = {
   kind: string
   lat: number
   lon: number
-  arrive: string // "HH:MM"
+  arrive: string | null // "HH:MM"; null = not worked out yet (day timing is feature 22)
 }
 
 // The score in words, decided only by the back end (scoring.py); the page never has cut-offs of its own.
@@ -43,4 +43,25 @@ export type Plan = {
   stops: Stop[]
   route: [number, number][] // [lat, lon] points of the route line, in order
   score: Score
+}
+
+// The fixed shape of "I don't know": what we can't do, why, and the closest thing we can offer.
+export type DontKnow = {
+  case: 'not_on_our_list' | 'outside_area' | 'live_information' | 'legal_or_medical'
+  cant: string
+  why: string
+  closest: string
+}
+
+// What POST /api/plan answers.
+export type PlanAnswer = {
+  kind: 'plan' | 'dont_know' | 'question' | 'failed'
+  message: string
+  message_by: 'gemini' | 'code' // who wrote the message: Gemini (AI) or our code
+  plan: Plan | null
+  alternatives: Plan[] // better plans, each scored higher by code
+  dont_know: DontKnow | null
+  offered: string[] // with dont_know: checked venues offered instead, or asked about
+  notes: string[] // added by code, e.g. a phone number from our data
+  trace: string[] // what Gemini did
 }

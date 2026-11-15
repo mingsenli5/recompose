@@ -23,7 +23,7 @@ class Stop(BaseModel):
     kind: str  # e.g. "cafe", "library", "station"
     lat: float
     lon: float
-    arrive: str  # "HH:MM"
+    arrive: str | None  # "HH:MM"; None = not worked out yet (day timing is feature 22)
 
 
 Band = Literal["good", "some", "poor"]  # the score in words, decided only by scoring.band()
@@ -54,6 +54,27 @@ class Plan(BaseModel):
     stops: list[Stop]
     route: list[tuple[float, float]]  # (lat, lon) points of the route line, in order
     score: Score
+
+
+class DontKnow(BaseModel):
+    """The fixed shape of "I don't know" (BRIEF.md): what we can't do, why, and the closest thing we can offer."""
+    case: Literal["not_on_our_list", "outside_area", "live_information", "legal_or_medical"]
+    cant: str
+    why: str
+    closest: str
+
+
+class PlanAnswer(BaseModel):
+    """Feature 9: what POST /api/plan answers: a plan, "I don't know", a question back, or an honest failure."""
+    kind: Literal["plan", "dont_know", "question", "failed"]
+    message: str
+    message_by: Literal["gemini", "code"]  # who wrote the message: Gemini (AI) or our code
+    plan: Plan | None = None
+    alternatives: list[Plan] = []  # better plans, each scored higher by code (and not less sure)
+    dont_know: DontKnow | None = None
+    offered: list[str] = []  # with dont_know: names of checked venues offered instead, or asked about
+    notes: list[str] = []  # added by code, e.g. a phone number from our data, a stop we have no photo of
+    trace: list[str] = []  # what Gemini did, in plain words
 
 
 # ---- Feature 5: a route for one profile (POST /api/route, and Gemini's plan_route tool).

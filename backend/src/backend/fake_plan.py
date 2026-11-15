@@ -7,8 +7,8 @@ score come from plans.build_plan (the router and scoring.py).
 
 import networkx as nx
 
-from backend.plans import build_plan
-from backend.schemas import Plan, Profile, Stop, Venue
+from backend.plans import build_plan, to_plan
+from backend.schemas import Plan, Profile, Venue
 from backend.venues import Places
 
 # FAKE: the same three stops for every request, roughly "coffee, then the library, station by 4".
@@ -25,7 +25,4 @@ def stop_venues(places: Places) -> list[Venue]:
 def fake_planner(network: nx.MultiDiGraph, places: Places, profile: Profile, text: str,
                  start: tuple[float, float]) -> Plan:
     """Return the same stops whatever the text, with real routes from the start and a real score for this profile."""
-    plan = build_plan(network, places, profile, stop_venues(places), start)
-    stops = [Stop(name=v.name, kind=v.type, lat=v.lat, lon=v.lon, arrive=arrive)
-             for v, arrive in zip(plan.venues, ARRIVE)]
-    return Plan(profile=profile, request_text=text, start=start, stops=stops, route=plan.line(), score=plan.score)
+    return to_plan(build_plan(network, places, profile, stop_venues(places), start), profile, text, ARRIVE)

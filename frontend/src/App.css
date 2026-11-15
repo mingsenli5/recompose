@@ -204,3 +204,55 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* Feature 9: the answer around the plan */
+.answer-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.answer-message.by-code {
+  border-left: 4px solid #bf8700;
+}
+
+.ai-label {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.notes {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.dont-know {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border-left: 8px solid #8c959f;
+  background: var(--surface);
+}
+
+.dont-know h2 {
+  margin-top: 0;
+}
+
+.better-plans {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.better-plans li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.trace summary {
+  cursor: pointer;
+  color: var(--muted);
+}

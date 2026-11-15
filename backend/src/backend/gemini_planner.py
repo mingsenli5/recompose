@@ -23,7 +23,7 @@ from pydantic import BaseModel, ValidationError
 
 from backend.plans import BuiltPlan, build_plan
 from backend.planner_tools import ToolBox
-from backend.schemas import Profile, Venue
+from backend.schemas import DontKnow, Profile, Venue
 from backend.venues import Places, find_venues
 
 MAX_ROUNDS = 6  # rounds of tool calls before we give up on a request
@@ -37,14 +37,6 @@ PHONE = re.compile(r"\d[\d \-]{6,}\d")  # a phone number: code adds those, from 
 
 FAILED_MESSAGE = ("Sorry, I couldn't make a plan I can check. Please try asking in a different way, "
                   "or name the kind of places you'd like to visit.")
-
-
-class DontKnow(BaseModel):
-    """The fixed shape of "I don't know" (BRIEF.md): what we can't do, why, and the closest thing we can offer."""
-    case: Literal["not_on_our_list", "outside_area", "live_information", "legal_or_medical"]
-    cant: str
-    why: str
-    closest: str
 
 
 class GeminiAnswer(BaseModel):

@@ -1,9 +1,9 @@
-import type { Plan, PlanRequest } from './types'
+import type { PlanAnswer, PlanRequest } from './types'
 
 // Every call to the back end about plans goes through here.
 // The page calls /api/... only; vite.config.ts passes it on to FastAPI on port 8000.
 export const planAPI = {
-  getPlan: async (request: PlanRequest): Promise<Plan> => {
+  getPlan: async (request: PlanRequest): Promise<PlanAnswer> => {
     const response = await fetch('/api/plan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

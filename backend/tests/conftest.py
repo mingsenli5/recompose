@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import create_app
+from backend.planner import get_chat_maker
 from backend.router.network import get_network
 from backend.schemas import Facility, Venue
 from backend.venues import Places, get_places
@@ -12,8 +13,12 @@ from backend.venues import Places, get_places
 
 @pytest.fixture
 def app():
-    """A fresh app for each test, so one test's fakes can't leak into another."""
-    return create_app()
+    """A fresh app for each test, so one test's fakes can't leak into another.
+    No test ever reaches the real Gemini: it's switched off here (as if there were no key), and tests
+    that need Gemini swap in a fake one."""
+    app = create_app()
+    app.dependency_overrides[get_chat_maker] = lambda: None
+    return app
 
 
 @pytest.fixture
