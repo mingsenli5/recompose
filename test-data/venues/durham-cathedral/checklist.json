@@ -1,0 +1,129 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "Photo 1 shows a wooden ramp board covering the threshold at the entrance doorway.",
+   "photos": [
+    "durham-cathedral-romanesque-archway-and-door-geograph-org-uk-7296674.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The entrance doorway shown in Photo 1 is double-width and wide enough for wheelchair access.",
+   "photos": [
+    "durham-cathedral-romanesque-archway-and-door-geograph-org-uk-7296674.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The large heavy wooden and iron doors in Photo 1 are closed, so it is impossible to determine how heavy or easy they are to operate.",
+   "photos": [
+    "durham-cathedral-romanesque-archway-and-door-geograph-org-uk-7296674.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "yes",
+   "reason": "A small wooden ramp is provided at the entrance threshold in Photo 1 to bridge the level change.",
+   "photos": [
+    "durham-cathedral-romanesque-archway-and-door-geograph-org-uk-7296674.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The cloister corridor (Photo 2) and nave aisle (Photo 3) have flat, level stone flooring.",
+   "photos": [
+    "durham-cathedral-cloisters-northern-range-geograph-org-uk-7296669.jpg",
+    "durham-cathedral-the-nave-geograph-7296860.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No stairs or steep ramps requiring handrails are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No rest facilities or toilets are visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "Multiple wooden benches are available along the cloister corridor (Photo 2) and pews line the main nave (Photo 3).",
+   "photos": [
+    "durham-cathedral-cloisters-northern-range-geograph-org-uk-7296669.jpg",
+    "durham-cathedral-the-nave-geograph-7296860.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "yes",
+   "reason": "The wooden benches along the corridor wall in Photo 2 feature side armrests.",
+   "photos": [
+    "durham-cathedral-cloisters-northern-range-geograph-org-uk-7296669.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No reception, service desk, or payment counter is shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The cloister walkway (Photo 2) and main nave (Photo 3) are well lit with daylight and indoor lighting.",
+   "photos": [
+    "durham-cathedral-cloisters-northern-range-geograph-org-uk-7296669.jpg",
+    "durham-cathedral-the-nave-geograph-7296860.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "Dark wooden furniture and doors contrast clearly against the light-coloured stone walls and paved floor.",
+   "photos": [
+    "durham-cathedral-romanesque-archway-and-door-geograph-org-uk-7296674.jpg",
+    "durham-cathedral-cloisters-northern-range-geograph-org-uk-7296669.jpg",
+    "durham-cathedral-the-nave-geograph-7296860.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "not_shown",
+   "reason": "No directional or information signs are visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "not_shown",
+   "reason": "No tactile or Braille signage is shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No outdoor pedestrian crossings or platform edges with tactile paving are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Photos cannot convey sound levels, though the cathedral interior typically suggests a quiet environment.",
+   "photos": [
+    "durham-cathedral-cloisters-northern-range-geograph-org-uk-7296669.jpg",
+    "durham-cathedral-the-nave-geograph-7296860.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

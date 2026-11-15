@@ -1,0 +1,172 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "no",
+   "reason": "The main building entrance has a flight of stone steps without a ramp.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The archways and main building entrance doorway are wide enough for a wheelchair.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+    "entrance-to-durham-castle-geograph-7501732.jpg",
+    "the-entrance-gatehouse-to-durham-castle-geograph-4516264.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The open doorways and archways do not show door operating mechanisms or weight.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "no",
+   "reason": "There is a level change at the main entrance steps without a ramp or lift provided.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "no",
+   "reason": "The outdoor grounds feature areas of uneven cobblestones that create trip hazards and rough surfaces.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+    "the-entrance-gatehouse-to-durham-castle-geograph-4516264.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "no",
+   "reason": "The flight of steps leading to the entrance lacks handrails on both sides.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "There are wooden picnic benches in the courtyard area.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "no",
+   "reason": "The visible picnic benches have no backrests or armrests.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No reception or service counters are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The outdoor spaces are bright and well illuminated by natural sunlight.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+    "entrance-to-durham-castle-geograph-7501732.jpg",
+    "the-entrance-gatehouse-to-durham-castle-geograph-4516264.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "no",
+   "reason": "The stone steps at the entrance lack contrasting edge highlights.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Clear sign boards are positioned near the entrance gatehouse.",
+   "photos": [
+    "entrance-to-durham-castle-geograph-7501732.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are captured from a distance, so tactile lettering or Braille cannot be verified.",
+   "photos": [
+    "entrance-to-durham-castle-geograph-7501732.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "no",
+   "reason": "There is no tactile paving on the walkways or near the steps.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+    "entrance-to-durham-castle-geograph-7501732.jpg",
+    "the-entrance-gatehouse-to-durham-castle-geograph-4516264.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "It is not possible to assess ambient noise levels from static photographs.",
+   "photos": [
+    "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+    "entrance-to-durham-castle-geograph-7501732.jpg",
+    "the-entrance-gatehouse-to-durham-castle-geograph-4516264.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [
+  {
+   "photo": "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+   "label": "Steps at the main entrance without ramp or handrails",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy"
+   ],
+   "box": [
+    670,
+    396,
+    735,
+    608
+   ],
+   "by": "ai"
+  },
+  {
+   "photo": "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg",
+   "label": "Uneven cobblestone paving",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy",
+    "blind_low_vision"
+   ],
+   "box": [
+    753,
+    0,
+    1000,
+    487
+   ],
+   "by": "ai"
+  }
+ ],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

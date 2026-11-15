@@ -1,0 +1,128 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The pathways leading to the building entrances in photos 1 and 2 are level with step-free access.",
+   "photos": [
+    "crook-hall-durham-geograph-org-uk-7607548.jpg",
+    "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The entrance doorways visible in photos 1 and 2 appear wide enough to accommodate a wheelchair.",
+   "photos": [
+    "crook-hall-durham-geograph-org-uk-7607548.jpg",
+    "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The entrance doors are open in the photos, so it is not possible to tell if they are light or automated.",
+   "photos": [
+    "crook-hall-durham-geograph-org-uk-7607548.jpg",
+    "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "No interior stairs or multi-level floors are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The paved walkways leading to the entrances are generally flat and level.",
+   "photos": [
+    "crook-hall-durham-geograph-org-uk-7607548.jpg",
+    "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No steps or ramps requiring handrails are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "Wooden benches are situated along the garden lawn in photo 3.",
+   "photos": [
+    "pond-in-crook-hall-gardens-geograph-org-uk-8296207.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "yes",
+   "reason": "The wooden benches visible in photo 3 are equipped with armrests.",
+   "photos": [
+    "pond-in-crook-hall-gardens-geograph-org-uk-8296207.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No counters or reception areas are visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "cant_tell",
+   "reason": "Only natural outdoor daylight is shown; indoor lighting conditions are not visible.",
+   "photos": [
+    "crook-hall-durham-geograph-org-uk-7607548.jpg",
+    "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg",
+    "pond-in-crook-hall-gardens-geograph-org-uk-8296207.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "cant_tell",
+   "reason": "Indoor doorways and contrast markings are not clearly visible.",
+   "photos": [
+    "crook-hall-durham-geograph-org-uk-7607548.jpg",
+    "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "not_shown",
+   "reason": "No directional or information signs are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "not_shown",
+   "reason": "No signage with tactile features is shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No standard pedestrian crossings or platform edges needing tactile paving are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "The setting appears to be a peaceful garden, but sound levels cannot be confirmed from photos.",
+   "photos": [
+    "pond-in-crook-hall-gardens-geograph-org-uk-8296207.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

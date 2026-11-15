@@ -1,0 +1,132 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The main entrance has a level, step-free paved approach.",
+   "photos": [
+    "bill-bryson-library-durham-university.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The main entrance doorway appears wide enough for wheelchair access.",
+   "photos": [
+    "bill-bryson-library-durham-university.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The entrance doors are seen from a distance, so it is unclear if they are automatic or easy to open.",
+   "photos": [
+    "bill-bryson-library-durham-university.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "cant_tell",
+   "reason": "Stairs between floors are shown, but it is not clear if a lift is available elsewhere in the building.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The outdoor plaza and interior floor surfaces are smooth and level.",
+   "photos": [
+    "bill-bryson-library-durham-university.jpg",
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "yes",
+   "reason": "The indoor staircase has continuous handrails on both sides.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "Seating is provided at study desks on the lower level.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "cant_tell",
+   "reason": "Chairs are visible in the background, but it is not clear if any have armrests.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No service counter is visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The interior is brightly lit with natural light from large windows.",
+   "photos": [
+    "bill-bryson-library-durham-university.jpg",
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The step edges on the staircase are clearly marked with light contrasting strips.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "The building entrance sign and indoor quiet study sign are large and clear.",
+   "photos": [
+    "bill-bryson-library-durham-university.jpg",
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are visible, but the photos are not close enough to show if tactile lettering or Braille is present.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No outdoor crossings, steps, or hazard edges requiring tactile paving are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "yes",
+   "reason": "A sign visible inside indicates a quiet study area.",
+   "photos": [
+    "a-staircase-in-the-bill-bryson-library-university-of-durham-geograph-org-uk-8152.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

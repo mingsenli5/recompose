@@ -1,0 +1,124 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The entrance in photo 1 has a flat, level approach from the pedestrian walkway with no steps.",
+   "photos": [
+    "clayport-library-42393555974.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The double glass entrance doorway in photo 1 appears wide enough for a wheelchair.",
+   "photos": [
+    "clayport-library-42393555974.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "Photo 1 shows closed glass entrance doors, but it is not clear if they open automatically or how heavy they are.",
+   "photos": [
+    "clayport-library-42393555974.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "No stairs, ramps, or lifts are visible in any of the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The interior floor in photo 3 is level and carpeted with no steps or trip hazards.",
+   "photos": [
+    "in-clayport-library-42393553434.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No stairs or ramps requiring handrails are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "cant_tell",
+   "reason": "Photo 2 shows a directory sign indicating accessible toilets, but the toilet interior is not shown.",
+   "photos": [
+    "sign-in-clayport-library-42394746554.jpg"
+   ],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "not_shown",
+   "reason": "No seating areas are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "not_shown",
+   "reason": "No seating is shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No customer service counter is visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The interior shown in photo 3 is brightly illuminated by overhead ceiling lights.",
+   "photos": [
+    "in-clayport-library-42393553434.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The dark entrance frame in photo 1 contrasts clearly with the surrounding light stone wall.",
+   "photos": [
+    "clayport-library-42393555974.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Photo 1 has clear building signs and photo 2 shows a large, easy-to-read floor directory board.",
+   "photos": [
+    "clayport-library-42393555974.jpg",
+    "sign-in-clayport-library-42394746554.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Photo 2 shows a directory sign, but it cannot be determined from the photo if it has raised text or Braille.",
+   "photos": [
+    "sign-in-clayport-library-42394746554.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No outdoor steps, platform edges, or street crossings requiring tactile paving are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Photos cannot capture noise levels, although photo 3 shows a library space.",
+   "photos": [
+    "in-clayport-library-42393553434.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

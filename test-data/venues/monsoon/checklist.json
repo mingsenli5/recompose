@@ -1,0 +1,115 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The pedestrian street walkway has level, step-free access.",
+   "photos": [
+    "durham-bishopsgate-geograph-org-uk-6216328.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "not_shown",
+   "reason": "Store doorways are not shown clearly enough to judge their width.",
+   "photos": [],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "not_shown",
+   "reason": "Store doors are not clearly visible in the photo.",
+   "photos": [],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "Only a single ground level is shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The paved walkway is flat and level without steps or steep slopes.",
+   "photos": [
+    "durham-bishopsgate-geograph-org-uk-6216328.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No steps or ramps requiring handrails are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilet facilities are shown in the photo.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "no",
+   "reason": "There are no benches or seating areas visible along the pedestrian walkway.",
+   "photos": [
+    "durham-bishopsgate-geograph-org-uk-6216328.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "not_shown",
+   "reason": "No seating is shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No service counters are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The outdoor street is well lit by natural daylight.",
+   "photos": [
+    "durham-bishopsgate-geograph-org-uk-6216328.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "not_shown",
+   "reason": "Contrast details for doors or steps are not shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Store signs such as Monsoon and Boots are large and clearly legible.",
+   "photos": [
+    "durham-bishopsgate-geograph-org-uk-6216328.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "not_shown",
+   "reason": "No tactile or Braille signs are visible.",
+   "photos": [],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No tactile paving is shown on the walkway.",
+   "photos": [],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Noise level cannot be judged from a photo of a pedestrian street.",
+   "photos": [
+    "durham-bishopsgate-geograph-org-uk-6216328.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

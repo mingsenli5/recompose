@@ -1,0 +1,128 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "not_shown",
+   "reason": "No entrance is visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "not_shown",
+   "reason": "No doorways are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "not_shown",
+   "reason": "No doors are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "Only one continuous floor level is visible in the photos.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The wooden floor throughout the exhibit gallery is smooth and level.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No stairs or ramps are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "Chairs and a small table are visible in the background.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "cant_tell",
+   "reason": "The visible chairs in the background do not clearly show armrests, but other seating may exist elsewhere.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No service counter is visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The gallery area is well-lit with light from windows and exhibit spotlights.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The information panels provide high-contrast text against white backgrounds.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "The information panels display large, easy-to-read text and images.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "The signs are visible, but it cannot be determined from this distance if they include raised text or Braille.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No outdoor areas or indoor staircases are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Photos cannot convey sound level, though the space appears to be a quiet museum area.",
+   "photos": [
+    "the-cathedral-in-lego-durham-geograph-org-uk-8329934.jpg",
+    "durham-cathedral-model-made-from-lego-bricks-geograph-org-uk-8241547.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

@@ -1,0 +1,143 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The entrance shown in Photo 1 has a level threshold from the pavement.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The entrance doors in Photo 1 are double automatic sliding doors providing a wide opening.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "yes",
+   "reason": "The entrance doors shown in Photo 1 are automatic sliding doors.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "cant_tell",
+   "reason": "Steps are partially visible on the right in Photo 1, but it is not clear from the photos whether a ramp or lift is available nearby.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The main concourse walkway and platform surfaces are level and smooth.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg",
+    "durham-railway-station-county-durham-geograph-8342213.jpg",
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "cant_tell",
+   "reason": "Steps on the right of Photo 1 are partially cut off, so handrails cannot be fully confirmed.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "Multiple benches are provided along the platform in Photo 2 and Photo 3.",
+   "photos": [
+    "durham-railway-station-county-durham-geograph-8342213.jpg",
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "yes",
+   "reason": "The white metal benches on the platform in Photo 3 feature armrests at each end.",
+   "photos": [
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "The service or ticket counter inside the building is not visible.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The areas are well lit with natural daylight under transparent canopy roofing.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg",
+    "durham-railway-station-county-durham-geograph-8342213.jpg",
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The glass entrance doors in Photo 1 feature high-contrast manifestation dots, and the platform edge in Photo 2 has a high-contrast yellow line.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg",
+    "durham-railway-station-county-durham-geograph-8342213.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Signs such as 'Tickets & Information' in Photo 1 and 'Durham' in Photo 3 are prominent and easy to read.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg",
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are visible but too far away to determine if tactile or Braille text is present.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg",
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "yes",
+   "reason": "Tactile warning paving is installed along the platform edge in Photo 2.",
+   "photos": [
+    "durham-railway-station-county-durham-geograph-8342213.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Audio levels cannot be judged from photos in a active train station environment.",
+   "photos": [
+    "entrance-to-durham-railway-station-geograph-org-uk-4896917.jpg",
+    "durham-railway-station-county-durham-geograph-8342213.jpg",
+    "durham-railway-station-geograph-7530686.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

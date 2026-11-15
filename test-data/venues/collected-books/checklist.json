@@ -1,0 +1,135 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The entrance threshold is level with the outdoor pavement with no steps.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The shop has double entrance doors providing a wide doorway.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The entrance has manual glass doors; it cannot be determined from the photo how heavy they are to operate.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "No steps or level changes requiring a ramp or lift are visible.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The pavement outside and the visible floor inside near the entrance are level.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "There are no steps or ramps shown that would require handrails.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "cant_tell",
+   "reason": "A sign for disabled toilets is visible adjacent to the shop, but the interior layout and grab rails are not shown.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "A table and chairs are visible inside by the front window.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "cant_tell",
+   "reason": "The visible chairs near the window lack armrests, but seating deeper inside the store is not visible.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "The shop counter is not visible in the photo.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "Large floor-to-ceiling windows provide good daylight and indoor lighting is visible.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The dark entrance frames contrast with the brick wall, and glass doors have clear decals/manifestations.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "The main shop sign 'Collected Bookshop' and the nearby accessible toilet sign are large and easy to read.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "It is not possible to see whether the signs feature tactile lettering or Braille from this distance.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No street crossings, steps, or hazardous drop-offs requiring tactile paving are visible in the photo.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Sound levels cannot be assessed from photos, though the entrance opens onto a pedestrian walkway.",
+   "photos": [
+    "collected-bookshop-durham.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

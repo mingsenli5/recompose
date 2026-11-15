@@ -1,0 +1,149 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "Photo 1 shows a wide, level entrance into the library without steps.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The main archway entrance in Photo 1 is broad and accessible for wheelchair users.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "yes",
+   "reason": "Photo 1 shows automatic sliding glass doors at the entrance.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "The photos do not show the interior floors or whether there are ramps/lifts inside.",
+   "photos": [],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The paved approach outside the entrance in Photo 1 is flat and smooth.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "no",
+   "reason": "Photo 3 shows steps leading up to an entrance door without any handrails.",
+   "photos": [
+    "palace-green-library-2-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No toilets are visible in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "Photo 2 shows a bench outside along the wall of the building.",
+   "photos": [
+    "palace-green-library-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "cant_tell",
+   "reason": "The bench in Photo 2 is visible in the distance, making it hard to see if it has armrests.",
+   "photos": [
+    "palace-green-library-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "No reception or service counters are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The area is bright with natural daylight and the entrance interior is well-lit.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The automatic glass doors in Photo 1 have visual contrast markings/manifestation bands.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Photo 1 displays clear text engraved above the archway and legible informational signs.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are seen from a distance, so raised lettering or Braille cannot be confirmed.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "no",
+   "reason": "The paved grounds shown in Photos 1 and 2 lack tactile paving.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg",
+    "palace-green-library-durham.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Sound levels cannot be determined from photographs.",
+   "photos": [
+    "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg",
+    "palace-green-library-durham.jpg",
+    "palace-green-library-2-durham.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [
+  {
+   "photo": "palace-green-library-2-durham.jpg",
+   "label": "Steps to entrance without a ramp or handrail",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy",
+    "blind_low_vision"
+   ],
+   "box": [
+    924,
+    349,
+    936,
+    436
+   ],
+   "by": "ai"
+  }
+ ],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

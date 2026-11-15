@@ -1,0 +1,131 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The front entrance is flush with the pavement without any steps.",
+   "photos": [
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "cant_tell",
+   "reason": "The doorway is visible but its clear width cannot be determined from the photo.",
+   "photos": [
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The door is closed, so its weight and operating mechanism cannot be judged.",
+   "photos": [
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "The interior layout and any steps requiring a ramp or lift are not shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The surrounding outdoor pavement is flat and level.",
+   "photos": [
+    "at-durham-2025-110.jpg",
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No steps or ramps requiring handrails are shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "not_shown",
+   "reason": "No restrooms are shown in the photos.",
+   "photos": [],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "cant_tell",
+   "reason": "Indoor seating is only partially visible through the windows.",
+   "photos": [
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "not_shown",
+   "reason": "Seating details are not shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "not_shown",
+   "reason": "The service counter is not shown.",
+   "photos": [],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "cant_tell",
+   "reason": "The photos show the exterior in daylight; internal lighting cannot be evaluated.",
+   "photos": [
+    "at-durham-2025-110.jpg",
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "Dark window frames, doors, and signage contrast clearly against the white walls.",
+   "photos": [
+    "at-durham-2025-110.jpg",
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "The main building sign 'WHITECHURCH FREE HOUSE' is large and legible.",
+   "photos": [
+    "at-durham-2025-110.jpg",
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are not shown close enough to detect tactile or Braille characters.",
+   "photos": [
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "yes",
+   "reason": "Bumpy tactile paving is present at the pedestrian crossing right outside.",
+   "photos": [
+    "at-durham-2025-110.jpg",
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "no",
+   "reason": "The building is located immediately adjacent to a multi-lane road junction with traffic signals.",
+   "photos": [
+    "at-durham-2025-110.jpg",
+    "at-durham-2025-115.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}

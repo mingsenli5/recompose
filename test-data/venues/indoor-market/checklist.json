@@ -1,0 +1,152 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "yes",
+   "reason": "The main entrance from the street is wide and at ground level with no steps.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg"
+   ],
+   "by": "ai"
+  },
+  "wide_doorway": {
+   "answer": "yes",
+   "reason": "The entrance passage and interior aisles are wide and spacious.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The main entrance is open without doors, but individual shop doors inside cannot be tested for opening weight.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "ramp_or_lift": {
+   "answer": "not_shown",
+   "reason": "Only one continuous flat level is shown throughout the photos.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "The interior and entrance floors are flat and level.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "not_shown",
+   "reason": "No steps or ramps are present in the photos.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "cant_tell",
+   "reason": "A sign indicates accessible toilets are present inside, but the toilet interior is not shown.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg"
+   ],
+   "by": "ai"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "An armchair is visible in one of the stall areas.",
+   "photos": [
+    "bookwyrm-bookshop.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "yes",
+   "reason": "The visible armchair features armrests.",
+   "photos": [
+    "bookwyrm-bookshop.jpg"
+   ],
+   "by": "ai"
+  },
+  "lowered_counter": {
+   "answer": "cant_tell",
+   "reason": "The stall counter shown in photo 2 is at standing height, but other counters in the market are not shown.",
+   "photos": [
+    "bookwyrm-bookshop.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "The entrance and market hall aisles are well lit.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "Signage and doorways have clear contrast against surrounding structures.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "Entrance and shop signs feature large, clear lettering.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "Signs are visible from a distance, so tactile or Braille elements cannot be confirmed.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No road crossings, platform edges, or outdoor stairs are shown.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Photos of an active indoor market hall cannot demonstrate noise levels.",
+   "photos": [
+    "tourists-outside-durham-indoor-market-geograph-org-uk-2510510.jpg",
+    "bookwyrm-bookshop.jpg",
+    "the-market-hall-durham-geograph-org-uk-7656022.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [],
+ "model": "gemini-3.5-flash",
+ "checked_by": null
+}
