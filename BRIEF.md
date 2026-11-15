@@ -22,15 +22,18 @@ Each venue is judged from photos: **the team's own** where we have them (the TLC
   - Polish / Completion: profile → plan → score → better plan → venue details, end to end on a phone, with demo mode.
 
 ## The demo (2 minutes)
-1. Problem in one sentence, with one real figure.
-2. A judge picks a profile: Wheelchair user, and taps the start on the map (the TLC).
-3. Type: "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4". Gemini composes the plan; code works out the times and checks the deadline.
-4. The score: "This plan scores 45% for you", with the breakdown by leg and venue and the reasons (a step at the café, a steep street). Then the better plan: "88%": a step-free café of the same kind and a flatter route, side by side with the ordinary shortest route, coloured ✅/🟡/⚪.
-5. Tap a venue: its photo with the problem highlighted, the checklist, the photo's credit and date, accessible toilet nearby; Read aloud (if built).
-6. Switch the profile to Blind / low vision: the same request takes the shortest route, steps and all, chooses its crossings carefully, and shows what's unknown as ⚪.
-7. Ask for somewhere we haven't checked (e.g. the Oriental Museum): it says it doesn't know and why, and offers a step-free route to the entrance or museums we have checked.
+Before going on stage: plan the demo once with internet on the demo laptop (so the browser keeps the map images), then tick **Demo mode** under the request box: every request below has a real Gemini answer saved for it (labelled "Written by Gemini (AI) earlier, saved for the demo"), so the demo works even if Wi-Fi or Gemini fails. Places page: Reset to defaults, so the TLC isn't there yet.
 
-**The "watch this" moments:** steps 4, 6 and 7.
+1. Problem in one sentence, with one real figure: "In Durham's centre, 436 of the 462 wheelchair routes between our 22 places go over the 1 in 12 slope limit somewhere."
+2. A judge picks a profile: Wheelchair user, and taps the start on the map (the TLC).
+3. Type: "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4". Gemini's plan (Cafédral → Bill Bryson Library → station) comes back with the verdict first: "Manageable with help", naming the slopes (Saddler Street, Station Approach); then What to expect, and the times (station at 13:49, before 4).
+4. Watch the walk: two dots set off together; the ordinary shortest way (4.4 km, 7 flights of steps) arrives long before you (6.9 km, no steps), and the bar turns red on the parts you can't do on your own.
+5. Type: "Starting at 10: coffee at Cafédral, then visit Durham Castle, station by 4", and open Easier options: Vennels instead of Cafédral, and Durham Cathedral instead of the castle, on one map, each saying what's better; watch the walk again, side by side. (On the first request it says honestly that there's no easier café or library: every way goes over 1 in 12.)
+6. On the Places page, add the TLC (Use my location), add its 4 photos from `test-data/uploaded-images/tlc-demo/`, and Gemini fills the checklist and boxes the problems live (counter, toilet, chairs); tap Details. If Gemini fails, the earlier checked result loads by itself and says so.
+7. If time: switch the profile to Blind / low vision: the same request scores 95%, "Manageable on your own", taking 12 flights of steps the wheelchair route avoided.
+8. If time: ask "I'd like to visit the Oriental Museum": it says it doesn't know and why, and offers museums we have checked.
+
+**The "watch this" moments:** steps 4, 5 and 6.
 
 ## How it's built
 - **Day 0 starting point:** B (FastAPI + React/Vite front end), plus OSMnx and NetworkX in the back end and Leaflet + OpenStreetMap tiles in the front end.

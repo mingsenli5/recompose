@@ -94,5 +94,37 @@
   "start_time": null,
   "stays": {},
   "arrive_by": {}
+ },
+ {
+  "text": "Starting at 10: coffee at Cafédral, then visit Durham Castle, station by 4",
+  "profile": "wheelchair",
+  "saved_on": "2026-11-15",
+  "kind": "plan",
+  "message": "Here is your plan visiting Cafédral and Durham Castle before heading to the station.",
+  "venue_ids": [
+   "cafedral",
+   "durham-castle",
+   "durham-station"
+  ],
+  "alternatives": [],
+  "dont_know": null,
+  "offered": [],
+  "notes": [
+   "Cafédral Durham is not known: we have no photo of it to check"
+  ],
+  "trace": [
+   "find_venues(any type): 21 venues",
+   "score_plan(start → cafedral → durham-castle → durham-station): 5%",
+   "score_plan(start → cafe-cenno → durham-castle → durham-station): 5%",
+   "score_plan(start → cafedral → durham-cathedral → durham-station): 5%",
+   "score_plan(start → whitechurch → durham-castle → durham-station): 5%",
+   "Told Gemini to answer now: it has scored the most plans allowed",
+   "Dropped better plan whitechurch → durham-castle → durham-station: 5% is not higher than 5%"
+  ],
+  "start_time": "10:00",
+  "stays": {},
+  "arrive_by": {
+   "durham-station": "16:00"
+  }
  }
 ]

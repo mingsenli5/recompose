@@ -40,7 +40,7 @@ The Teaching and Learning Centre (TLC) is left out of the defaults on purpose: i
 ## Demo mode (works with the network off)
 Real Gemini answers to the demo requests are saved in `test-data/demo/saved_answers.json` (in git). Tick **Demo mode** under the request box, and a saved request replays Gemini's saved answer instead of asking Gemini, so it works with no internet. When Gemini can't be reached (or there's no key), a saved request is replayed automatically too. Only Gemini's choices are saved (which places, in what order, what it said, and what you said about time): the routes, score and times are worked out again by our code, which needs no internet. A replayed answer is labelled "Written by Gemini (AI) earlier, saved for the demo", with a note saying when it was saved. Requests match whatever the case, spaces and punctuation, but the words must be the same; in demo mode, any other request lists the saved ones.
 
-Saved now: "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4" (for a wheelchair user, and for blind / low vision) and "I'd like to visit the Oriental Museum". To save another, with internet and a Gemini key (from the `backend` folder):
+Saved now: "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4" (for a wheelchair user, and for blind / low vision), "Starting at 10: coffee at Cafédral, then visit Durham Castle, station by 4" (wheelchair; shows the easier options) and "I'd like to visit the Oriental Museum". To save another, with internet and a Gemini key (from the `backend` folder):
 
 ```
 uv run python -m backend.demo_record wheelchair "your request"
