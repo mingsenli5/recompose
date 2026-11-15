@@ -6,6 +6,8 @@ the score (plans.build_plan), and rejects any answer that:
     - names a venue id that no find_venues call returned in this conversation;
     - states a distance, slope, time taken or score (the app shows those, from code).
 Gemini gets one retry, told exactly what was wrong; after that the user gets an honest failure.
+Better plans Gemini suggests (at most MAX_BETTER) are kept only if code scores them higher than the
+plan, and not less sure (a plan isn't better just because we know less about it).
 
 Gemini is passed in as a Chat, so tests use a fake with scripted replies (no key needed).
 """
@@ -24,6 +26,7 @@ from backend.venues import Places
 
 MAX_ROUNDS = 6  # rounds of tool calls before we give up on a request
 RETRIES = 1  # times Gemini is told what was wrong and asked again
+MAX_BETTER = 2  # better plans shown at most
 
 # Numbers Gemini must not state: distances, slopes, durations and scores (times of day like "4pm" are fine).
 NUMBERS = re.compile(r"\d+(?:[.,]\d+)?\s*(?:%|percent|°|degrees?|km\b|m\b|metres?|meters?|minutes?|mins?\b)",
@@ -38,6 +41,7 @@ class GeminiAnswer(BaseModel):
     kind: Literal["plan", "dont_know", "question"]
     venue_ids: list[str]  # the plan's stops in visiting order (empty unless kind is "plan")
     message: str  # short, plain words, no numbers about distance, slope, time taken or score
+    alternatives: list[list[str]] = []  # up to 2 better plans' venue ids, if the plan scores low
 
 
 @dataclass(frozen=True)
@@ -58,6 +62,7 @@ class PlannerResult:
     kind: Literal["plan", "dont_know", "question", "failed"]
     message: str
     plan: BuiltPlan | None = None
+    alternatives: list[BuiltPlan] = field(default_factory=list)  # better plans, each checked higher by code
     notes: list[str] = field(default_factory=list)  # added by code, e.g. a stop we have no photo of
     trace: list[str] = field(default_factory=list)  # what Gemini did, in plain words
 
@@ -82,7 +87,7 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
         answer = GeminiAnswer.model_validate_json(reply.text or "")
     except ValidationError:
         raise Rejected("the answer wasn't in the fixed shape") from None
-    invented = [i for i in answer.venue_ids if i not in tools.seen_ids]
+    invented = [i for ids in [answer.venue_ids, *answer.alternatives] for i in ids if i not in tools.seen_ids]
     if invented:
         raise Rejected(f"venue ids not returned by find_venues: {', '.join(invented)}")
     if answer.kind == "plan" and not answer.venue_ids:
@@ -114,4 +119,28 @@ def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profi
         return PlannerResult(kind=answer.kind, message=answer.message, trace=tools.trace)
     plan = build_plan(network, places, profile, [tools.by_id[i] for i in answer.venue_ids])
     notes = [f"{v.name} is not known: we have no photo of it to check" for v in plan.venues if v.checklist is None]
-    return PlannerResult(kind="plan", message=answer.message, plan=plan, notes=notes, trace=tools.trace)
+    alternatives = []
+    for ids in answer.alternatives:
+        if len(alternatives) == MAX_BETTER or not ids:
+            break
+        alternative = build_plan(network, places, profile, [tools.by_id[i] for i in ids])
+        why_not = not_better(alternative, plan)
+        if why_not:
+            tools.trace.append(f"Dropped better plan {' → '.join(ids)}: {why_not}")
+        else:
+            alternatives.append(alternative)
+    return PlannerResult(kind="plan", message=answer.message, plan=plan, alternatives=alternatives, notes=notes,
+                         trace=tools.trace)
+
+
+def not_better(alternative: BuiltPlan, plan: BuiltPlan) -> str | None:
+    """Why a suggested plan isn't better than the plan, or None if it is: it must score higher (both
+    known) and not be less sure, so it can't win just because we know less about it."""
+    new, old = alternative.score, plan.score
+    if new.percent is None or old.percent is None:
+        return "its score or the plan's is not known, so they can't be compared"
+    if new.percent <= old.percent:
+        return f"{new.percent}% is not higher than {old.percent}%"
+    if new.sure_percent < old.sure_percent:
+        return f"higher, but less sure ({new.sure_percent}% sure, not {old.sure_percent}%)"
+    return None

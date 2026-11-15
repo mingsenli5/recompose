@@ -13,16 +13,19 @@ from backend.venues import Places
 STEP = 0.0045  # about 500 m north
 
 
-def fake_venue(i: int, venue_id: str, type: str, checked=True) -> Venue:
-    """FAKE: a made-up venue 500 m north of the last; checked=False means no photo (not known)."""
-    answers = {item: ChecklistAnswer(answer="yes", reason="fake") for item in CHECKLIST_ITEMS}
+def fake_venue(i: int, venue_id: str, type: str, checked=True, step=False) -> Venue:
+    """FAKE: a made-up venue 500 m north of the last; checked=False means no photo (not known);
+    step=True means a step at the entrance (everything else fine)."""
+    answers = {item: ChecklistAnswer(answer="no" if step and item == "step_free_entrance" else "yes",
+                                     reason="fake") for item in CHECKLIST_ITEMS}
     return Venue(id=venue_id, name=venue_id.replace("-", " ").title(), type=type, lat=54.77 + i * STEP, lon=-1.58,
                  osm="node/1", checklist=Checklist(answers=answers, model="fake", checked_by="Team member")
                  if checked else None, no_photo_reason=None if checked else "no open photo shows the door")
 
 
 VENUES = [fake_venue(0, "cafe-a", "cafe"), fake_venue(1, "library-b", "library"),
-          fake_venue(2, "station-c", "station"), fake_venue(3, "cafe-no-photo", "cafe", checked=False)]
+          fake_venue(2, "station-c", "station"), fake_venue(3, "cafe-no-photo", "cafe", checked=False),
+          fake_venue(4, "cafe-step", "cafe", step=True)]
 PLACES = Places(venues=VENUES, facilities=[])
 
 
@@ -55,8 +58,9 @@ def calls(*tool_calls) -> Reply:
     return Reply(tool_calls=list(tool_calls), text=None, finished=True)
 
 
-def answer(kind="plan", venue_ids=(), message="Here is your day.", finished=True) -> Reply:
-    return Reply(tool_calls=[], text=json.dumps({"kind": kind, "venue_ids": list(venue_ids), "message": message}),
+def answer(kind="plan", venue_ids=(), message="Here is your day.", finished=True, alternatives=()) -> Reply:
+    return Reply(tool_calls=[], text=json.dumps({"kind": kind, "venue_ids": list(venue_ids), "message": message,
+                                                 "alternatives": [list(a) for a in alternatives]}),
                  finished=finished)
 
 
@@ -159,3 +163,43 @@ def test_dont_know_and_question_answers_come_back_with_no_plan():
         result = plan(FakeChat(calls(FIND_ALL), answer(kind=kind, message="We haven't checked that place.")))
         assert result.kind == kind and result.plan is None
         assert result.message == "We haven't checked that place."
+
+
+# ---- Better plans. Feature 9's Done when: each suggested plan scores higher than the original
+
+STEP_PLAN = ["cafe-step", "library-b"]  # the café has a step: 0% for a wheelchair user
+
+
+def test_a_better_plan_that_code_scores_higher_is_kept():
+    result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=STEP_PLAN, alternatives=[["cafe-a", "library-b"]])))
+    assert [[v.id for v in alt.venues] for alt in result.alternatives] == [["cafe-a", "library-b"]]
+    assert all(alt.score.percent > result.plan.score.percent for alt in result.alternatives)
+
+
+def test_a_suggested_plan_that_does_not_score_higher_is_dropped_and_the_trace_says_so():
+    # For blind / low vision the step doesn't matter, so both plans score the same.
+    result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=STEP_PLAN, alternatives=[["cafe-a", "library-b"]])),
+                  profile="blind_low_vision")
+    assert result.alternatives == []
+    assert any(t.startswith("Dropped") and "not higher" in t for t in result.trace)
+
+
+def test_a_plan_that_scores_higher_only_because_we_know_less_is_not_better():
+    # The café with no photo is "not known", so it can't lower the score; but we're less sure.
+    result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=STEP_PLAN, alternatives=[["cafe-no-photo", "library-b"]])))
+    assert result.alternatives == []
+    assert any(t.startswith("Dropped") and "less sure" in t for t in result.trace)
+
+
+def test_a_better_plan_with_an_invented_venue_gets_the_whole_answer_rejected():
+    chat = FakeChat(calls(FIND_ALL), answer(venue_ids=STEP_PLAN, alternatives=[["starbucks"]]),
+                    answer(venue_ids=STEP_PLAN))
+    result = plan(chat)
+    assert result.kind == "plan" and result.alternatives == []
+    assert any(kind == "text" and "starbucks" in sent for kind, sent in chat.sent[1:])
+
+
+def test_at_most_two_better_plans_are_kept():
+    better = [["cafe-a", "library-b"], ["cafe-a", "station-c"], ["cafe-a"]]
+    result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=STEP_PLAN, alternatives=better)))
+    assert len(result.alternatives) == 2
