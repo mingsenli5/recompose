@@ -204,10 +204,10 @@ def test_profiles_with_no_whole_day_checks_get_no_day_part():
 def test_climbing_adds_up_over_the_day():
     flat = score_day([straight_leg(0, 500)], [], benches_every(100, 500) + toilets_every(500, 500),
                      "walking_limited_energy")
-    hilly = score_day([straight_leg(0, 500, slope_percent=10)], [], benches_every(100, 500) + toilets_every(500, 500),
+    hilly = score_day([straight_leg(0, 500, slope_percent=20)], [], benches_every(100, 500) + toilets_every(500, 500),
                       "walking_limited_energy")
     assert hilly.percent < flat.percent
-    assert any("50 m of climbing" in r for r in hilly.reasons)
+    assert any("100 m of climbing" in r for r in hilly.reasons)
 
 
 def test_a_long_stretch_with_no_bench_lowers_the_score():

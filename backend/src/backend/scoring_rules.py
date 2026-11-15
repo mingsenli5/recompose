@@ -61,8 +61,8 @@ LIKELY_SURE = 0.5  # how sure: ✅ metres count fully, 🟡 metres half, ⚪ met
 # ---- Whole-day checks: things that build up over the day. Each check over its limit takes off
 # 1 point for each 1% over, at most DAY_MAX_POINTS each. A profile not listed has no whole-day checks.
 DAY_LIMITS: dict[str, dict[str, int]] = {
-    "wheelchair": {"distance_m": 3000, "climb_m": 60, "toilet_gap_m": 1500},
-    "walking_limited_energy": {"distance_m": 1500, "climb_m": 30, "bench_gap_m": 300, "toilet_gap_m": 1500},
+    "wheelchair": {"distance_m": 5000, "climb_m": 100, "toilet_gap_m": 1500},
+    "walking_limited_energy": {"distance_m": 3000, "climb_m": 60, "bench_gap_m": 400, "toilet_gap_m": 1500},
 }
 DAY_MAX_POINTS = 40
 TOILET_WITHIN_M = 200  # a toilet this close to the route counts as on the way
