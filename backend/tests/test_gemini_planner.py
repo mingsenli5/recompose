@@ -1,0 +1,161 @@
+"""Tests for gemini_planner.py and planner_tools.py with a FAKE Gemini: a script of replies.
+No key or internet needed. Small fake venues and network, made up here."""
+
+import json
+
+import networkx as nx
+
+from backend.gemini_planner import Reply, plan_with_gemini
+from backend.planner_tools import SCORE_LIMIT
+from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Venue
+from backend.venues import Places
+
+STEP = 0.0045  # about 500 m north
+
+
+def fake_venue(i: int, venue_id: str, type: str, checked=True) -> Venue:
+    """FAKE: a made-up venue 500 m north of the last; checked=False means no photo (not known)."""
+    answers = {item: ChecklistAnswer(answer="yes", reason="fake") for item in CHECKLIST_ITEMS}
+    return Venue(id=venue_id, name=venue_id.replace("-", " ").title(), type=type, lat=54.77 + i * STEP, lon=-1.58,
+                 osm="node/1", checklist=Checklist(answers=answers, model="fake", checked_by="Team member")
+                 if checked else None, no_photo_reason=None if checked else "no open photo shows the door")
+
+
+VENUES = [fake_venue(0, "cafe-a", "cafe"), fake_venue(1, "library-b", "library"),
+          fake_venue(2, "station-c", "station"), fake_venue(3, "cafe-no-photo", "cafe", checked=False)]
+PLACES = Places(venues=VENUES, facilities=[])
+
+
+def fake_network() -> nx.MultiDiGraph:
+    """FAKE: one point at each venue, joined in a line by straight flat 500 m footpaths."""
+    graph = nx.MultiDiGraph(crs="epsg:4326")
+    for i, v in enumerate(VENUES):
+        graph.add_node(i, y=v.lat, x=v.lon)
+    for i in range(len(VENUES) - 1):
+        piece = {"length": 500.0, "highway": "footway", "surface": "asphalt", "slope_sure": True,
+                 "grade": 0.0, "grade_abs": 0.0, "busy_road_m": 500.0, "bench_m": 0.0}
+        graph.add_edge(i, i + 1, key=0, **piece)
+        graph.add_edge(i + 1, i, key=0, **piece)
+    return graph
+
+
+class FakeChat:
+    """FAKE Gemini: gives back the scripted replies in order, and records everything our code sends."""
+
+    def __init__(self, *replies: Reply):
+        self.replies = list(replies)
+        self.sent = []  # ("text", str) or ("tool_results", [(name, result), ...])
+
+    def send(self, text=None, tool_results=None) -> Reply:
+        self.sent.append(("text", text) if text is not None else ("tool_results", tool_results))
+        return self.replies.pop(0)
+
+
+def calls(*tool_calls) -> Reply:
+    return Reply(tool_calls=list(tool_calls), text=None, finished=True)
+
+
+def answer(kind="plan", venue_ids=(), message="Here is your day.", finished=True) -> Reply:
+    return Reply(tool_calls=[], text=json.dumps({"kind": kind, "venue_ids": list(venue_ids), "message": message}),
+                 finished=finished)
+
+
+FIND_ALL = ("find_venues", {})
+
+
+def plan(chat, profile="wheelchair", text="Coffee then the library, then the station"):
+    return plan_with_gemini(chat, fake_network(), PLACES, profile, text)
+
+
+# ---- Feature 9's Done when: rejects anything not returned by a tool
+
+def test_a_good_answer_becomes_a_plan_built_and_scored_by_code():
+    result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=["cafe-a", "library-b", "station-c"])))
+    assert result.kind == "plan"
+    assert [v.id for v in result.plan.venues] == ["cafe-a", "library-b", "station-c"]
+    assert result.plan.score.percent is not None  # worked out by scoring.py, not by Gemini
+    assert any(t.startswith("find_venues") for t in result.trace)
+
+
+def test_a_venue_not_on_our_list_is_rejected_and_gemini_is_told_why_once():
+    chat = FakeChat(calls(FIND_ALL), answer(venue_ids=["starbucks"]), answer(venue_ids=["cafe-a"]))
+    result = plan(chat)
+    assert result.kind == "plan" and [v.id for v in result.plan.venues] == ["cafe-a"]
+    assert any(kind == "text" and "starbucks" in sent for kind, sent in chat.sent[1:])
+
+
+def test_a_venue_on_our_list_but_never_returned_by_a_tool_is_rejected():
+    # Gemini only looked for libraries, so the café's id didn't come from a tool in this conversation.
+    chat = FakeChat(calls(("find_venues", {"type": "library"})), answer(venue_ids=["cafe-a"]),
+                    answer(venue_ids=["cafe-a"]))
+    result = plan(chat)
+    assert result.kind == "failed"
+    assert result.plan is None
+    assert "couldn't make a plan" in result.message
+
+
+def test_a_message_that_states_distances_or_scores_is_rejected():
+    for bad in ("It is only 300 m away.", "This plan scores 88% for you.", "The street is a 5° slope."):
+        chat = FakeChat(calls(FIND_ALL), answer(venue_ids=["cafe-a"], message=bad),
+                        answer(venue_ids=["cafe-a"], message=bad))
+        assert plan(chat).kind == "failed", bad
+
+
+def test_a_time_the_user_asked_for_is_allowed_in_the_message():
+    chat = FakeChat(calls(FIND_ALL), answer(venue_ids=["cafe-a", "station-c"], message="You'll reach the station by 4pm."))
+    assert plan(chat).kind == "plan"
+
+
+def test_a_cut_off_reply_is_rejected():
+    chat = FakeChat(calls(FIND_ALL), answer(venue_ids=["cafe-a"], finished=False), answer(venue_ids=["cafe-a"]))
+    result = plan(chat)
+    assert result.kind == "plan"
+    assert any("cut off" in t for t in result.trace)
+
+
+def test_a_reply_that_is_not_the_fixed_shape_is_rejected():
+    not_json = Reply(tool_calls=[], text="Sure! Go to the café first.", finished=True)
+    result = plan(FakeChat(calls(FIND_ALL), not_json, not_json))
+    assert result.kind == "failed"
+
+
+# ---- The tools
+
+def test_score_plan_tells_gemini_to_answer_after_the_limit():
+    tries = [("score_plan", {"venue_ids": ["cafe-a", "library-b"]})] * (SCORE_LIMIT + 1)
+    chat = FakeChat(calls(FIND_ALL), calls(*tries), answer(venue_ids=["cafe-a"]))
+    plan(chat)
+    results = chat.sent[2][1]
+    assert all("percent" in result for _, result in results[:SCORE_LIMIT])
+    assert "error" in results[SCORE_LIMIT][1]
+
+
+def test_score_plan_gives_the_code_score_and_refuses_unknown_ids():
+    chat = FakeChat(calls(FIND_ALL), calls(("score_plan", {"venue_ids": ["cafe-a", "station-c"]}),
+                                           ("score_plan", {"venue_ids": ["starbucks"]})),
+                    answer(venue_ids=["cafe-a"]))
+    plan(chat)
+    good, bad = [result for _, result in chat.sent[2][1]]
+    assert 0 <= good["percent"] <= 100
+    assert "error" in bad
+
+
+def test_gemini_that_never_stops_calling_tools_gets_an_honest_failure():
+    chat = FakeChat(*[calls(FIND_ALL)] * 20)
+    result = plan(chat)
+    assert result.kind == "failed"
+
+
+# ---- Honest answers
+
+def test_a_stop_we_have_no_photo_of_is_said_plainly_by_code():
+    result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=["cafe-no-photo", "library-b"])))
+    assert result.kind == "plan"
+    assert any("Cafe No Photo" in note and "not known" in note for note in result.notes)
+
+
+def test_dont_know_and_question_answers_come_back_with_no_plan():
+    for kind in ("dont_know", "question"):
+        result = plan(FakeChat(calls(FIND_ALL), answer(kind=kind, message="We haven't checked that place.")))
+        assert result.kind == kind and result.plan is None
+        assert result.message == "We haven't checked that place."
