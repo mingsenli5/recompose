@@ -1,6 +1,5 @@
-/* The top of the page: a deep palatinate band with a contour drawing of Durham's peninsula. The same in light
-   and dark mode. When the page opens, the river and the route draw themselves and the stops appear in order:
-   the page's one moment of movement that nobody asked for. */
+/* The top of the page: a deep palatinate band, the same in light and dark mode, with a drawing that plays on
+   a loop: your day as a piece of music, rolling past like sheet music laid on a hillside (see Hero.tsx). */
 .hero {
   position: relative;
   overflow: hidden;
@@ -12,12 +11,12 @@
   position: relative;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 20px 16px 44px;
+  padding: 20px 16px 60px;
   box-sizing: border-box;
 }
 
 .hero h1 {
-  margin: 28px 0 6px;
+  margin: 22px 0 6px;
   font-size: clamp(44px, 9vw, 84px);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -26,115 +25,235 @@
 
 .hero-line {
   margin: 0;
-  max-width: 24ch;
+  max-width: 32ch;
   font-size: clamp(18px, 2.4vw, 23px);
   line-height: 1.3;
   color: #e9d9ec;
 }
 
-.theme-switch {
-  float: right;
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hero-buttons button {
   border-color: rgb(255 255 255 / 35%);
-  background: rgb(47 16 53 / 70%);
+  background: rgb(47 16 53 / 75%);
   color: #ffffff;
   font-size: 15px;
 }
 
-.theme-switch:hover:not(:disabled) {
+.hero-buttons button:hover:not(:disabled) {
   border-color: #ffffff;
 }
 
-.theme-switch:focus-visible {
+.hero-buttons button:focus-visible {
   outline-color: #ffffff;
 }
 
-/* The drawing fills the right of the band and fades out towards the words. */
+/* The drawing fills the band and fades out towards the words. It has two layers: a flat backdrop (skyline
+   and river) and, over it, the sheet of music, which leans back a little (3D) so it seems to roll across
+   a hillside. */
 .hero-art {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: min(100%, 760px);
+  inset: 0;
+  perspective: 600px;
+  -webkit-mask-image: linear-gradient(to right, transparent 28%, #000 64%);
+  mask-image: linear-gradient(to right, transparent 28%, #000 64%);
+}
+
+.hero-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  -webkit-mask-image: linear-gradient(to right, transparent 15%, #000 60%);
-  mask-image: linear-gradient(to right, transparent 15%, #000 60%);
+}
+
+.hero-sheet {
+  transform: translateY(26px) rotateX(30deg) rotateZ(-3deg) scale(1.15);
 }
 
 .hero-art path {
-  fill: none;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.hero-contours path {
-  stroke: #b98fc0;
-  stroke-width: 1.2;
-  opacity: 0.45;
+.hero-art text {
+  text-anchor: middle;
+  font-weight: 800;
+}
+
+/* The skyline drifts past more slowly than the music (it's further away): one stretch every 48 seconds. */
+.hero-skyline {
+  fill: #5b2c65;
+  animation: hero-skyline 48s linear infinite;
 }
 
 .hero-river {
-  stroke: #57b8c4;
-  stroke-width: 15;
+  fill: #2f8f9d;
   opacity: 0.55;
-  stroke-dasharray: 1;
-  animation: hero-draw 1.6s ease-out both;
+  animation: hero-river 7s linear infinite;
+}
+
+/* Everything on the sheet of music moves left by one bar (400 units) every 8 seconds, then starts again:
+   each bar is the same, so the join can't be seen. */
+.hero-scroll {
+  animation: hero-scroll 8s linear infinite;
+}
+
+.hero-stave {
+  fill: none;
+  stroke: #b98fc0;
+  stroke-width: 1.6;
+  opacity: 0.7;
+}
+
+/* The time signature: 1 over 12, the slope limit. */
+.hero-time {
+  fill: #b98fc0;
+  font-size: 46px;
+  opacity: 0.8;
+}
+
+/* The ordinary shortest way, and the steps it goes over. */
+.hero-ordinary {
+  fill: none;
+  stroke: #b9aec2;
+  stroke-width: 3;
+  stroke-dasharray: 10 9;
+  opacity: 0.7;
+}
+
+.hero-steps path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4;
+}
+
+.hero-steps circle {
+  fill: #cf222e;
+  stroke: #ffffff;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-warn 1.6s ease-in-out infinite;
+}
+
+.hero-steps text {
+  fill: #ffffff;
+  font-size: 17px;
 }
 
 .hero-route {
+  fill: none;
   stroke: #ffd166;
-  stroke-width: 3.5;
-  stroke-dasharray: 1;
-  animation: hero-draw 2.6s 0.5s cubic-bezier(0.45, 0, 0.3, 1) both;
+  stroke-width: 5;
 }
 
-.hero-start {
-  fill: #4cc26b;
-  stroke: #ffffff;
-  stroke-width: 2.5;
+.hero-route-ahead {
+  stroke-dasharray: 1 12;
+  opacity: 0.8;
 }
 
-.hero-stops circle {
+/* A stop on the route, drawn as a note with its picture. It swells and glows as the rider reaches it, once
+   every bar, and a ring spreads out from it. */
+.hero-note {
+  transform-box: fill-box;
+  transform-origin: 45% 80%;
+  animation: hero-note 8s ease-out infinite;
+}
+
+.hero-note circle {
   fill: #ffffff;
-  stroke: #2f1035;
+}
+
+.hero-note path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+}
+
+.hero-note text {
+  font-size: 20px;
+}
+
+.hero-ring {
+  fill: none;
+  stroke: #ffd166;
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: center;
-  animation: hero-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation: hero-ring 8s ease-out infinite;
 }
 
-/* Each stop appears as the route reaches it. */
-.hero-stops circle:nth-child(1) { animation-delay: 1.7s; }
-.hero-stops circle:nth-child(2) { animation-delay: 2.2s; }
-.hero-stops circle:nth-child(3) { animation-delay: 3s; }
+/* The rider stays in one place across the band and rides the route up and down as it rolls past:
+   4 seconds down, 4 seconds up, in step with the 8-second bar. */
+.hero-rider {
+  animation: hero-ride 4s cubic-bezier(0.37, 0, 0.63, 1) -2s infinite alternate;
+}
 
-/* A dot that walks the route once as it draws, then rests at the last stop. */
-.hero-walker {
-  fill: #ffd166;
-  stroke: #2f1035;
+.hero-rider > circle {
+  fill: #1a7f37;
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.hero-rider g {
+  fill: none;
+  stroke: #ffffff;
   stroke-width: 2;
-  offset-rotate: 0deg;
-  animation: hero-walk 2.6s 0.5s cubic-bezier(0.45, 0, 0.3, 1) both, hero-fade 0.4s 3.1s both;
 }
 
-@keyframes hero-draw {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+.hero-paused .hero-art * {
+  animation-play-state: paused;
 }
 
-@keyframes hero-pop {
-  from { transform: scale(0); }
-  to { transform: scale(1); }
+@keyframes hero-scroll {
+  to { transform: translateX(-400px); }
 }
 
-@keyframes hero-walk {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
+@keyframes hero-ride {
+  from { transform: translateY(-60px); }
+  to { transform: translateY(60px); }
 }
 
-@keyframes hero-fade {
-  to { opacity: 0; }
+@keyframes hero-skyline {
+  to { transform: translateX(-800px); }
+}
+
+@keyframes hero-river {
+  to { transform: translateX(-200px); }
+}
+
+@keyframes hero-warn {
+  50% { transform: scale(1.2); }
+}
+
+@keyframes hero-ring {
+  0% { transform: scale(1); opacity: 1; }
+  22% { transform: scale(3); opacity: 0; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+@keyframes hero-note {
+  0% { transform: scale(1.7); filter: drop-shadow(0 0 10px #ffd166); }
+  18% { transform: scale(1); filter: none; }
 }
 
 /* On a phone the drawing sits behind the words, fainter. */
 @media (max-width: 640px) {
   .hero-art {
-    opacity: 0.35;
+    opacity: 0.28;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* For people who ask their device for less motion, the drawing is a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-art * {
+    animation: none !important;
   }
 }
