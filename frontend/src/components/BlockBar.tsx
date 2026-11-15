@@ -1,7 +1,7 @@
 import type { Block } from '../useBlocks'
 
-// Above the plan map: the parts the user has blocked, the detour they cost, and a way to unblock each.
-// Or, if nothing's blocked yet, how to block one. The numbers come from the back end.
+// Above the plan map, once something is blocked: what's blocked, the detour it costs, and a clear way back to
+// the original route (how to block is in MapHelp). The numbers come from the back end.
 export function BlockBar({ blocks, detour, problem, pending, onUnblock, onClear }: {
   blocks: Block[]
   detour: { metres: number; minutes: number } | null
@@ -10,13 +10,10 @@ export function BlockBar({ blocks, detour, problem, pending, onUnblock, onClear 
   onUnblock: (name: string) => void
   onClear: () => void
 }) {
+  if (blocks.length === 0 && !pending && !problem) return null
   return (
-    <div className="block-bar" role="status" aria-live="polite">
-      {blocks.length === 0 ? (
-        <p className="block-hint">
-          Roadworks or a lift that's out? Tap that part of the route on the map and choose <strong>Block this part</strong>.
-        </p>
-      ) : (
+    <div className="block-bar big-map" role="status" aria-live="polite">
+      {blocks.length > 0 && (
         <>
           <p>
             <strong>Blocked:</strong>{' '}
@@ -30,8 +27,8 @@ export function BlockBar({ blocks, detour, problem, pending, onUnblock, onClear 
             ))}
           </p>
           {detour && <DetourWords metres={detour.metres} minutes={detour.minutes} />}
-          <button type="button" className="block-clear" onClick={onClear}>
-            Unblock all
+          <button type="button" className="back-to-original" onClick={onClear}>
+            <span aria-hidden="true">↩</span> Back to the original route
           </button>
         </>
       )}

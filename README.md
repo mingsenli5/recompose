@@ -33,7 +33,7 @@ The score is for comparing plans (it's how the app and Gemini pick the better on
 - Every number is in one file, `backend/src/backend/scoring_rules.py`. They're the team's starting values, not measured or official.
 
 ## Blocking a part of the route
-Roadworks, or a lift that's out? Tap that part of the route on the map and choose **Block this part**. The whole stretch of that street on your route is blocked, and the back end re-routes the same stops round it (Gemini isn't asked again), with the score, verdict, times and map updated. A bar above the map shows what's blocked (tap × to unblock) and the detour against nothing blocked, e.g. "Detour: +60 m, about 1 min more on the move". If the way round is no longer, it says it's harder for you instead (that's why the first route didn't take it). If a block leaves no way round, it says so. Blocks last only while the page is open.
+A short "How to use this map" box above the map explains this. Roadworks, or a lift that's out? Tap that part of the route on the map and choose **Block this part**. The whole stretch of that street on your route is blocked, and the back end re-routes the same stops round it (Gemini isn't asked again), with the score, verdict, times and map updated. A bar above the map shows what's blocked (tap × to unblock one, or **Back to the original route**, which is also on the map) and the detour against nothing blocked, e.g. "Detour: +60 m, about 1 min more on the move". If the way round is no longer, it says it's harder for you instead (that's why the first route didn't take it). If a block leaves no way round, it says so. Blocks last only while the page is open.
 
 ## Day times
 Worked out in code (`backend/src/backend/timing.py`), never by Gemini, and shown as estimates:

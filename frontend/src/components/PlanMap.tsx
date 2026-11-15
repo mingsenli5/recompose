@@ -17,11 +17,13 @@ import { EndMarker, StartMarker } from './StartPicker'
 // benches, toilets, busy roads. Each profile starts with the view and layers that matter to it.
 // shownLeg: a leg chosen in the score breakdown, which the map zooms to while the other legs fade.
 // onBlock: block the street a tapped part is on (feature 13); the page re-routes round it.
-export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock }: {
+// onBackToOriginal: given while something is blocked, so a button on the map brings the original route back.
+export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal }: {
   plan: Plan
   shownLeg: number | null
   onOpenVenue: (venueId: string) => void
   onBlock: (block: Block) => void
+  onBackToOriginal?: () => void
 }) {
   const [view, setView] = useState<MapView>(PROFILE_MAP[plan.profile].view)
   const [layers, setLayers] = useState<Layer[]>(PROFILE_MAP[plan.profile].layers)
@@ -52,6 +54,11 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock }: {
       <MapControls view={view} onView={setView} layers={layers} onLayers={setLayers} />
       <div className={`map-with-notes${notesOpen ? ' notes-open' : ''}`}>
       <div className="map-frame">
+      {onBackToOriginal && (
+        <button type="button" className="back-to-original map-back" onClick={onBackToOriginal}>
+          <span aria-hidden="true">↩</span> Back to the original route
+        </button>
+      )}
       {hidden.length > 0 && (
         <p className="zoom-hint">Zoom in to see {listInWords(['labels', ...hidden.map((l) => LAYER_WORDS[l].toLowerCase())])}</p>
       )}

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
 import { BlockBar } from './components/BlockBar'
+import { MapHelp } from './components/MapHelp'
 import { PlanMap } from './components/PlanMap'
 import { ProfilePicker } from './components/ProfilePicker'
 import { ScoreBreakdown } from './components/ScoreBreakdown'
@@ -91,6 +92,7 @@ function App() {
                 onOpenVenue={setOpenVenue}
               />
               {/* A new profile starts the map with that profile's own view and layers. */}
+              <MapHelp />
               <BlockBar
                 blocks={blocking.blocks}
                 detour={blocking.detour}
@@ -99,7 +101,8 @@ function App() {
                 onUnblock={blocking.unblock}
                 onClear={blocking.clear}
               />
-              <PlanMap key={plan.profile} plan={plan} shownLeg={shownLeg} onOpenVenue={setOpenVenue} onBlock={blocking.block} />
+              <PlanMap key={plan.profile} plan={plan} shownLeg={shownLeg} onOpenVenue={setOpenVenue} onBlock={blocking.block}
+                onBackToOriginal={blocking.blocks.length > 0 ? blocking.clear : undefined} />
               <Timeline stops={plan.stops} timing={plan.timing} onOpenVenue={setOpenVenue} />
               {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
             </>
