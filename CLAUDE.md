@@ -47,8 +47,8 @@ The test: Every changed line should trace directly to the user's request.
 **Define success criteria. Loop until verified.**
 
 Turn every task into something that can be checked:
-- Logic (calculations, data handling, reading the AI's replies): write a small test, then make it pass. "Fix the bug" → "Write a test that reproduces it, then make it pass."
-- Everything else (pages, buttons, layout): give me a quick check I can do myself. "Open the page, click X, you should see Y."
+- Logic that could put a wrong number or fact in front of a judge (scoring, routing, checking the AI's replies): write a small test, then make it pass. "Fix the bug" → "Write a test that reproduces it, then make it pass."
+- Everything else (pages, buttons, layout): no tests. Check it in the browser once, when the feature is finished, and give me a quick check I can do myself. "Open the page, click X, you should see Y."
 
 For multi-step tasks, state a brief plan:
 ```
@@ -68,8 +68,10 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 **How we build**
 - Read BRIEF.md at the start of every session: it's the plan. After each feature works and I've committed, update its status and the Status section. Ask before changing anything else in it.
 - One feature at a time. Never end a step with the app broken.
-- When a step works, give me the exact git commands to save it, with a short message.
-- Ask before a big restructure or adding a new library.
+- Hackathon pace: work through a whole feature without stopping after each small step. Stop early only if something breaks or needs my decision.
+- When the feature works, give me the exact git commands to save it, with a short message.
+- Keep answers short: what changed, how to check it, and the commands. Explain more only when I ask why.
+- Ask before a big restructure or adding a new library. For small choices, say what you chose and carry on.
 - Keep parts in separate small files, so teammates aren't editing the same file at once.
 - Never push to GitHub or run `gh` commands. I do the pushing myself.
 
