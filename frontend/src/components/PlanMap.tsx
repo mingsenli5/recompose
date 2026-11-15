@@ -1,11 +1,12 @@
 import 'leaflet/dist/leaflet.css'
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet'
 import type { Plan } from '../services/plan/types'
+import { StartMarker } from './StartPicker'
 
 // The route line and numbered stops on an OpenStreetMap map.
 // Circle markers are used instead of Leaflet's pin images, which often go missing in Vite builds.
 export function PlanMap({ plan }: { plan: Plan }) {
-  const points: [number, number][] = [...plan.route, ...plan.stops.map((s): [number, number] => [s.lat, s.lon])]
+  const points: [number, number][] = [plan.start, ...plan.route, ...plan.stops.map((s): [number, number] => [s.lat, s.lon])]
 
   return (
     <section aria-label="Map of the route. The same stops are listed under Your day.">
@@ -22,6 +23,7 @@ export function PlanMap({ plan }: { plan: Plan }) {
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Polyline positions={plan.route} pathOptions={{ color: '#0b57d0', weight: 6, opacity: 0.8 }} />
+        <StartMarker at={plan.start} />
         {plan.stops.map((stop, i) => (
           <CircleMarker
             key={`${stop.name}-${stop.arrive}`}

@@ -12,8 +12,11 @@ export const planAPI = {
     if (!response.ok) {
       // The back end explains refusals in plain words (e.g. a start outside the area we cover): show them.
       const body = await response.json().catch(() => null)
-      const reason = typeof body?.detail === 'string' ? body.detail : `Couldn't make a plan (error ${response.status}).`
-      throw new Error(`${reason} Please try again.`)
+      throw new Error(
+        typeof body?.detail === 'string'
+          ? body.detail
+          : `Couldn't make a plan (error ${response.status}). Please try again.`,
+      )
     }
     return await response.json()
   },

@@ -5,16 +5,16 @@ import { PlanMap } from './components/PlanMap'
 import { ProfilePicker } from './components/ProfilePicker'
 import { RequestBox } from './components/RequestBox'
 import { ScoreCard } from './components/ScoreCard'
+import { StartPicker } from './components/StartPicker'
 import { Timeline } from './components/Timeline'
 import { loadProfile, profileLabel, saveProfile } from './profiles'
 import { planAPI } from './services/plan/api'
 import type { Plan, Profile } from './services/plan/types'
 
-// FAKE: every plan starts at the TLC until the page lets you choose (feature 21 step 4).
-const FAKE_START: [number, number] = [54.7672211, -1.5762136]
-
 function App() {
   const [profile, setProfile] = useState<Profile | null>(loadProfile)
+  // Where the day starts: kept only while the page is open, never saved (see StartPicker).
+  const [start, setStart] = useState<[number, number] | null>(null)
   // The last plan that worked. Kept on screen if a later request fails.
   const [plan, setPlan] = useState<Plan | null>(null)
   const planMutation = useMutation({ mutationFn: planAPI.getPlan, onSuccess: setPlan })
@@ -29,11 +29,12 @@ function App() {
           saveProfile(p)
         }}
       />
+      <StartPicker value={start} onChange={setStart} />
       <RequestBox
-        disabled={profile === null}
+        hint={profile === null ? 'Pick who the plan is for first.' : start === null ? 'Choose where you start first.' : null}
         isPending={planMutation.isPending}
         onSubmit={(text) => {
-          if (profile) planMutation.mutate({ profile, text, start: FAKE_START })
+          if (profile && start) planMutation.mutate({ profile, text, start })
         }}
       />
       {planMutation.isError && (

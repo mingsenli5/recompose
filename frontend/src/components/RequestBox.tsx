@@ -1,16 +1,16 @@
 import { useState } from 'react'
 
 export function RequestBox({
-  disabled,
+  hint,
   isPending,
   onSubmit,
 }: {
-  disabled: boolean // true until a profile is picked
+  hint: string | null // what to do first (e.g. pick a profile); null when ready
   isPending: boolean // true while waiting for the back end
   onSubmit: (text: string) => void
 }) {
   const [text, setText] = useState('')
-  const canSend = !disabled && !isPending && text.trim() !== ''
+  const canSend = hint === null && !isPending && text.trim() !== ''
 
   return (
     <form
@@ -20,7 +20,7 @@ export function RequestBox({
         if (canSend) onSubmit(text.trim())
       }}
     >
-      <label htmlFor="request">2. What would you like to do in Durham?</label>
+      <label htmlFor="request">3. What would you like to do in Durham?</label>
       <textarea
         id="request"
         rows={3}
@@ -31,7 +31,7 @@ export function RequestBox({
       <button type="submit" disabled={!canSend}>
         {isPending ? 'Planning…' : 'Plan my day'}
       </button>
-      {disabled && <p className="hint">Pick who the plan is for first.</p>}
+      {hint && <p className="hint">{hint}</p>}
     </form>
   )
 }

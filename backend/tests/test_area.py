@@ -51,3 +51,12 @@ def test_the_real_network_covers_the_centre_but_not_newcastle():
     for lat, lon in [(54.7672211, -1.5762136), (54.7799643, -1.5819682), (54.7735, -1.5765)]:  # TLC, station, cathedral
         assert covers(graph, lat, lon)
     assert not covers(graph, 54.9783, -1.6178)  # Newcastle
+
+
+# ---- GET /api/area: the outline for the start map (the page draws what the back end checks)
+
+def test_the_area_outline_is_served_for_the_map(client, fake_network):
+    response = client.get("/api/area")
+    assert response.status_code == 200
+    ring = response.json()["outline"]
+    assert ring[0] == ring[-1] and len(ring) > 4
