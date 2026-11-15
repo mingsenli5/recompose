@@ -7,8 +7,9 @@ Run from the backend folder:
 import networkx as nx
 import pytest
 
-from backend.fake_plan import STOP_IDS, legs_between, stop_venues
+from backend.fake_plan import STOP_IDS, stop_venues
 from backend.planner import get_planner
+from backend.plans import build_plan
 from backend.router.network import NETWORK_FILE, get_network, load_network
 from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, Plan, Score, Venue
 from backend.venues import Places, get_places, load_places
@@ -103,8 +104,8 @@ def test_route_uses_the_planner_it_is_given(app, client):
 
 @pytest.mark.skipif(not NETWORK_FILE.exists(), reason="run backend.router.build_graph first")
 def test_real_route_line_changes_with_the_profile():
-    network, venues = load_network(), stop_venues(load_places())
-    wheelchair = [p for leg in legs_between(network, "wheelchair", venues) for p in leg.line()]
-    blind = [p for leg in legs_between(network, "blind_low_vision", venues) for p in leg.line()]
+    network, places = load_network(), load_places()
+    wheelchair = build_plan(network, places, "wheelchair", stop_venues(places)).line()
+    blind = build_plan(network, places, "blind_low_vision", stop_venues(places)).line()
     assert len(wheelchair) > 10 and len(blind) > 10  # follows the streets, not a few hand-typed points
     assert wheelchair != blind

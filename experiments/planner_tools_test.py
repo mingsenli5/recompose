@@ -25,9 +25,8 @@ from google.genai import types
 from pydantic import BaseModel, ValidationError
 
 sys.path.insert(0, "backend/src")
-from backend.fake_plan import legs_between  # noqa: E402
+from backend.plans import build_plan  # noqa: E402
 from backend.router.network import load_network  # noqa: E402
-from backend.scoring import score_day, score_leg, score_plan, score_venue  # noqa: E402
 from backend.venues import find_venues, load_places  # noqa: E402
 
 MODEL = "gemini-3.5-flash"
@@ -105,14 +104,7 @@ def run_tool(name, args, profile, network, places, seen_ids):
         unknown = [i for i in ids if i not in by_id]
         if unknown or len(ids) < 1:
             return {"error": f"unknown venue ids {unknown}; use ids from find_venues"}
-        venues = [by_id[i] for i in ids]
-        # Building the plan from stops: step 2 moves this into one place (now also in fake_plan.py).
-        legs = legs_between(network, profile, venues)
-        parts = [score_venue(venues[0], profile)]
-        for i, (leg, venue) in enumerate(zip(legs, venues[1:]), start=1):
-            parts += [score_leg(leg, f"Leg {i}"), score_venue(venue, profile)]
-        day = score_day(legs, venues, places.facilities, profile)
-        score = score_plan(parts + ([day] if day else []))
+        score = build_plan(network, places, profile, [by_id[i] for i in ids]).score
         return {"percent": score.percent, "sure_percent": score.sure_percent, "band": score.band,
                 "reasons": score.reasons}
     return {"error": f"no tool called {name}"}
