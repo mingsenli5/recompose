@@ -116,3 +116,15 @@ def test_each_profile_gets_the_facts_that_matter_to_it():
     assert fact(sensory, "Busy roads") == "400 m within 25 m of a busy road, 300 m more within 100 m"
     assert "Busy roads" not in [f.label for f in what_to_expect("wheelchair", pieces, [], None)]
     assert "Steps" not in [f.label for f in what_to_expect("wheelchair", pieces, [], None)]
+
+
+def test_distance_and_time_count_the_walk_to_a_plain_end_point():
+    """A trip straight to a point on the map ("Go") has no stops, only the walk to the end: it isn't 0 min."""
+    end = StopTime(arrive=T, leave=T, walk_minutes=37, rest_minutes=5, stay_minutes=0)
+    straight = DayTimes(start=T, stops=[], problems=[], end=end)
+    facts = what_to_expect("walking_limited_energy", [piece(1500)], [], straight)
+    assert fact(facts, "Distance and time") == "1.5 km · about 37 min on the move, plus 5 min of rests"
+    # ...and a day with stops and then an end point counts both.
+    day = DayTimes(start=T, stops=times(walk=100, rest=15).stops, problems=[], end=end)
+    facts = what_to_expect("walking_limited_energy", [piece(2400), piece(2100)], [], day)
+    assert fact(facts, "Distance and time") == "4.5 km · about 2 h 17 min on the move, plus 20 min of rests"

@@ -79,8 +79,8 @@ def distance_and_time(pieces: list[MapPiece], times: DayTimes | None) -> str:
     words = f"{length / 1000:.1f} km" if length >= 1000 else metres(length)
     if times is None:
         return words
-    moving = sum(s.walk_minutes for s in times.stops)
-    rests = sum(s.rest_minutes for s in times.stops)
+    moving = sum(s.walk_minutes for s in times.walks)
+    rests = sum(s.rest_minutes for s in times.walks)
     words += f" · about {duration(moving)} on the move"
     return words + (f", plus {duration(rests)} of rests" if rests else "")
 

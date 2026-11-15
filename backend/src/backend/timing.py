@@ -52,6 +52,12 @@ class DayTimes:
     end: StopTime | None = None  # the plain end point after the venues, if there is one (no stay there)
     arrive_by: dict[str, str] = field(default_factory=dict)  # the deadlines checked (venue id -> "HH:MM"), so a re-route can check them again
 
+    @property
+    def walks(self) -> list[StopTime]:
+        """Every walk of the day: to each stop, then on to the plain end point if there is one (a trip straight to
+        an end point, "Go", has only that one). Sum these for the time on the move, never just `stops`."""
+        return self.stops + ([self.end] if self.end else [])
+
 
 def clock(when: datetime) -> str:
     """'14:05'"""

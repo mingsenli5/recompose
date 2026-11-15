@@ -54,7 +54,7 @@ def reroute(request: RerouteRequest, network: Annotated[nx.MultiDiGraph, Depends
 
     new, old = times(blocked), times(open_way)
     plan = to_plan(blocked, request.profile, request.text, new, request.start_asked)
-    moving = [sum(s.walk_minutes + s.rest_minutes for s in t.stops) for t in (new, old)]
+    moving = [sum(s.walk_minutes + s.rest_minutes for s in t.walks) for t in (new, old)]
     return RerouteAnswer(plan=plan, detour_m=plan.length_m - sum(leg.summary.length_m for leg in open_way.legs),
                          detour_minutes=moving[0] - moving[1], blocked=names)
 

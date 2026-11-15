@@ -55,6 +55,13 @@ def test_blocking_a_part_changes_the_route_and_shows_the_extra_metres(client):
     assert after["blocked"] == ["Main Street"]
 
 
+def test_a_detour_on_a_trip_straight_to_an_end_point_costs_minutes(client):
+    """No stops, only the walk to the end ("Go"): the extra 380 m still costs time (it said 0 min)."""
+    after = reroute(client, ["S|C"], venue_ids=[], end=list(POINTS["C"])).json()
+    assert after["detour_m"] == 380
+    assert after["detour_minutes"] > 0
+
+
 def test_the_times_carry_on_from_the_same_start_and_stays(client):
     plan = reroute(client, ["S|C"], stays={"cafe": 90}).json()["plan"]
     assert plan["timing"]["start"] == "10:00" and plan["timing"]["start_asked"]
