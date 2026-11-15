@@ -4,6 +4,7 @@ import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
 import { PlanMap } from './components/PlanMap'
 import { ProfilePicker } from './components/ProfilePicker'
+import { ScoreBreakdown } from './components/ScoreBreakdown'
 import { RequestBox } from './components/RequestBox'
 import { ScoreCard } from './components/ScoreCard'
 import { StartPicker } from './components/StartPicker'
@@ -19,7 +20,13 @@ function App() {
   // The last answer that came back. Kept on screen if a later request fails.
   const [answer, setAnswer] = useState<PlanAnswer | null>(null)
   // The plan on the map: the answer's plan, or a better plan the user chose to see.
-  const [shown, setShown] = useState<Plan | null>(null)
+  const [shown, setShownPlan] = useState<Plan | null>(null)
+  // A leg chosen in the score breakdown, shown on its own on the map (null = the whole day).
+  const [shownLeg, setShownLeg] = useState<number | null>(null)
+  function setShown(plan: Plan | null) {
+    setShownPlan(plan)
+    setShownLeg(null)
+  }
   const planMutation = useMutation({
     mutationFn: planAPI.getPlan,
     onSuccess: (a: PlanAnswer) => {
@@ -63,7 +70,15 @@ function App() {
                 {shown !== answer.plan && ' (a better plan)'}
               </p>
               <ScoreCard score={shown.score} />
-              <PlanMap plan={shown} />
+              <ScoreBreakdown
+                parts={shown.score.parts}
+                shownLeg={shownLeg}
+                onShowLeg={(leg) => {
+                  setShownLeg(leg)
+                  document.getElementById('plan-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                }}
+              />
+              <PlanMap plan={shown} shownLeg={shownLeg} />
               <Timeline stops={shown.stops} />
             </>
           )}

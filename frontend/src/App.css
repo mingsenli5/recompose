@@ -299,3 +299,40 @@
   font-weight: 600;
   margin: 4px 0;
 }
+
+/* Feature 10: the score part by part. */
+.breakdown {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.breakdown-part {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border-left: 6px solid var(--band);
+  background: var(--surface);
+}
+
+.breakdown-part h3 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.breakdown-sure {
+  color: var(--muted);
+  margin: 0;
+}
+
+.breakdown-part ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.breakdown-part button {
+  margin-top: 4px;
+  padding: 8px 12px;
+  font-size: 16px;
+}
