@@ -31,6 +31,15 @@ class Score(BaseModel):
     reasons: list[str]
 
 
+class ScorePart(BaseModel):
+    """Feature 8: the score of one part of the day (a leg, a venue, or the whole-day checks), from scoring.py."""
+    kind: Literal["leg", "venue", "day"]
+    name: str
+    percent: int | None = Field(ge=0, le=100)  # None = not known (no data), never counted as good or bad
+    sure_percent: int = Field(ge=0, le=100)
+    reasons: list[str]
+
+
 class Plan(BaseModel):
     profile: Profile
     request_text: str
