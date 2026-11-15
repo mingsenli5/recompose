@@ -9,7 +9,12 @@ export const planAPI = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
     })
-    if (!response.ok) throw new Error(`Couldn't make a plan (error ${response.status}). Please try again.`)
+    if (!response.ok) {
+      // The back end explains refusals in plain words (e.g. a start outside the area we cover): show them.
+      const body = await response.json().catch(() => null)
+      const reason = typeof body?.detail === 'string' ? body.detail : `Couldn't make a plan (error ${response.status}).`
+      throw new Error(`${reason} Please try again.`)
+    }
     return await response.json()
   },
 }

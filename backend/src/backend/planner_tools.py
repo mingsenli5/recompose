@@ -49,7 +49,7 @@ class ToolBox:
     """Runs the tools for one request, remembering every venue id they returned and what was done."""
 
     def __init__(self, network: nx.MultiDiGraph, places: Places, profile: Profile,
-                 start: tuple[float, float] | None = None):
+                 start: tuple[float, float]):
         self.network, self.places, self.profile, self.start = network, places, profile, start
         self.by_id = {v.id: v for v in places.venues}
         self.seen_ids: set[str] = set()  # venue ids find_venues returned in this conversation
@@ -91,6 +91,6 @@ class ToolBox:
         venues = [self.by_id[i] for i in venue_ids]
         score = build_plan(self.network, self.places, self.profile, venues, self.start).score
         shown = "not known" if score.percent is None else f"{score.percent}%"
-        self.trace.append(f"score_plan({' → '.join((['start'] if self.start else []) + venue_ids)}): {shown}")
+        self.trace.append(f"score_plan({' → '.join(['start'] + venue_ids)}): {shown}")
         return {"percent": score.percent, "sure_percent": score.sure_percent, "band": score.band,
                 "reasons": score.reasons}

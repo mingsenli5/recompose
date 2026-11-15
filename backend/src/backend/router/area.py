@@ -11,6 +11,8 @@ from shapely.geometry import MultiPoint, Point
 from shapely.geometry.base import BaseGeometry
 
 AREA_MARGIN_M = 100  # a start this far outside the outermost paths still counts
+OUTSIDE_MESSAGE = ("That's outside the area we cover (Durham city centre), so we can't plan from there. "
+                   "Please choose a start inside the outlined area on the map.")
 
 
 def area_shape(graph: nx.MultiDiGraph) -> BaseGeometry:

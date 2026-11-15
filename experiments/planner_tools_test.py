@@ -31,6 +31,7 @@ from backend.venues import find_venues, load_places  # noqa: E402
 
 MODEL = "gemini-3.5-flash"
 TIMEOUT_MS = 120_000
+TLC = (54.7672211, -1.5762136)  # every request starts at the TLC (the demo's start)
 MAX_ROUNDS = 6  # tool rounds per request, to cap cost and waiting
 SCORE_LIMIT = 4  # score_plan calls per request; after that it tells Gemini to answer
 
@@ -104,7 +105,7 @@ def run_tool(name, args, profile, network, places, seen_ids):
         unknown = [i for i in ids if i not in by_id]
         if unknown or len(ids) < 1:
             return {"error": f"unknown venue ids {unknown}; use ids from find_venues"}
-        score = build_plan(network, places, profile, [by_id[i] for i in ids]).score
+        score = build_plan(network, places, profile, [by_id[i] for i in ids], TLC).score
         return {"percent": score.percent, "sure_percent": score.sure_percent, "band": score.band,
                 "reasons": score.reasons}
     return {"error": f"no tool called {name}"}

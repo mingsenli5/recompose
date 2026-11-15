@@ -16,7 +16,7 @@ from backend.router.network import get_network
 from backend.schemas import Plan, Profile
 from backend.venues import Places, get_places
 
-Planner = Callable[[Profile, str], Plan]
+Planner = Callable[[Profile, str, tuple[float, float]], Plan]  # (profile, request text, start (lat, lon))
 
 
 def get_planner(network: Annotated[nx.MultiDiGraph, Depends(get_network)],

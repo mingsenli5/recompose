@@ -99,15 +99,13 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
 
 
 def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profile: Profile, text: str,
-                     start: tuple[float, float] | None = None) -> PlannerResult:
+                     start: tuple[float, float]) -> PlannerResult:
     """Ask Gemini for a plan from the user's start (lat, lon), check it, and build it in code."""
     tools = ToolBox(network, places, profile, start)
-    starting = ""
-    if start:  # Gemini can't use coordinates, so code names the venue nearest the start (an id from code)
-        nearest = find_venues(places, start, float("inf"))[0][0]
-        tools.seen_ids.add(nearest.id)
-        starting = f"The user starts near: {nearest.name} ({nearest.id})\n"
-    reply = chat.send(text=f"Profile: {profile}\n{starting}{text}")
+    # Gemini can't use coordinates, so code names the venue nearest the start (an id from code, so allowed).
+    nearest = find_venues(places, start, float("inf"))[0][0]
+    tools.seen_ids.add(nearest.id)
+    reply = chat.send(text=f"Profile: {profile}\nThe user starts near: {nearest.name} ({nearest.id})\n{text}")
     for attempt in range(RETRIES + 1):
         try:
             answer = get_answer(chat, reply, tools)

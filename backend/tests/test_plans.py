@@ -39,45 +39,33 @@ def fake_network() -> nx.MultiDiGraph:
     return graph
 
 
-def test_a_plan_has_a_leg_between_each_stop_and_its_parts_in_the_order_of_the_day():
-    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES)
-    assert len(plan.legs) == 2
+def test_a_plan_has_a_leg_from_the_start_and_between_each_stop_with_its_parts_in_the_order_of_the_day():
+    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME)
+    assert len(plan.legs) == len(VENUES)
     assert [(p.kind, p.name) for p in plan.score.parts] == [
-        ("venue", "Venue 0"), ("leg", "Leg 1"), ("venue", "Venue 1"), ("leg", "Leg 2"), ("venue", "Venue 2"),
-        ("day", "Whole day")]
+        ("leg", "Leg 1"), ("venue", "Venue 0"), ("leg", "Leg 2"), ("venue", "Venue 1"), ("leg", "Leg 3"),
+        ("venue", "Venue 2"), ("day", "Whole day")]
 
 
 def test_a_profile_with_no_whole_day_checks_has_no_whole_day_part():
-    plan = build_plan(fake_network(), PLACES, "blind_low_vision", VENUES)
+    plan = build_plan(fake_network(), PLACES, "blind_low_vision", VENUES, HOME)
     assert "day" not in [p.kind for p in plan.score.parts]
 
 
-def test_the_line_runs_from_the_first_stop_to_the_last_without_repeating_the_joins():
-    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES)
-    assert plan.line() == [(v.lat, v.lon) for v in VENUES]
+def test_the_line_runs_from_the_start_to_the_last_stop_without_repeating_the_joins():
+    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME)
+    assert plan.line() == [HOME] + [(v.lat, v.lon) for v in VENUES]
 
 
-def test_a_one_stop_plan_has_no_legs():
-    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES[:1])
-    assert plan.legs == [] and plan.line() == []
-    assert [p.kind for p in plan.score.parts] == ["venue"]
-
-
-def test_a_one_stop_plan_at_a_venue_we_have_no_photo_of_is_not_known_rather_than_a_crash():
-    no_photo = VENUES[0].model_copy(update={"checklist": None, "no_photo_reason": "no open photo shows the door"})
-    plan = build_plan(fake_network(), PLACES, "wheelchair", [no_photo])
-    assert plan.score.percent is None
-
-
-# ---- Feature 21: the plan starts from the user's start point
-
-def test_with_a_start_the_first_leg_goes_from_the_start_to_the_first_stop():
-    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES, start=HOME)
-    assert len(plan.legs) == len(VENUES)
-    assert [p.name for p in plan.score.parts][:2] == ["Leg 1", "Venue 0"]
-    assert plan.line()[0] == HOME and plan.line()[-1] == (VENUES[-1].lat, VENUES[-1].lon)
-
-
-def test_a_one_stop_plan_with_a_start_has_one_leg_and_the_whole_day_checks():
-    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES[:1], start=HOME)
+def test_a_one_stop_plan_has_one_leg_and_the_whole_day_checks():
+    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES[:1], HOME)
+    assert len(plan.legs) == 1
     assert [p.kind for p in plan.score.parts] == ["leg", "venue", "day"]
+
+
+def test_a_one_stop_plan_at_a_venue_we_have_no_photo_of_is_scored_from_its_walk_and_says_the_venue_is_not_known():
+    no_photo = VENUES[0].model_copy(update={"checklist": None, "no_photo_reason": "no open photo shows the door"})
+    plan = build_plan(fake_network(), PLACES, "wheelchair", [no_photo], HOME)
+    venue = [p for p in plan.score.parts if p.kind == "venue"][0]
+    assert venue.percent is None
+    assert plan.score.percent is not None  # from the leg and the whole day; the venue lowers how sure

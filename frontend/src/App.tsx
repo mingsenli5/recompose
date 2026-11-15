@@ -10,6 +10,9 @@ import { loadProfile, profileLabel, saveProfile } from './profiles'
 import { planAPI } from './services/plan/api'
 import type { Plan, Profile } from './services/plan/types'
 
+// FAKE: every plan starts at the TLC until the page lets you choose (feature 21 step 4).
+const FAKE_START: [number, number] = [54.7672211, -1.5762136]
+
 function App() {
   const [profile, setProfile] = useState<Profile | null>(loadProfile)
   // The last plan that worked. Kept on screen if a later request fails.
@@ -30,7 +33,7 @@ function App() {
         disabled={profile === null}
         isPending={planMutation.isPending}
         onSubmit={(text) => {
-          if (profile) planMutation.mutate({ profile, text })
+          if (profile) planMutation.mutate({ profile, text, start: FAKE_START })
         }}
       />
       {planMutation.isError && (

@@ -15,6 +15,7 @@ class PlanRequest(BaseModel):
     profile: Profile
     # Spaces at either end are removed; empty text is refused (error 422).
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    start: tuple[float, float]  # (lat, lon): the user's location or a tap on the map (feature 21)
 
 
 class Stop(BaseModel):
@@ -49,6 +50,7 @@ class Score(BaseModel):
 class Plan(BaseModel):
     profile: Profile
     request_text: str
+    start: tuple[float, float]  # (lat, lon) where the day starts
     stops: list[Stop]
     route: list[tuple[float, float]]  # (lat, lon) points of the route line, in order
     score: Score

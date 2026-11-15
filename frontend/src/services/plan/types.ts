@@ -5,6 +5,7 @@ export type Profile = 'wheelchair' | 'walking_limited_energy' | 'blind_low_visio
 export type PlanRequest = {
   profile: Profile
   text: string
+  start: [number, number] // [lat, lon]: the user's location or a tap on the map
 }
 
 export type Stop = {
@@ -38,6 +39,7 @@ export type Score = {
 export type Plan = {
   profile: Profile
   request_text: string
+  start: [number, number] // [lat, lon] where the day starts
   stops: Stop[]
   route: [number, number][] // [lat, lon] points of the route line, in order
   score: Score

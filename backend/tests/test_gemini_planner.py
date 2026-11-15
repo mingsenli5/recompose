@@ -72,7 +72,7 @@ FIND_ALL = ("find_venues", {})
 
 
 def plan(chat, profile="wheelchair", text="Coffee then the library, then the station"):
-    return plan_with_gemini(chat, fake_network(), PLACES, profile, text)
+    return plan_with_gemini(chat, fake_network(), PLACES, profile, text, HOME)
 
 
 # ---- Feature 9's Done when: rejects anything not returned by a tool
@@ -93,9 +93,10 @@ def test_a_venue_not_on_our_list_is_rejected_and_gemini_is_told_why_once():
 
 
 def test_a_venue_on_our_list_but_never_returned_by_a_tool_is_rejected():
-    # Gemini only looked for libraries, so the café's id didn't come from a tool in this conversation.
-    chat = FakeChat(calls(("find_venues", {"type": "library"})), answer(venue_ids=["cafe-a"]),
-                    answer(venue_ids=["cafe-a"]))
+    # Gemini only looked for libraries, so the station's id didn't come from a tool (or from code, which
+    # only names the venue nearest the start, cafe-a) in this conversation.
+    chat = FakeChat(calls(("find_venues", {"type": "library"})), answer(venue_ids=["station-c"]),
+                    answer(venue_ids=["station-c"]))
     result = plan(chat)
     assert result.kind == "failed"
     assert result.plan is None
