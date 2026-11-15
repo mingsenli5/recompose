@@ -397,5 +397,6 @@ class NewVenue(BaseModel):
 class PhotoCheck(BaseModel):
     """The venue after its photos were added or checked again, and whether Gemini filled its checklist."""
     venue: Venue
-    gemini: Literal["done", "failed", "backup"]  # backup: Gemini failed on the TLC demo photos, so its earlier result
+    # backup: Gemini failed on the TLC demo photos, so its earlier result; no_photos: the last photo was deleted
+    gemini: Literal["done", "failed", "backup", "no_photos"]
     message: str  # e.g. "Gemini boxed 2 problems" or why it failed (the photos are kept either way)

@@ -61,4 +61,4 @@ export type Venue = {
 export const ADDED_ON_PAGE = 'added on the Places page' // must match place_changes.py
 export type NewVenue = { name: string; type: Venue['type']; lat: number; lon: number }
 // backup: Gemini failed on the TLC demo photos, so its earlier result for them loaded by itself (and says so)
-export type PhotoCheck = { venue: Venue; gemini: 'done' | 'failed' | 'backup'; message: string }
+export type PhotoCheck = { venue: Venue; gemini: 'done' | 'failed' | 'backup' | 'no_photos'; message: string }

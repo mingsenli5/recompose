@@ -1,21 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { CircleMarker, Popup } from 'react-leaflet'
 import { venuesQueries } from '../services/venues/queries'
 import type { Venue } from '../services/venues/types'
-
-const TYPE_WORDS: Record<Venue['type'], string> = {
-  cafe: 'Café',
-  food: 'Food',
-  attraction: 'Attraction',
-  library: 'Library or study space',
-  shop: 'Shop',
-  station: 'Station',
-}
+import { TYPE_WORDS } from '../venueTypes'
 
 // The places we can plan with, as pins on a map: filled where we have a checklist from photos, hollow and
 // grey where we have no photo (not known). Tapping a pin shows its name and a Details button.
 // Pins don't pass their tap on to the map, so tapping one doesn't also choose the start there.
-export function VenuePins({ onOpenVenue }: { onOpenVenue: (venueId: string) => void }) {
+// popup: what the pin's window shows instead (the Places map uses it to manage the place).
+export function VenuePins({ onOpenVenue, popup }: {
+  onOpenVenue: (venueId: string) => void
+  popup?: (venue: Venue) => ReactNode
+}) {
   const venues = useQuery(venuesQueries.list())
   if (!venues.data) return null
   return venues.data.map((venue) => {
@@ -33,6 +30,20 @@ export function VenuePins({ onOpenVenue }: { onOpenVenue: (venueId: string) => v
         bubblingMouseEvents={false}
       >
         <Popup>
+          {popup ? popup(venue) : <DefaultPopup venue={venue} checked={checked} onOpenVenue={onOpenVenue} />}
+        </Popup>
+      </CircleMarker>
+    )
+  })
+}
+
+function DefaultPopup({ venue, checked, onOpenVenue }: {
+  venue: Venue
+  checked: boolean
+  onOpenVenue: (venueId: string) => void
+}) {
+  return (
+    <>
           <strong>{venue.name}</strong>
           <br />
           {TYPE_WORDS[venue.type]}
@@ -42,10 +53,8 @@ export function VenuePins({ onOpenVenue }: { onOpenVenue: (venueId: string) => v
           <button type="button" className="pin-details" onClick={() => onOpenVenue(venue.id)}>
             Details
           </button>
-        </Popup>
-      </CircleMarker>
-    )
-  })
+    </>
+  )
 }
 
 // The key for the pins, in words as well as colour.

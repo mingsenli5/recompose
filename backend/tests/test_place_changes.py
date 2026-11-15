@@ -10,6 +10,7 @@ import pytest
 
 from backend.place_changes import DEMO_TLC, GEMINI_WAIT_S, get_changes_dir, get_photo_checker
 from backend.schemas import CHECKLIST_ITEMS
+from backend.venues import VENUES_FILE
 
 TLC_ISH = {"name": "Teaching and Learning Centre", "type": "library", "lat": 54.767221, "lon": -1.5762218}
 OUTSIDE = {"name": "Far away", "type": "cafe", "lat": 51.5, "lon": -0.12}  # London
@@ -114,8 +115,8 @@ def test_more_photos_later_are_all_checked_again_together(client):
     assert len(venue["photos"]) == 3 and venue["checklist"] is not None and venue_id in ids(client)
 
 
-def test_photos_can_only_be_added_to_venues_added_on_this_page(client):
-    assert upload(client, "vennels").status_code == 400
+def test_the_tlc_backup_is_only_for_places_added_on_this_page(client):
+    assert client.post("/api/venues/vennels/backup").status_code == 400
 
 
 # ---- The TLC's ready-made result (the backup if Gemini fails on stage)
@@ -200,3 +201,68 @@ def test_other_photos_never_get_the_tlc_result(app, client):
 
 def test_gemini_is_given_a_time_limit_for_photos():
     assert GEMINI_WAIT_S <= 60  # so a stuck request falls back within a minute, not after five
+
+
+# ---- Deleting a photo (from the place's pop-up on the Places map)
+
+def test_deleting_a_photo_removes_it_and_gemini_checks_the_rest_again(client, changes):
+    venue_id = add(client)["id"]
+    photos = upload(client, venue_id, count=2).json()["venue"]["photos"]
+    gone = photos[0]["file"]
+    result = client.delete(f"/api/venues/{venue_id}/photos/{gone}").json()
+    assert result["gemini"] == "done"
+    assert [p["file"] for p in result["venue"]["photos"]] == [photos[1]["file"]]
+    used = {p["photo"] for p in result["venue"]["checklist"]["problems"]}
+    assert gone not in used and not (changes / venue_id / gone).exists()
+    assert client.get(f"/api/venues/{venue_id}/photos/{gone}").status_code == 404
+
+
+def test_deleting_the_last_photo_makes_the_place_not_known_again(client):
+    venue_id = add(client)["id"]
+    [photo] = upload(client, venue_id, count=1).json()["venue"]["photos"]
+    result = client.delete(f"/api/venues/{venue_id}/photos/{photo['file']}").json()
+    assert result["gemini"] == "no_photos"
+    assert result["venue"]["photos"] == [] and result["venue"]["checklist"] is None
+    assert result["venue"]["no_photo_reason"]
+
+
+# ---- A starting place's photos can be changed too: on a copy, so Reset to defaults brings the originals back
+
+def original_files(venue_id="vennels"):
+    folder = VENUES_FILE.parent / venue_id
+    return {f.name: f.stat().st_mtime for f in folder.iterdir()}
+
+
+def vennels(client):
+    return next(v for v in client.get("/api/venues").json() if v["id"] == "vennels")
+
+
+def test_photos_can_be_added_to_a_starting_place_and_gemini_checks_them_all(client, changes):
+    before, originals = vennels(client), original_files()
+    result = upload(client, "vennels", count=1).json()
+    assert result["gemini"] == "done"
+    assert len(result["venue"]["photos"]) == len(before["photos"]) + 1
+    assert result["venue"]["checklist"]["checked_by"] is None  # Gemini's new result, not checked yet
+    assert (changes / "vennels").is_dir() and original_files() == originals  # a copy changed, not the original
+
+
+def test_a_starting_places_photo_can_be_deleted_and_reset_brings_it_back(client):
+    before, originals = vennels(client), original_files()
+    first = before["photos"][0]["file"]
+    result = client.delete(f"/api/venues/vennels/photos/{first}").json()
+    assert first not in [p["file"] for p in result["venue"]["photos"]]
+    assert original_files() == originals
+    client.post("/api/venues/reset")
+    assert vennels(client) == before  # the original photos and checked checklist, as they were
+
+
+def test_a_starting_place_with_no_photo_can_get_its_first(client):
+    cafedral = next(v for v in client.get("/api/venues").json() if v["id"] == "cafedral")
+    assert cafedral["photos"] == []
+    venue = upload(client, "cafedral", count=1).json()["venue"]
+    assert len(venue["photos"]) == 1 and venue["no_photo_reason"] is None and venue["checklist"] is not None
+
+
+def test_deleting_a_photo_that_isnt_there_says_so(client):
+    venue_id = add(client)["id"]
+    assert client.delete(f"/api/venues/{venue_id}/photos/nothere.jpg").status_code == 404

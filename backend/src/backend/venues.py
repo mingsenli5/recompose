@@ -86,7 +86,9 @@ def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FAC
             raise ValueError(f"{v.get('id')}: photos and checklist go in the venue's folder, not in {venues_file.name}")
         if v["id"] in removed:
             continue
-        folders[v["id"]] = venues_file.parent / v["id"]
+        # A starting place whose photos were changed on the Places page has a copy in changes_dir (feature 18).
+        copy = changes_dir / v["id"] if changes_dir else None
+        folders[v["id"]] = copy if copy and copy.is_dir() else venues_file.parent / v["id"]
         photos, checklist, reason = load_venue_folder(folders[v["id"]])
         venues.append(Venue(**v, photos=photos, checklist=checklist, no_photo_reason=reason))
     for v in read_list(changes_dir, ADDED_FILE) if changes_dir else []:

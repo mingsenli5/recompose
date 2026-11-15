@@ -3,7 +3,8 @@
     test-data/uploaded-images/  (only tlc-demo/ is in git)
         added.json        venues added on the page
         removed.json      ids of default venues deleted on the page
-        <id>/             each added venue's uploaded photos, photos.json, checklist.json (or no_photo.txt)
+        <id>/             each added venue's uploaded photos, photos.json, checklist.json (or no_photo.txt);
+                          also a copy of a starting place whose photos were changed (its original is untouched)
         tlc-demo/         the TLC's 4 demo photos and ready-made checklist (never changed or deleted here)
 
 The defaults (test-data/venues/) are never changed, so "Reset to defaults" just empties this folder,
@@ -28,7 +29,7 @@ from dotenv import load_dotenv
 
 from backend.schemas import NewVenue, Venue
 from backend.venue_photos import add_own
-from backend.venues import ADDED_FILE, CHANGES_DIR, REMOVED_FILE, get_changes_dir, get_places, read_list
+from backend.venues import ADDED_FILE, CHANGES_DIR, REMOVED_FILE, VENUES_FILE, get_changes_dir, get_places, read_list
 from backend.venues_seed import ask_gemini, seed_venue
 
 __all__ = ["get_changes_dir", "get_photo_checker"]
@@ -101,9 +102,24 @@ def remove_venue(changes_dir: Path, venue_id: str) -> None:
     changed(changes_dir)
 
 
+def make_editable(changes_dir: Path, venue_id: str) -> None:
+    """Before a place's photos change: an added place already has its own folder; a starting place is
+    copied (photos, credits, checklist) on its first change, and only the copy is ever changed, so
+    "Reset to defaults" brings back the original by deleting the copy."""
+    folder = changes_dir / venue_id
+    if folder.is_dir():
+        return
+    original = VENUES_FILE.parent / venue_id
+    if original.is_dir():
+        shutil.copytree(original, folder)
+    else:
+        folder.mkdir(parents=True)
+
+
 def add_photos(changes_dir: Path, venue_id: str, photos: list[tuple[str, bytes]]) -> None:
     """Save photos (location, time and camera details left behind). Any old checklist goes, so the next
     check looks at all the photos together. Raises ValueError for a file that isn't a photo."""
+    make_editable(changes_dir, venue_id)
     folder = changes_dir / venue_id
     if photos and all(fingerprint(data) in demo_fingerprints() for _, data in photos):
         (folder / DEMO_MARK).write_text("These photos are all TLC demo photos: if Gemini fails, its earlier result "
@@ -120,6 +136,26 @@ def add_photos(changes_dir: Path, venue_id: str, photos: list[tuple[str, bytes]]
     (folder / "no_photo.txt").unlink(missing_ok=True)
     (folder / "checklist.json").unlink(missing_ok=True)
     changed(changes_dir)
+
+
+def delete_photo(changes_dir: Path, venue_id: str, file: str) -> int:
+    """Delete one photo and its checklist (so the next check looks at the rest together); with no photos
+    left, the place is "not known" again. Returns how many photos are left. Raises KeyError if it isn't there."""
+    make_editable(changes_dir, venue_id)
+    folder = changes_dir / venue_id
+    photos = json.loads((folder / "photos.json").read_text()) if (folder / "photos.json").exists() else []
+    if file not in [p["file"] for p in photos]:
+        raise KeyError(file)
+    left = [p for p in photos if p["file"] != file]
+    (folder / "photos.json").write_text(json.dumps(left, indent=1, ensure_ascii=False) + "\n")
+    (folder / file).unlink(missing_ok=True)
+    (folder / "checklist.json").unlink(missing_ok=True)
+    if not left:
+        (folder / "photos.json").unlink()
+        (folder / DEMO_MARK).unlink(missing_ok=True)
+        (folder / "no_photo.txt").write_text(NO_PHOTO_YET + "\n")
+    changed(changes_dir)
+    return len(left)
 
 
 def check_photos(changes_dir: Path, venue_id: str, checker: PhotoChecker | None) -> tuple[str, str]:

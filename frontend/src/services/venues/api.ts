@@ -20,6 +20,8 @@ export const venuesAPI = {
     files.forEach((file) => form.append('photos', file))
     return send<PhotoCheck>(`/api/venues/${encodeURIComponent(id)}/photos`, 'POST', form)
   },
+  deletePhoto: (id: string, file: string) =>
+    send<PhotoCheck>(`/api/venues/${encodeURIComponent(id)}/photos/${encodeURIComponent(file)}`, 'DELETE'),
   checkAgain: (id: string) => send<PhotoCheck>(`/api/venues/${encodeURIComponent(id)}/check`, 'POST'),
   useBackup: (id: string) => send<Venue>(`/api/venues/${encodeURIComponent(id)}/backup`, 'POST'),
   reset: () => send<{ venues: number }>('/api/venues/reset', 'POST'),
