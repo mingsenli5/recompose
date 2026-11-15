@@ -77,18 +77,24 @@ def test_the_points_table_only_names_real_checklist_items_and_profiles_and_cover
 
 # ---- Legs of the route
 
+# FAKE: what the map needs about a piece (the score doesn't read it).
+MAP_FIELDS = dict(steepness="level", slope_sure=True, surface_kind="paved", busy_road=None, details=[])
+
+
 def piece(length_m=100, extra_m=0, grade="confirmed", cannot_use=(), name="Fake Street") -> RoutePiece:
     """FAKE: one made-up piece of path (the line doesn't matter to the leg score)."""
     return RoutePiece(line=[(54.77, -1.58), (54.771, -1.58)], length_m=length_m, name=name, grade=grade, notes=[],
-                      slope_percent=0.0, extra_m=extra_m, cannot_use=list(cannot_use))
+                      slope_percent=0.0, extra_m=extra_m, cannot_use=list(cannot_use), **MAP_FIELDS)
 
 
 def leg(*pieces: RoutePiece, warnings=()) -> Route:
     """FAKE: a made-up route from its pieces (only what the leg score reads is filled in)."""
     summary = RouteSummary(length_m=round(sum(p.length_m for p in pieces)), shortest_length_m=0, flights_of_steps=0,
+                           shortest_flights_of_steps=0,
                            steepest_percent=0, within_slope_limit=True, graded_m={}, reasons=[],
                            warnings=list(warnings))
-    return Route(profile="wheelchair", start=(54.77, -1.58), end=(54.771, -1.58), summary=summary, pieces=list(pieces))
+    return Route(profile="wheelchair", start=(54.77, -1.58), end=(54.771, -1.58), summary=summary, pieces=list(pieces),
+                 points=[], shortest_line=[])
 
 
 def test_an_easy_confirmed_leg_scores_100_and_is_sure():
@@ -167,7 +173,8 @@ def straight_leg(from_m, to_m, slope_percent=0.0) -> Route:
     """FAKE: a made-up leg running straight north, from from_m to to_m metres north of (LAT, LON),
     as ONE piece with only its two end points (so a place beside its middle is near no point)."""
     p = RoutePiece(line=[(north(from_m), LON), (north(to_m), LON)], length_m=to_m - from_m, name="Fake Street",
-                   grade="confirmed", notes=[], slope_percent=slope_percent, extra_m=0, cannot_use=[])
+                   grade="confirmed", notes=[], slope_percent=slope_percent, extra_m=0,
+                   cannot_use=[], **MAP_FIELDS)
     return leg(p)
 
 

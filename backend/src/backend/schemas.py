@@ -56,6 +56,11 @@ class Plan(BaseModel):
     stops: list[Stop]
     route: list[tuple[float, float]]  # (lat, lon) points of the route line, in order
     route_pieces: list["MapPiece"]  # feature 10: the same route, piece by piece, to colour it by grade
+    points: list["MapPoint"]  # crossings, kerbs and barriers on the route
+    warnings: list["MapWarning"]  # one per street this profile can't use
+    ordinary_route: "OrdinaryRoute"  # the ordinary shortest way, to compare on the map
+    length_m: int  # this route's whole length, to compare with the ordinary way
+    flights_of_steps: int
     score: Score
 
 
@@ -89,6 +94,33 @@ class RouteRequest(BaseModel):
 
 
 Grade = Literal["confirmed", "likely", "unknown"]  # ✅ / 🟡 / ⚪, decided in router/grading.py
+# Feature 10, for the map, all decided in router/map_details.py:
+Steepness = Literal["level", "gentle", "steep", "very_steep", "steps"]
+SurfaceKind = Literal["paved", "cobbles", "soft", "not_mapped"]
+
+
+class MapPoint(BaseModel):
+    """A crossing, kerb or barrier on the route, in words."""
+    kind: Literal["crossing", "kerb", "barrier"]
+    lat: float
+    lon: float
+    label: str  # e.g. "Crossing that beeps or vibrates · tactile paving"
+    level: Literal["ok", "care", "unknown"]
+
+
+class MapWarning(BaseModel):
+    """A place on the route this profile can't use, with a label always shown on the map."""
+    lat: float
+    lon: float
+    label: str  # e.g. "Saddler Street: slope over 1 in 12 (10%)"
+    slope_percent: float  # how steep it is there (+ uphill this way), so the map can label the worst first
+
+
+class OrdinaryRoute(BaseModel):
+    """The ordinary shortest way between the same points, rules ignored (what a normal map app would take)."""
+    line: list[tuple[float, float]]  # (lat, lon), the whole day
+    length_m: int
+    flights_of_steps: int
 
 
 class RoutePiece(BaseModel):
@@ -99,6 +131,12 @@ class RoutePiece(BaseModel):
     notes: list[str]  # why it isn't confirmed (empty if it is)
     # For the score (feature 8), from the same rules the router uses (router/profiles.py):
     slope_percent: float  # + is uphill in the walking direction
+    # Feature 10, for the map (router/map_details.py):
+    steepness: Steepness
+    slope_sure: bool
+    surface_kind: SurfaceKind
+    busy_road: Literal["very_close", "close"] | None
+    details: list[str]  # plain words for the piece's tap box, e.g. "Cobbles", "Nearest bench 40 m away"
     extra_m: float  # extra metres for anything hard here, for this profile (0 = nothing hard)
     cannot_use: list[str]  # what this profile can't use here, e.g. "slope over 1 in 12 (10%)"
                            # (only ever on the least-steep fallback route)
@@ -112,12 +150,19 @@ class MapPiece(BaseModel):
     grade: Grade
     notes: list[str]  # why it isn't confirmed (empty if it is)
     cannot_use: list[str]  # what this profile can't use here (only on the least-steep fallback route)
+    slope_percent: float  # + is uphill in the walking direction
+    steepness: Steepness
+    slope_sure: bool
+    surface_kind: SurfaceKind
+    busy_road: Literal["very_close", "close"] | None
+    details: list[str]
 
 
 class RouteSummary(BaseModel):
     """The short version, for Gemini and the score: no map line."""
     length_m: int
     shortest_length_m: int  # the ordinary shortest way between the same points, rules ignored
+    shortest_flights_of_steps: int  # flights of steps on that ordinary shortest way
     flights_of_steps: int
     steepest_percent: float  # steepest piece that isn't steps
     within_slope_limit: bool  # False only for the least-steep fallback
@@ -132,6 +177,8 @@ class Route(BaseModel):
     end: tuple[float, float]
     summary: RouteSummary
     pieces: list[RoutePiece]
+    points: list[MapPoint]  # crossings, kerbs and barriers on the route, for the map (feature 10)
+    shortest_line: list[tuple[float, float]]  # the ordinary shortest way, for the map (feature 10)
 
     def line(self) -> list[tuple[float, float]]:
         """The whole route as one line, for the map."""

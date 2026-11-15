@@ -41,3 +41,16 @@ def test_unknown_profile_is_refused(client, fake_network):
 def test_start_must_be_two_numbers(client, fake_network):
     response = client.post("/api/route", json={"profile": "sensory", "start": [54.77], "end": B})
     assert response.status_code == 422
+
+
+def test_route_keeps_the_ordinary_shortest_way_with_its_steps(client, fake_network):
+    route = client.post("/api/route", json={"profile": "wheelchair", "start": A, "end": B}).json()
+    assert route["shortest_line"] == [A, B]  # straight down the steps on Owengate
+    assert route["summary"]["shortest_flights_of_steps"] == 1
+    assert route["summary"]["flights_of_steps"] == 0
+
+
+def test_each_piece_says_how_steep_it_is_and_has_details(client, fake_network):
+    blind = client.post("/api/route", json={"profile": "blind_low_vision", "start": A, "end": B}).json()
+    assert [p["steepness"] for p in blind["pieces"]] == ["steps"]
+    assert blind["pieces"][0]["details"][0] == "7 steps, handrail not mapped"

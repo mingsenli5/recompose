@@ -96,3 +96,19 @@ def test_a_piece_the_profile_cant_use_says_so_for_the_map():
     plan = to_plan(build_plan(network, PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
     assert [bool(p.cannot_use) for p in plan.route_pieces] == [False, True, False]
     assert "1 in 12" in plan.route_pieces[1].cannot_use[0]
+
+
+def test_the_page_gets_the_ordinary_shortest_way_and_both_lengths():
+    built = build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME)
+    plan = to_plan(built, "wheelchair", "coffee")
+    assert plan.ordinary_route.length_m == sum(leg.summary.shortest_length_m for leg in built.legs)
+    assert plan.ordinary_route.line == [HOME] + [(v.lat, v.lon) for v in VENUES]  # only one way in the fake network
+    assert (plan.length_m, plan.flights_of_steps, plan.ordinary_route.flights_of_steps) == (1500, 0, 0)
+
+
+def test_one_warning_per_street_the_profile_cant_use():
+    network = fake_network()
+    for a, b in [(0, 1), (1, 0), (1, 2), (2, 1)]:  # FAKE: legs 2 and 3 steeper than 1 in 12, both "Steep Street"
+        network.edges[a, b, 0].update(grade=0.10 if a < b else -0.10, grade_abs=0.10, name="Steep Street")
+    plan = to_plan(build_plan(network, PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
+    assert [(w.label, abs(w.slope_percent)) for w in plan.warnings] == [("Steep Street: slope over 1 in 12 (10%)", 10.0)]

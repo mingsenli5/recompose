@@ -41,6 +41,34 @@ export type Score = {
 // How sure we are about a piece of the route: ✅ / 🟡 / ⚪, decided only in router/grading.py.
 export type Grade = 'confirmed' | 'likely' | 'unknown'
 
+// For the map, all decided only in the back end (router/map_details.py).
+export type Steepness = 'level' | 'gentle' | 'steep' | 'very_steep' | 'steps'
+export type SurfaceKind = 'paved' | 'cobbles' | 'soft' | 'not_mapped'
+
+// A crossing, kerb or barrier on the route, in words.
+export type MapPoint = {
+  kind: 'crossing' | 'kerb' | 'barrier'
+  lat: number
+  lon: number
+  label: string
+  level: 'ok' | 'care' | 'unknown'
+}
+
+// A place on the route this profile can't use (one per street).
+export type MapWarning = {
+  lat: number
+  lon: number
+  label: string // e.g. "Saddler Street: slope over 1 in 12 (10%)"
+  slope_percent: number
+}
+
+// The ordinary shortest way between the same points, rules ignored (what a normal map app would take).
+export type OrdinaryRoute = {
+  line: [number, number][]
+  length_m: number
+  flights_of_steps: number
+}
+
 // One piece of a plan's route, for colouring the map by grade.
 export type MapPiece = {
   leg: number // which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
@@ -49,6 +77,12 @@ export type MapPiece = {
   grade: Grade
   notes: string[] // why it isn't confirmed (empty if it is)
   cannot_use: string[] // what this profile can't use here (only on the least-steep fallback route)
+  slope_percent: number // + is uphill in the walking direction
+  steepness: Steepness
+  slope_sure: boolean
+  surface_kind: SurfaceKind
+  busy_road: 'very_close' | 'close' | null
+  details: string[] // plain words for the tap box, e.g. "Cobbles", "Nearest bench 40 m away"
 }
 
 export type Plan = {
@@ -58,6 +92,11 @@ export type Plan = {
   stops: Stop[]
   route: [number, number][] // [lat, lon] points of the route line, in order
   route_pieces: MapPiece[] // the same route, piece by piece
+  points: MapPoint[] // crossings, kerbs and barriers on the route
+  warnings: MapWarning[] // one per street this profile can't use
+  ordinary_route: OrdinaryRoute
+  length_m: number // this route's whole length
+  flights_of_steps: number
   score: Score
 }
 

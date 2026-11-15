@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import networkx as nx
 
 from backend.router.route import plan_route
-from backend.schemas import MapPiece, Plan, Profile, Route, Score, Stop, Venue
+from backend.schemas import MapPiece, MapWarning, OrdinaryRoute, Plan, Profile, Route, Score, Stop, Venue
 from backend.scoring import score_day, score_leg, score_plan, score_venue
 from backend.venues import Places
 
@@ -48,7 +48,27 @@ def to_plan(plan: BuiltPlan, profile: Profile, text: str, arrive: list[str] | No
     stops = [Stop(venue_id=v.id, name=v.name, kind=v.type, lat=v.lat, lon=v.lon, arrive=t)
              for v, t in zip(plan.venues, times)]
     pieces = [MapPiece(leg=i, line=p.line, name=p.name, grade=p.grade, notes=p.notes,
-                       cannot_use=p.cannot_use)
+                       cannot_use=p.cannot_use, slope_percent=p.slope_percent, steepness=p.steepness,
+                       slope_sure=p.slope_sure, surface_kind=p.surface_kind, busy_road=p.busy_road, details=p.details)
               for i, leg in enumerate(plan.legs, start=1) for p in leg.pieces]
+    ordinary_line = []
+    for leg in plan.legs:
+        ordinary_line += leg.shortest_line if not ordinary_line else leg.shortest_line[1:]
+    ordinary = OrdinaryRoute(line=ordinary_line, length_m=sum(leg.summary.shortest_length_m for leg in plan.legs),
+                             flights_of_steps=sum(leg.summary.shortest_flights_of_steps for leg in plan.legs))
     return Plan(profile=profile, request_text=text, start=plan.start, stops=stops, route=plan.line(),
-                route_pieces=pieces, score=plan.score)
+                route_pieces=pieces, points=[p for leg in plan.legs for p in leg.points],
+                warnings=warnings(pieces), ordinary_route=ordinary,
+                length_m=sum(leg.summary.length_m for leg in plan.legs),
+                flights_of_steps=sum(leg.summary.flights_of_steps for leg in plan.legs), score=plan.score)
+
+
+def warnings(pieces: list[MapPiece]) -> list[MapWarning]:
+    """One warning per street this profile can't use, at its steepest such piece, in the order of the day."""
+    worst: dict[str, MapPiece] = {}
+    for piece in pieces:
+        if piece.cannot_use and (piece.name not in worst
+                                 or abs(piece.slope_percent) > abs(worst[piece.name].slope_percent)):
+            worst[piece.name] = piece
+    return [MapWarning(lat=p.line[len(p.line) // 2][0], lon=p.line[len(p.line) // 2][1],
+                       label=f"{name}: {p.cannot_use[0]}", slope_percent=p.slope_percent) for name, p in worst.items()]

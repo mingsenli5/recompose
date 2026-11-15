@@ -53,7 +53,7 @@ export function StartPicker({ value, onChange }: { value: LatLon | null; onChang
             bounds={area.data.outline}
             // Zoom in quarter steps, so the outlined area fills the big map instead of leaving countryside round it.
             zoomSnap={0.25}
-            scrollWheelZoom={false}
+            scrollWheelZoom // scroll (or pinch) on the map to zoom in and out
             className="start-map"
           >
             <TileLayer

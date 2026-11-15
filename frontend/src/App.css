@@ -186,20 +186,211 @@
 }
 
 .plan-map {
-  height: 320px;
+  height: clamp(420px, 75vh, 820px);
   width: 100%;
   border-radius: 10px;
 }
 
-/* The number shown on each stop's circle on the map. */
-.leaflet-tooltip.stop-label {
-  background: transparent;
+/* Feature 10: above the plan map, the view and the layers. */
+.map-controls {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.map-controls fieldset {
   border: none;
-  box-shadow: none;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 14px;
   padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.map-controls legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+.map-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+
+/* Markers on the plan map. */
+.stop-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stop-pin b {
+  flex: none; /* keep the number a circle; the label next to it mustn't squeeze it */
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: #0b57d0;
+  color: #ffffff;
+  font: 700 14px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+.stop-pin span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border-left: 5px solid var(--band);
+  background: #ffffff;
+  color: #1f2328;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.warning-pin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.warning-pin b {
+  flex: none;
+  padding: 1px 6px;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  background: #cf222e;
+  color: #ffffff;
+  font: 700 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+.warning-pin span {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #a40e26;
+  border: 1px solid #cf222e;
+  font: 600 12px/1.4 system-ui, sans-serif;
+}
+
+/* A crossing: zebra stripes in a ring coloured by its level. */
+.crossing-pin {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 3px solid;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+.crossing-pin svg {
+  width: 11px;
+  height: 11px;
+}
+
+.crossing-pin i {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  font: 700 10px/14px system-ui, sans-serif;
+  font-style: normal;
+  width: 14px;
+  text-align: center;
+  border-radius: 50%;
+  background: #57606a;
+  color: #ffffff;
+}
+
+/* On the plan map: a note saying what zooming in shows. */
+.map-frame {
+  position: relative;
+}
+
+.zoom-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 92%);
+  color: #1f2328;
+  font-size: 14px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  pointer-events: none;
+}
+
+/* Under the plan map: what's on the route, with Show buttons. */
+.route-notes ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.route-notes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.route-notes li > span:first-child {
+  flex: none;
+}
+
+.route-notes li button {
+  margin-left: auto;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+
+.route-notes h4 {
+  margin: 10px 0 4px;
+}
+
+.toilet-pin {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #8c959f;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.toilet-pin.accessible {
+  border: 3px solid #1a7f37;
+}
+
+.bench-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7d4e24;
+}
+
+.key-symbols {
+  flex: none;
+  width: 48px;
+  display: flex;
+  gap: 2px;
+  justify-content: center;
 }
 
 .timeline {
@@ -313,7 +504,7 @@
 .route-key-line {
   flex: none;
   width: 48px;
-  height: 12px;
+  height: 16px;
 }
 
 .route-key-tip {

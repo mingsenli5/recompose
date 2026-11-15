@@ -20,6 +20,7 @@ import numpy as np
 import osmnx as ox
 
 from backend.router.grading import CONFIRMED, LIKELY, UNKNOWN, grade_piece
+from backend.router.map_details import busy_road, piece_details, point_details, steepness, surface_kind
 from backend.router.profiles import Extra, cost_weight, piece_cost, piece_extras, slope_limit
 from backend.schemas import Route, RoutePiece, RouteSummary
 
@@ -144,7 +145,7 @@ def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float],
     path = nx.shortest_path(graph, a, b, weight=cost_weight(graph, profile, max_slope))
     shortest = nx.shortest_path(graph, a, b, weight="length")
 
-    pieces, used, extras_on_route, over_limit = [], [], [], []
+    pieces, used, extras_on_route, over_limit, points = [], [], [], [], []
     graded = {CONFIRMED: 0.0, LIKELY: 0.0, UNKNOWN: 0.0}
     unknown_notes = []
     for u, v in zip(path, path[1:]):
@@ -154,10 +155,15 @@ def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float],
         extras = piece_extras(profile, piece, point)  # with the profile's real limit
         pieces.append(RoutePiece(line=line_of(graph, u, v, piece), length_m=round(piece["length"], 1),
                                  name=street(piece), grade=grade, notes=notes,
-                                 slope_percent=round(piece["grade"] * 100, 1),
+                                 slope_percent=round(piece["grade"] * 100, 1), steepness=steepness(piece),
+                                 slope_sure=bool(piece["slope_sure"]), surface_kind=surface_kind(piece),
+                                 busy_road=busy_road(piece), details=piece_details(piece),
                                  extra_m=round(sum(e.metres for e in extras if not math.isinf(e.metres)), 1),
                                  cannot_use=[e.reason for e in extras if math.isinf(e.metres)]))
         graded[grade] += piece["length"]
+        found = point_details(point, point["y"], point["x"])
+        if found is not None:
+            points.append(found)
         unknown_notes += [(Extra(0, note), piece) for note in notes if grade == UNKNOWN]
         for extra in extras:
             (over_limit if math.isinf(extra.metres) else extras_on_route).append((extra, piece))
@@ -184,12 +190,17 @@ def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float],
     warnings += [f"Not known: {r}" for r in group(unknown_notes)]
 
     steps = [p for p in used if p.get("highway") == "steps"]
+    shortest_pieces = [(u, v, shortest_piece(graph, u, v)) for u, v in zip(shortest, shortest[1:])]
+    shortest_line = [(graph.nodes[a]["y"], graph.nodes[a]["x"])]
+    for u, v, piece in shortest_pieces:
+        shortest_line += line_of(graph, u, v, piece)[1:]
     steepest = max((p["grade_abs"] for p in used if p.get("highway") != "steps"), default=0.0)
     summary = RouteSummary(
         length_m=round(length), shortest_length_m=round(shortest_length), flights_of_steps=len(steps),
+        shortest_flights_of_steps=sum(1 for _, _, p in shortest_pieces if p.get("highway") == "steps"),
         steepest_percent=round(steepest * 100, 1), within_slope_limit=within_limit,
         graded_m={g: round(m) for g, m in graded.items()}, reasons=reasons, warnings=warnings,
     )
     node = graph.nodes
     return Route(profile=profile, start=(node[a]["y"], node[a]["x"]), end=(node[b]["y"], node[b]["x"]),
-                 summary=summary, pieces=pieces)
+                 summary=summary, pieces=pieces, points=points, shortest_line=shortest_line)
