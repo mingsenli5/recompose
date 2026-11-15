@@ -48,7 +48,9 @@ export type VenuePhoto = {
 export type Venue = {
   id: string
   name: string
-  type: string
+  type: 'cafe' | 'food' | 'attraction' | 'library' | 'shop' | 'station'
+  lat: number
+  lon: number
   photos: VenuePhoto[]
   checklist: Checklist | null // null = not filled yet
   no_photo_reason: string | null // why there's no photo (the venue stays not known)

@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, useMapEvents } from 'react-leaflet'
 import { areaAPI } from '../services/area/api'
+import { VenueDetails } from './VenueDetails'
+import { VenuePins, VenuePinsKey } from './VenuePins'
 
 type LatLon = [number, number]
 
@@ -12,6 +14,8 @@ type LatLon = [number, number]
 export function StartPicker({ value, onChange }: { value: LatLon | null; onChange: (start: LatLon) => void }) {
   const area = useQuery({ queryKey: ['area'], queryFn: areaAPI.getArea })
   const [locationProblem, setLocationProblem] = useState<string | null>(null)
+  // A place opened from its pin on this map (a venue id), or null.
+  const [openVenue, setOpenVenue] = useState<string | null>(null)
 
   function askForLocation() {
     setLocationProblem(null)
@@ -38,22 +42,36 @@ export function StartPicker({ value, onChange }: { value: LatLon | null; onChang
           {locationProblem}
         </p>
       )}
-      <p className="hint">Or tap the map. The outlined area is the part of Durham we cover.</p>
+      <p className="hint">
+        Or tap the map. The outlined area is the part of Durham we cover; the pins are the places we can plan with
+        (tap one for its details).
+      </p>
       {area.isError && <p className="error">{area.error.message}</p>}
       {area.data && (
-        <MapContainer bounds={area.data.outline} scrollWheelZoom={false} className="start-map">
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <Polygon positions={area.data.outline} pathOptions={{ color: '#0b57d0', weight: 2, fill: false }} />
-          <TapToChoose onChange={onChange} />
-          {value && <StartMarker at={value} />}
-        </MapContainer>
+        <div className="big-map">
+          <MapContainer
+            bounds={area.data.outline}
+            // Zoom in quarter steps, so the outlined area fills the big map instead of leaving countryside round it.
+            zoomSnap={0.25}
+            scrollWheelZoom={false}
+            className="start-map"
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <Polygon positions={area.data.outline} pathOptions={{ color: '#0b57d0', weight: 2, fill: false }} />
+            <TapToChoose onChange={onChange} />
+            <VenuePins onOpenVenue={setOpenVenue} />
+            {value && <StartMarker at={value} />}
+          </MapContainer>
+          <VenuePinsKey />
+        </div>
       )}
       <p className="start-status" aria-live="polite">
         {value ? 'Start chosen.' : 'No start chosen yet.'}
       </p>
+      {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
     </fieldset>
   )
 }
