@@ -9,7 +9,7 @@ import { MapControls } from './MapControls'
 import { BenchMarkers, PointMarkers, StopPins, ToiletMarkers, WarningMarkers } from './MapMarkers'
 import { RouteKey } from './RouteKey'
 import { RouteNotes } from './RouteNotes'
-import { StartMarker } from './StartPicker'
+import { EndMarker, StartMarker } from './StartPicker'
 
 // The plan's map: the route piece by piece, coloured by steepness or by how sure we are (both decided by
 // the back end), with layers on top: parts you can't use, the ordinary shortest way, crossings and kerbs,
@@ -37,10 +37,17 @@ export function PlanMap({ plan, shownLeg, onOpenVenue }: {
   const detailed = zoom >= DETAIL_ZOOM
   // Layers that only show when zoomed in, so the hint can say what zooming in would show.
   const hidden = (['points', 'benches', 'toilets'] as Layer[]).filter((l) => showing(l) && !detailed)
+  // "Along the route" beside the map (under it on a phone), which can be folded away to give the map room.
+  const [notesOpen, setNotesOpen] = useState(true)
+  // The map's box changes size when the list opens or folds, so Leaflet has to measure it again.
+  useEffect(() => {
+    map?.invalidateSize()
+  }, [map, notesOpen])
 
   return (
     <section id="plan-map" className="big-map" aria-label="Map of the route. The same stops are listed under Your day.">
       <MapControls view={view} onView={setView} layers={layers} onLayers={setLayers} />
+      <div className={`map-with-notes${notesOpen ? ' notes-open' : ''}`}>
       <div className="map-frame">
       {hidden.length > 0 && (
         <p className="zoom-hint">Zoom in to see {listInWords(['labels', ...hidden.map((l) => LAYER_WORDS[l].toLowerCase())])}</p>
@@ -125,17 +132,21 @@ export function PlanMap({ plan, shownLeg, onOpenVenue }: {
         <FitTo points={legPoints ?? points} />
         <WatchZoom onZoom={setZoom} />
         <StartMarker at={plan.start} />
+        {plan.route.length > 0 && <EndMarker at={plan.route[plan.route.length - 1]} />}
         <StopPins plan={plan} onOpenVenue={onOpenVenue} showLabels={detailed} />
       </MapContainer>
       </div>
-      <RouteKey view={view} layers={layers} plan={plan} />
       <RouteNotes
         plan={plan}
+        open={notesOpen}
+        onToggle={() => setNotesOpen(!notesOpen)}
         onShow={(at) => {
           map?.flyTo(at, Math.max(DETAIL_ZOOM + 1.5, zoom))
           document.getElementById('plan-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }}
       />
+      </div>
+      <RouteKey view={view} layers={layers} plan={plan} />
     </section>
   )
 }

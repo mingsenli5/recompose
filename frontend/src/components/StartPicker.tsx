@@ -95,3 +95,19 @@ export function StartMarker({ at }: { at: LatLon }) {
     </CircleMarker>
   )
 }
+
+// The end of the route on the plan map: drawn like the start, but dark, with its label below so it
+// doesn't cover the last stop's pin and name.
+export function EndMarker({ at }: { at: LatLon }) {
+  return (
+    <CircleMarker
+      center={at}
+      radius={10}
+      pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#1f2328', fillOpacity: 1 }}
+    >
+      <Tooltip direction="bottom" offset={[0, 10]} permanent>
+        End
+      </Tooltip>
+    </CircleMarker>
+  )
+}

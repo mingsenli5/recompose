@@ -44,7 +44,7 @@ export function StopPins({ plan, onOpenVenue, showLabels }: {
 }
 
 // Places this profile can't use: a numbered red ⚠ for each street, in walking order (the same numbers as
-// "Along the route" under the map). Zoomed in, each one's label shows next to it.
+// "Along the route" beside the map). Zoomed in, each one's label shows next to it.
 export function WarningMarkers({ warnings, showLabels }: { warnings: MapWarning[]; showLabels: boolean }) {
   return warnings.map((warning, i) => {
     const icon = L.divIcon({

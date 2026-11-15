@@ -3,9 +3,15 @@ import type { MapPiece, Plan } from '../services/plan/types'
 
 type Note = { key: string; icon: React.ReactNode; text: string; at: [number, number] }
 
-// Under the plan map: what's worth knowing on the route, in words, each with a Show button that flies the
-// map there. The same things as on the map (numbered ⚠ the same), so nothing is only findable by looking.
-export function RouteNotes({ plan, onShow }: { plan: Plan; onShow: (at: [number, number]) => void }) {
+// Beside the plan map (under it on a phone): what's worth knowing on the route, in words, each with a Show
+// button that flies the map there. The same things as on the map (numbered ⚠ the same), so nothing is only
+// findable by looking. It can be folded away to give the map more room.
+export function RouteNotes({ plan, open, onToggle, onShow }: {
+  plan: Plan
+  open: boolean
+  onToggle: () => void
+  onShow: (at: [number, number]) => void
+}) {
   const cantUse: Note[] = plan.warnings.map((w, i) => ({
     key: `w${i}`,
     icon: <span className="warning-pin"><b>⚠ {i + 1}</b></span>,
@@ -31,10 +37,22 @@ export function RouteNotes({ plan, onShow }: { plan: Plan; onShow: (at: [number,
     ['Steps', steps],
     ['Crossings and kerbs to take care at, or with nothing mapped', crossings],
   ]
+  const total = groups.reduce((sum, [, notes]) => sum + notes.length, 0)
   return (
     <section className="route-notes" aria-labelledby="route-notes-heading">
-      <h3 id="route-notes-heading">Along the route</h3>
-      {groups.every(([, notes]) => notes.length === 0) && <p>Nothing to flag on this route.</p>}
+      <h3 id="route-notes-heading">
+        <button type="button" className="route-notes-toggle" aria-expanded={open} aria-controls="route-notes-list" onClick={onToggle}>
+          <span className="route-notes-title">Along the route</span>
+          <span className="route-notes-count">
+            <span className="visually-hidden">: </span>
+            {total}
+            <span className="visually-hidden"> things</span>
+          </span>
+          <span className="route-notes-action" aria-hidden="true">{open ? 'Hide' : 'Show'}</span>
+        </button>
+      </h3>
+      <div id="route-notes-list" className="route-notes-list" hidden={!open}>
+      {total === 0 && <p>Nothing to flag on this route.</p>}
       {groups
         .filter(([, notes]) => notes.length > 0)
         .map(([heading, notes]) => (
@@ -55,6 +73,7 @@ export function RouteNotes({ plan, onShow }: { plan: Plan; onShow: (at: [number,
             </ol>
           </div>
         ))}
+      </div>
     </section>
   )
 }

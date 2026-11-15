@@ -330,7 +330,84 @@
   pointer-events: none;
 }
 
-/* Under the plan map: what's on the route, with Show buttons. */
+/* "Along the route": a panel beside the plan map (under it on a phone), which folds away. */
+.map-with-notes {
+  display: grid;
+  gap: 12px;
+}
+
+.route-notes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.route-notes h3 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.route-notes-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notes-open .route-notes-toggle {
+  border-bottom: 1px solid var(--border);
+}
+
+.route-notes-title {
+  font-weight: 700;
+}
+
+.route-notes-count {
+  min-width: 1.6em;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.route-notes-action {
+  margin-inline-start: auto; /* pushed to the far end, across or (folded) down */
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.route-notes-list {
+  padding: 4px 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.route-notes h4 {
+  margin: 12px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .route-notes ol {
   margin: 0;
   padding-left: 0;
@@ -343,9 +420,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
+  padding: 8px 10px;
   border-radius: 8px;
   background: var(--surface);
+  font-size: 16px;
+  line-height: 1.35;
 }
 
 .route-notes li > span:first-child {
@@ -353,13 +432,57 @@
 }
 
 .route-notes li button {
+  flex: none;
   margin-left: auto;
-  padding: 6px 12px;
-  font-size: 15px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent);
+  font: 600 14px/1.3 system-ui, sans-serif;
+  cursor: pointer;
 }
 
-.route-notes h4 {
-  margin: 10px 0 4px;
+.route-notes li button:hover {
+  border-color: var(--accent);
+}
+
+/* A wide screen: the panel sits to the right of the map, as tall as it, and scrolls on its own.
+   Folded, it becomes a slim strip down the map's side. */
+@media (min-width: 900px) {
+  .map-with-notes {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .map-with-notes.notes-open {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .route-notes {
+    height: clamp(420px, 75vh, 820px); /* the plan map's own height */
+    box-sizing: border-box;
+  }
+
+  .map-with-notes:not(.notes-open) .route-notes {
+    width: 48px;
+  }
+
+  .map-with-notes:not(.notes-open) .route-notes h3,
+  .map-with-notes:not(.notes-open) .route-notes-toggle {
+    height: 100%;
+  }
+
+  /* Sideways text: the row of title, count and "Show" runs down the strip. */
+  .map-with-notes:not(.notes-open) .route-notes-toggle {
+    padding: 14px 0;
+    writing-mode: vertical-rl;
+  }
+
+  .map-with-notes:not(.notes-open) .route-notes-count {
+    min-width: 0;
+    min-height: 1.6em;
+    padding: 7px 0;
+  }
 }
 
 .toilet-pin {
@@ -483,8 +606,40 @@
 
 /* Feature 10: the key under the map. */
 .route-key h3 {
+  font-size: 18px;
+  margin: 16px 0 8px;
+}
+
+/* The key's groups: in columns on a wide screen, one under another on a phone. Headings match
+   "Along the route". */
+.route-key-groups {
+  columns: 300px; /* newspaper columns, so short groups tuck under each other with no gaps */
+  column-gap: 12px;
+}
+
+.key-group {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   font-size: 16px;
-  margin: 10px 0 4px;
+  line-height: 1.4;
+}
+
+.key-group h4 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.key-group-note {
+  margin: -2px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .route-key ul {
@@ -492,7 +647,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .route-key li {
@@ -509,7 +664,7 @@
 
 .route-key-tip {
   color: var(--muted);
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 16px;
 }
 
