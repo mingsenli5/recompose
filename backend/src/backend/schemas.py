@@ -65,6 +65,11 @@ class RoutePiece(BaseModel):
     name: str  # street name, or e.g. "unnamed footway"
     grade: Grade
     notes: list[str]  # why it isn't confirmed (empty if it is)
+    # For the score (feature 8), from the same rules the router uses (router/profiles.py):
+    slope_percent: float  # + is uphill in the walking direction
+    extra_m: float  # extra metres for anything hard here, for this profile (0 = nothing hard)
+    cannot_use: list[str]  # what this profile can't use here, e.g. "slope over 1 in 12 (10%)"
+                           # (only ever on the least-steep fallback route)
 
 
 class RouteSummary(BaseModel):

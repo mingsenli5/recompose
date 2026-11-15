@@ -103,6 +103,26 @@ def test_same_as_shortest_when_nothing_to_avoid():
     assert route.summary.flights_of_steps == 1
 
 
+# ---- What the score (feature 8) needs from each piece
+
+def test_each_piece_says_its_slope_in_the_walking_direction():
+    route = plan_route(slope_network(0.04), "wheelchair", at(0, 0), at(2, 0))
+    assert [p.slope_percent for p in route.pieces] == [4.0, -4.0]  # up Back Lane, then down
+
+
+def test_each_piece_says_its_extra_metres_from_the_profile_rules():
+    # Walking aid: Station Approach, 130 m uphill at 10%, counts double (profiles.py), so 130 extra metres.
+    route = plan_route(slope_network(0.04), "walking_limited_energy", at(0, 0), at(2, 0))
+    assert [p.name for p in route.pieces] == ["Station Approach"]
+    assert route.pieces[0].extra_m == pytest.approx(130)
+    assert route.pieces[0].cannot_use == []
+
+
+def test_a_piece_over_the_limit_on_the_least_steep_route_says_the_profile_cannot_use_it():
+    route = plan_route(slope_network(0.12), "wheelchair", at(0, 0), at(2, 0))
+    assert any("slope over 1 in 12" in c for c in route.pieces[0].cannot_use)
+
+
 def test_the_line_runs_from_start_to_end():
     route = plan_route(steps_network(), "wheelchair", at(0, 0), at(1, 0))
     line = route.line()

@@ -151,11 +151,15 @@ def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float],
         piece, point = best_piece(graph, profile, u, v, max_slope), graph.nodes[v]
         used.append(piece)
         grade, notes = grade_piece(profile, piece, point)
+        extras = piece_extras(profile, piece, point)  # with the profile's real limit
         pieces.append(RoutePiece(line=line_of(graph, u, v, piece), length_m=round(piece["length"], 1),
-                                 name=street(piece), grade=grade, notes=notes))
+                                 name=street(piece), grade=grade, notes=notes,
+                                 slope_percent=round(piece["grade"] * 100, 1),
+                                 extra_m=round(sum(e.metres for e in extras if not math.isinf(e.metres)), 1),
+                                 cannot_use=[e.reason for e in extras if math.isinf(e.metres)]))
         graded[grade] += piece["length"]
         unknown_notes += [(Extra(0, note), piece) for note in notes if grade == UNKNOWN]
-        for extra in piece_extras(profile, piece, point):  # with the profile's real limit
+        for extra in extras:
             (over_limit if math.isinf(extra.metres) else extras_on_route).append((extra, piece))
 
     # Reasons: what was on the ordinary shortest way but not on this route, and why it matters here.
