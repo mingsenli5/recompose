@@ -1813,7 +1813,7 @@
   flex: none;
 }
 
-/* Steps 1-3 at the top: each a card with its number, title and, once done, a ✓ summary of the choice. */
+/* Steps 1-3 at the top: each a card with its number, title and, once done, a summary of the choice. */
 .step {
   display: grid;
   gap: 12px;
@@ -1849,11 +1849,6 @@
   color: var(--accent-text);
   font-weight: 700;
   font-size: 16px;
-}
-
-.step-done .step-number {
-  background: #1a7f37;
-  color: #ffffff;
 }
 
 .step-summary {
