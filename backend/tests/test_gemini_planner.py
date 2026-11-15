@@ -29,12 +29,16 @@ VENUES = [fake_venue(0, "cafe-a", "cafe"), fake_venue(1, "library-b", "library")
 PLACES = Places(venues=VENUES, facilities=[])
 
 
+HOME = (54.77 - STEP, -1.58)  # FAKE: the user's start, 500 m south of the first venue
+
+
 def fake_network() -> nx.MultiDiGraph:
-    """FAKE: one point at each venue, joined in a line by straight flat 500 m footpaths."""
+    """FAKE: a point at the start (-1) and at each venue, joined in a line by straight flat 500 m footpaths."""
     graph = nx.MultiDiGraph(crs="epsg:4326")
+    graph.add_node(-1, y=HOME[0], x=HOME[1])
     for i, v in enumerate(VENUES):
         graph.add_node(i, y=v.lat, x=v.lon)
-    for i in range(len(VENUES) - 1):
+    for i in range(-1, len(VENUES) - 1):
         piece = {"length": 500.0, "highway": "footway", "surface": "asphalt", "slope_sure": True,
                  "grade": 0.0, "grade_abs": 0.0, "busy_road_m": 500.0, "bench_m": 0.0}
         graph.add_edge(i, i + 1, key=0, **piece)
@@ -203,3 +207,19 @@ def test_at_most_two_better_plans_are_kept():
     better = [["cafe-a", "library-b"], ["cafe-a", "station-c"], ["cafe-a"]]
     result = plan(FakeChat(calls(FIND_ALL), answer(venue_ids=STEP_PLAN, alternatives=better)))
     assert len(result.alternatives) == 2
+
+
+# ---- Feature 21: the start point
+
+def test_gemini_is_told_the_venue_nearest_the_start_and_may_use_it():
+    chat = FakeChat(answer(venue_ids=["cafe-a"]))  # no find_venues call: cafe-a came from code
+    result = plan_with_gemini(chat, fake_network(), PLACES, "wheelchair", "Coffee", start=HOME)
+    assert "Cafe A (cafe-a)" in chat.sent[0][1]
+    assert result.kind == "plan"
+
+
+def test_plans_and_scored_plans_start_from_the_start():
+    chat = FakeChat(calls(FIND_ALL), calls(("score_plan", {"venue_ids": ["cafe-a"]})), answer(venue_ids=["cafe-a"]))
+    result = plan_with_gemini(chat, fake_network(), PLACES, "wheelchair", "Coffee", start=HOME)
+    assert len(result.plan.legs) == 1 and result.plan.line()[0] == HOME
+    assert any(t.startswith("score_plan(start → cafe-a)") for t in result.trace)

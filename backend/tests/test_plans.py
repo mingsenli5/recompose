@@ -22,12 +22,16 @@ PLACES = Places(venues=VENUES, facilities=[Facility(kind="toilets", osm="node/2"
                                                     wheelchair="yes") for v in VENUES])
 
 
+HOME = (54.77 - STEP, -1.58)  # FAKE: the user's start, 500 m south of the first venue
+
+
 def fake_network() -> nx.MultiDiGraph:
-    """FAKE: one point at each venue, joined by straight flat 500 m footpaths."""
+    """FAKE: a point at the start (-1) and at each venue, joined by straight flat 500 m footpaths."""
     graph = nx.MultiDiGraph(crs="epsg:4326")
+    graph.add_node(-1, y=HOME[0], x=HOME[1])
     for i, v in enumerate(VENUES):
         graph.add_node(i, y=v.lat, x=v.lon)
-    for i in range(len(VENUES) - 1):
+    for i in range(-1, len(VENUES) - 1):
         piece = {"length": 500.0, "highway": "footway", "surface": "asphalt", "slope_sure": True,
                  "grade": 0.0, "grade_abs": 0.0, "busy_road_m": 500.0, "bench_m": 0.0}
         graph.add_edge(i, i + 1, key=0, **piece)
@@ -63,3 +67,17 @@ def test_a_one_stop_plan_at_a_venue_we_have_no_photo_of_is_not_known_rather_than
     no_photo = VENUES[0].model_copy(update={"checklist": None, "no_photo_reason": "no open photo shows the door"})
     plan = build_plan(fake_network(), PLACES, "wheelchair", [no_photo])
     assert plan.score.percent is None
+
+
+# ---- Feature 21: the plan starts from the user's start point
+
+def test_with_a_start_the_first_leg_goes_from_the_start_to_the_first_stop():
+    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES, start=HOME)
+    assert len(plan.legs) == len(VENUES)
+    assert [p.name for p in plan.score.parts][:2] == ["Leg 1", "Venue 0"]
+    assert plan.line()[0] == HOME and plan.line()[-1] == (VENUES[-1].lat, VENUES[-1].lon)
+
+
+def test_a_one_stop_plan_with_a_start_has_one_leg_and_the_whole_day_checks():
+    plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES[:1], start=HOME)
+    assert [p.kind for p in plan.score.parts] == ["leg", "venue", "day"]

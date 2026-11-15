@@ -22,7 +22,7 @@ from pydantic import BaseModel, ValidationError
 from backend.plans import BuiltPlan, build_plan
 from backend.planner_tools import ToolBox
 from backend.schemas import Profile
-from backend.venues import Places
+from backend.venues import Places, find_venues
 
 MAX_ROUNDS = 6  # rounds of tool calls before we give up on a request
 RETRIES = 1  # times Gemini is told what was wrong and asked again
@@ -98,11 +98,16 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
     return answer
 
 
-def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profile: Profile,
-                     text: str) -> PlannerResult:
-    """Ask Gemini for a plan, check it, and build it in code."""
-    tools = ToolBox(network, places, profile)
-    reply = chat.send(text=f"Profile: {profile}\n{text}")
+def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profile: Profile, text: str,
+                     start: tuple[float, float] | None = None) -> PlannerResult:
+    """Ask Gemini for a plan from the user's start (lat, lon), check it, and build it in code."""
+    tools = ToolBox(network, places, profile, start)
+    starting = ""
+    if start:  # Gemini can't use coordinates, so code names the venue nearest the start (an id from code)
+        nearest = find_venues(places, start, float("inf"))[0][0]
+        tools.seen_ids.add(nearest.id)
+        starting = f"The user starts near: {nearest.name} ({nearest.id})\n"
+    reply = chat.send(text=f"Profile: {profile}\n{starting}{text}")
     for attempt in range(RETRIES + 1):
         try:
             answer = get_answer(chat, reply, tools)
@@ -117,13 +122,13 @@ def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profi
 
     if answer.kind != "plan":
         return PlannerResult(kind=answer.kind, message=answer.message, trace=tools.trace)
-    plan = build_plan(network, places, profile, [tools.by_id[i] for i in answer.venue_ids])
+    plan = build_plan(network, places, profile, [tools.by_id[i] for i in answer.venue_ids], start)
     notes = [f"{v.name} is not known: we have no photo of it to check" for v in plan.venues if v.checklist is None]
     alternatives = []
     for ids in answer.alternatives:
         if len(alternatives) == MAX_BETTER or not ids:
             break
-        alternative = build_plan(network, places, profile, [tools.by_id[i] for i in ids])
+        alternative = build_plan(network, places, profile, [tools.by_id[i] for i in ids], start)
         why_not = not_better(alternative, plan)
         if why_not:
             tools.trace.append(f"Dropped better plan {' → '.join(ids)}: {why_not}")
