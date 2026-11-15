@@ -51,8 +51,16 @@ function VenueBody({ venue }: { venue: Venue }) {
   const withProblems = venue.photos.filter((p) => problems.some((pr) => pr.photo === p.file))
   const first = withProblems.length > 0 ? withProblems : venue.photos.slice(0, 1)
   const rest = venue.photos.filter((p) => !first.includes(p))
+  // Box numbers count on across the photos shown first (only those have boxes), so no two boxes share a number.
+  const firstNumber = new Map<string, number>()
+  let next = 1
+  for (const p of first) {
+    firstNumber.set(p.file, next)
+    next += problems.filter((pr) => pr.photo === p.file).length
+  }
   const photo = (p: Venue['photos'][number]) => (
-    <PhotoWithBoxes key={p.file} venueId={venue.id} venueName={venue.name} photo={p} problems={problems.filter((pr) => pr.photo === p.file)} />
+    <PhotoWithBoxes key={p.file} venueId={venue.id} venueName={venue.name} photo={p}
+      problems={problems.filter((pr) => pr.photo === p.file)} firstNumber={firstNumber.get(p.file) ?? 1} />
   )
   return (
     <>
