@@ -1,6 +1,7 @@
 import 'leaflet/dist/leaflet.css'
+import { BaseTiles } from './BaseTiles'
 import { useEffect, useMemo } from 'react'
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
+import { CircleMarker, MapContainer, Polyline, Tooltip, useMap } from 'react-leaflet'
 import { CANNOT_USE, EASIER_OTHER, ORDINARY, STEEPNESS } from '../grades'
 import type { Plan } from '../services/plan/types'
 import { StopPins, WarningMarkers } from './MapMarkers'
@@ -37,10 +38,7 @@ export function EasierMap({ current, options, chosen, onChoose, onOpenVenue, wal
   )
   return (
     <MapContainer bounds={points} boundsOptions={{ padding: [24, 24] }} zoomSnap={0.25} scrollWheelZoom className="easier-map">
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <BaseTiles />
       {chosen && (
         <Polyline
           positions={current.route}

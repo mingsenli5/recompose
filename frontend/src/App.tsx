@@ -27,6 +27,9 @@ function App() {
   // A plain end point chosen on the first map, for "Go" (kept only while the page is open).
   const [end, setEnd] = useState<[number, number] | null>(null)
   const [goProblem, setGoProblem] = useState<string | null>(null)
+  // Feature 11: demo mode, kept only while the page is open. Requests saved for the demo replay Gemini's
+  // saved answer (no Gemini, so it works with the network off).
+  const [demo, setDemo] = useState(false)
   // The last answer that came back. Kept on screen if a later request fails.
   const [answer, setAnswer] = useState<PlanAnswer | null>(null)
   // The plan on the map: the answer's plan, or a better plan the user chose to see.
@@ -101,9 +104,16 @@ function App() {
         hint={profile === null ? 'Pick who the plan is for first.' : start === null ? 'Choose where you start first.' : null}
         isPending={planMutation.isPending}
         onSubmit={(text) => {
-          if (profile && start) planMutation.mutate({ profile, text, start })
+          if (profile && start) planMutation.mutate({ profile, text, start, demo })
         }}
       />
+      <label className="demo-switch">
+        <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+        <span>
+          <strong>Demo mode:</strong> use Gemini's answers saved earlier for the demo requests, so it works without
+          internet. Each saved answer says so.
+        </span>
+      </label>
       {planMutation.isError && (
         <p className="error" role="alert">
           {planMutation.error.message}

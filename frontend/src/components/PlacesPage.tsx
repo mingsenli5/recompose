@@ -1,6 +1,7 @@
+import { BaseTiles } from './BaseTiles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { MapContainer, Polygon, TileLayer, useMapEvents } from 'react-leaflet'
+import { MapContainer, Polygon, useMapEvents } from 'react-leaflet'
 import { placeStatus, RESULT_CLASS, usePlaceActions } from '../placeActions'
 import { areaAPI } from '../services/area/api'
 import { venuesAPI } from '../services/venues/api'
@@ -126,10 +127,7 @@ function PlaceMap({ at, onChoose, onDetails }: {
     <div className="places-map-block">
       <p className="hint">Tap the map to choose where a new place is, or tap a pin to add or delete its photos, or delete it.</p>
       <MapContainer bounds={area.data.outline} zoomSnap={0.25} scrollWheelZoom className="places-map">
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <BaseTiles />
         <Polygon positions={area.data.outline} pathOptions={{ color: '#0b57d0', weight: 2, fill: false }} />
         <TapToChoose onChoose={onChoose} />
         <VenuePins onOpenVenue={onDetails} popup={(venue) => <PlacePopup venue={venue} onDetails={() => onDetails(venue.id)} />} />

@@ -1,11 +1,14 @@
 """Shared set-up for the tests: pytest finds this file by itself."""
 
+from pathlib import Path
+
 import networkx as nx
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import create_app
 from backend.place_changes import get_photo_checker
+from backend.saved_answers import get_saved_file
 from backend.planner import get_chat_maker
 from backend.router.network import get_network
 from backend.schemas import Facility, Venue
@@ -20,6 +23,8 @@ def app():
     app = create_app()
     app.dependency_overrides[get_chat_maker] = lambda: None
     app.dependency_overrides[get_photo_checker] = lambda: None
+    # No saved demo answers unless a test gives some (the real file would change what the plan tests get).
+    app.dependency_overrides[get_saved_file] = lambda: Path("/nonexistent/saved_answers.json")
     return app
 
 

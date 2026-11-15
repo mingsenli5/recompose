@@ -12,8 +12,9 @@ import pytest
 
 from backend.fake_plan import STOP_IDS, stop_venues
 from backend.gemini_chat import GeminiUnavailable
-from backend.gemini_planner import Reply
+from backend.gemini_planner import PlannerResult, Reply
 from backend.planner import get_chat_maker, get_planner
+from backend.saved_answers import get_saved_file, match_key, save_answer
 from backend.plans import build_plan
 from backend.router.network import NETWORK_FILE, get_network, load_network
 from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, PlanAnswer, Venue
@@ -101,7 +102,7 @@ def test_unknown_profile_is_refused(client):
 def test_route_uses_the_planner_it_is_given(app, client):
     """The planner can be swapped for a fake: how feature 9 will test Gemini without a key."""
 
-    def test_planner(profile, text, start):
+    def test_planner(profile, text, start, demo=False):
         return PlanAnswer(kind="question", message="from the test planner", message_by="code")
 
     app.dependency_overrides[get_planner] = lambda: test_planner
@@ -258,3 +259,97 @@ def test_a_trip_to_an_end_point_can_be_rerouted_and_get_easier_options(client):
             "start_time": "10:00", "start_asked": True, "stays": {}, "arrive_by": {}}
     assert client.post("/api/plan/reroute", json=body).json()["plan"]["end_point"] == end
     assert client.post("/api/plan/easier", json=body).json()["stops"] == []
+
+
+# ---- Feature 11: demo mode. Real Gemini answers saved for the demo requests, replayed with no internet
+
+class NoGemini:
+    """FAKE: a Gemini that's unreachable (network off)."""
+
+    def send(self, *args, **kwargs):
+        raise GeminiUnavailable("no internet")
+
+
+def saved_answer(**changes) -> dict:
+    """FAKE: an answer saved earlier from Gemini for the demo request (as demo_record.py writes them)."""
+    return {"text": REQUEST["text"], "profile": "wheelchair", "saved_on": "2026-11-15", "kind": "plan",
+            "message": "Saved: a coffee, then the library, then the station.", "venue_ids": list(STOP_IDS),
+            "alternatives": [], "dont_know": None, "offered": [], "notes": [], "trace": ["find_venues(any type): 3 venues"],
+            "start_time": "10:00", "stays": {}, "arrive_by": {STOP_IDS[-1]: "16:00"}, **changes}
+
+
+@pytest.fixture
+def saved(app, tmp_path):
+    """A saved-answers file with one answer; returns a function to replace what's in it."""
+    path = tmp_path / "saved_answers.json"
+    app.dependency_overrides[get_saved_file] = lambda: path
+
+    def write(*answers):
+        path.write_text(json.dumps(list(answers)))
+    write(saved_answer())
+    return write
+
+
+def test_demo_mode_replays_the_saved_answer_without_asking_gemini(app, client, saved):
+    app.dependency_overrides[get_chat_maker] = lambda: (lambda: NoGemini())
+    answer = client.post("/api/plan", json={**REQUEST, "demo": True}).json()
+    assert answer["kind"] == "plan" and answer["message_by"] == "gemini_saved"
+    assert answer["message"] == "Saved: a coffee, then the library, then the station."
+    assert [s["venue_id"] for s in answer["plan"]["stops"]] == list(STOP_IDS)
+    assert answer["plan"]["timing"]["start"] == "10:00"  # what the user said about time is replayed too
+    assert any("saved" in n.lower() and "2026-11-15" in n for n in answer["notes"])  # and said plainly
+
+
+def test_the_saved_plan_is_routed_and_scored_now_by_code(client, saved):
+    plan = client.post("/api/plan", json={**REQUEST, "demo": True}).json()["plan"]
+    assert plan["score"]["parts"] and plan["route"] and plan["verdict"]
+
+
+def test_when_gemini_cant_be_reached_a_matching_saved_answer_is_used_instead_of_the_sample(app, client, saved):
+    app.dependency_overrides[get_chat_maker] = lambda: (lambda: NoGemini())
+    answer = client.post("/api/plan", json=REQUEST).json()
+    assert answer["message_by"] == "gemini_saved"
+    assert any("isn't answering" in n for n in answer["notes"])
+
+
+def test_saved_answers_match_whatever_the_case_spaces_and_punctuation(client, saved):
+    text = "  starting AT 10 : an hour for coffee near the cathedral then the library station by 4!! "
+    saved(saved_answer(text="Starting at 10: an hour for coffee near the cathedral, then the library, station by 4"))
+    answer = client.post("/api/plan", json={**REQUEST, "text": text, "demo": True}).json()
+    assert answer["message_by"] == "gemini_saved"
+
+
+def test_a_saved_answer_for_the_same_profile_comes_first(client, saved):
+    saved(saved_answer(profile="blind_low_vision", message="for blind"), saved_answer(message="for wheelchair"))
+    answer = client.post("/api/plan", json={**REQUEST, "profile": "blind_low_vision", "demo": True}).json()
+    assert answer["message"] == "for blind"
+
+
+def test_in_demo_mode_a_request_with_no_saved_answer_says_which_ones_work(client, saved):
+    answer = client.post("/api/plan", json={**REQUEST, "text": "something else entirely", "demo": True}).json()
+    assert answer["kind"] == "failed" and answer["message_by"] == "code"
+    assert REQUEST["text"] in answer["message"]
+
+
+def test_a_saved_i_dont_know_answer_replays_too(client, saved):
+    dont_know = {"case": "not_on_our_list", "cant": "I can't plan a visit there.", "why": "We haven't checked it.",
+                 "closest": "Here are places we have checked."}
+    saved(saved_answer(text="the Oriental Museum", kind="dont_know", venue_ids=[], dont_know=dont_know,
+                       offered=[STOP_IDS[0]], message="Not one we know."))
+    answer = client.post("/api/plan", json={**REQUEST, "text": "The Oriental Museum", "demo": True}).json()
+    assert answer["kind"] == "dont_know" and answer["dont_know"]["cant"] == "I can't plan a visit there."
+    assert answer["offered"] == [f"Fake {STOP_IDS[0]}"]
+
+
+def test_recording_saves_an_answer_and_replaces_one_for_the_same_request(tmp_path):
+    path = tmp_path / "saved.json"
+    result = PlannerResult(kind="question", message="Which café?", trace=["asked"])
+    save_answer(path, result, "wheelchair", "Coffee please")
+    save_answer(path, PlannerResult(kind="question", message="Which one?"), "wheelchair", "coffee  please!")
+    [entry] = json.loads(path.read_text())
+    assert entry["message"] == "Which one?" and entry["profile"] == "wheelchair"
+
+
+def test_saved_answers_match_with_or_without_apostrophes():
+    assert match_key("I'd like to visit the Oriental Museum") == match_key("id like to visit the oriental museum")
+    assert match_key("I’d like…") == match_key("Id like")  # a curly apostrophe, as phones type it

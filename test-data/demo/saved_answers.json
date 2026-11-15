@@ -1,0 +1,98 @@
+[
+ {
+  "text": "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4",
+  "profile": "wheelchair",
+  "saved_on": "2026-11-15",
+  "kind": "plan",
+  "message": "Here is a route taking you to a cafe near the cathedral, followed by the library, and then on to the station.",
+  "venue_ids": [
+   "cafedral",
+   "bill-bryson-library",
+   "durham-station"
+  ],
+  "alternatives": [],
+  "dont_know": null,
+  "offered": [],
+  "notes": [
+   "Cafédral Durham is not known: we have no photo of it to check"
+  ],
+  "trace": [
+   "find_venues(any type): 21 venues",
+   "find_venues(any type within 500 m of durham-cathedral): 15 venues",
+   "score_plan(start → cafedral → bill-bryson-library → durham-station): 10%",
+   "score_plan(start → cafedral → palace-green-library → durham-station): 5%",
+   "score_plan(start → flat-white-kitchen → palace-green-library → durham-station): 5%",
+   "score_plan(start → cafe-cenno → clayport-library → durham-station): 5%",
+   "Told Gemini to answer now: it has scored the most plans allowed",
+   "Dropped better plan cafedral → palace-green-library → durham-station: 5% is not higher than 10%",
+   "Dropped better plan flat-white-kitchen → palace-green-library → durham-station: 5% is not higher than 10%"
+  ],
+  "start_time": "10:00",
+  "stays": {
+   "cafedral": 60
+  },
+  "arrive_by": {
+   "durham-station": "16:00"
+  }
+ },
+ {
+  "text": "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4",
+  "profile": "blind_low_vision",
+  "saved_on": "2026-11-15",
+  "kind": "plan",
+  "message": "Here is a plan for visiting a café near the cathedral and the library before heading to the station.",
+  "venue_ids": [
+   "cafedral",
+   "bill-bryson-library",
+   "durham-station"
+  ],
+  "alternatives": [],
+  "dont_know": null,
+  "offered": [],
+  "notes": [
+   "Cafédral Durham is not known: we have no photo of it to check"
+  ],
+  "trace": [
+   "find_venues(any type): 21 venues",
+   "score_plan(start → cafedral → palace-green-library → durham-station): 82%",
+   "score_plan(start → cafedral → bill-bryson-library → durham-station): 95%",
+   "score_plan(start → flat-white-kitchen → palace-green-library → durham-station): 78%",
+   "score_plan(start → flat-white-kitchen → bill-bryson-library → durham-station): 94%",
+   "Told Gemini to answer now: it has scored the most plans allowed"
+  ],
+  "start_time": "10:00",
+  "stays": {
+   "cafedral": 60
+  },
+  "arrive_by": {
+   "durham-station": "16:00"
+  }
+ },
+ {
+  "text": "I'd like to visit the Oriental Museum",
+  "profile": "wheelchair",
+  "saved_on": "2026-11-15",
+  "kind": "dont_know",
+  "message": "I can't plan a visit to the Oriental Museum because it isn't on our checked list. Here are some checked attractions you might enjoy instead.",
+  "venue_ids": [],
+  "alternatives": [],
+  "dont_know": {
+   "case": "not_on_our_list",
+   "cant": "I can't plan a visit to the Oriental Museum.",
+   "why": "We haven't checked it, so we don't know how accessible it is.",
+   "closest": "Here are attractions we have checked."
+  },
+  "offered": [
+   "cathedral-museum",
+   "palace-green-library"
+  ],
+  "notes": [],
+  "trace": [
+   "find_venues(any type within 500 m of bill-bryson-library): 2 venues",
+   "find_venues(any type): 21 venues"
+  ],
+  "start_time": null,
+  "stays": {},
+  "arrive_by": {}
+ }
+]

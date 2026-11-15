@@ -1,7 +1,8 @@
 import 'leaflet/dist/leaflet.css'
+import { BaseTiles } from './BaseTiles'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, useMapEvents } from 'react-leaflet'
+import { CircleMarker, MapContainer, Polygon, Tooltip, useMapEvents } from 'react-leaflet'
 import { areaAPI } from '../services/area/api'
 import { VenueDetails } from './VenueDetails'
 import { VenuePins, VenuePinsKey } from './VenuePins'
@@ -76,10 +77,7 @@ export function StartPicker({ value, onChange, end, onEnd, onGo, going }: {
             scrollWheelZoom // scroll (or pinch) on the map to zoom in and out
             className="start-map"
           >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
+            <BaseTiles />
             <Polygon positions={area.data.outline} pathOptions={{ color: '#0b57d0', weight: 2, fill: false }} />
             <TapToChoose onChange={(at) => (tapSets === 'start' ? onChange(at) : onEnd(at))} />
             <VenuePins onOpenVenue={setOpenVenue} onGo={(venueId) => onGo({ venueId })} />

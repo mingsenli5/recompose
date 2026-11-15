@@ -8,6 +8,9 @@ export function AnswerMessage({ answer }: { answer: PlanAnswer }) {
   return (
     <p className={`answer-message by-${answer.message_by}`}>
       {answer.message_by === 'gemini' && <span className="ai-label">Written by Gemini (AI): </span>}
+      {answer.message_by === 'gemini_saved' && (
+        <span className="ai-label">Written by Gemini (AI) earlier, saved for the demo: </span>
+      )}
       {answer.message}
     </p>
   )

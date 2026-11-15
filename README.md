@@ -37,6 +37,17 @@ Under the planner, **Places: add or remove places** lets anyone using the app ad
 
 The Teaching and Learning Centre (TLC) is left out of the defaults on purpose: in the demo the team adds it live and Gemini annotates the team's own photos. Its best 4 photos for the demo (entrance, café counter, toilet, seating) and a ready-made checklist for them (filled by Gemini, checked by an AI review, not a person) are in `test-data/uploaded-images/tlc-demo/`, the one folder there that's kept in git and never reset; if Gemini fails on these photos (an error, no key, or no answer within 45 seconds), that earlier result loads by itself, with a plain note saying so ("Gemini didn't answer in time, so this shows its result for these photos from earlier"); the photos are recognised by their contents, and no other photos ever get it. **Use the TLC's ready-made result** loads it by hand too. The other 9 TLC photos are in `test-data/tlc-more-photos/`.
 
+## Demo mode (works with the network off)
+Real Gemini answers to the demo requests are saved in `test-data/demo/saved_answers.json` (in git). Tick **Demo mode** under the request box, and a saved request replays Gemini's saved answer instead of asking Gemini, so it works with no internet. When Gemini can't be reached (or there's no key), a saved request is replayed automatically too. Only Gemini's choices are saved (which places, in what order, what it said, and what you said about time): the routes, score and times are worked out again by our code, which needs no internet. A replayed answer is labelled "Written by Gemini (AI) earlier, saved for the demo", with a note saying when it was saved. Requests match whatever the case, spaces and punctuation, but the words must be the same; in demo mode, any other request lists the saved ones.
+
+Saved now: "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4" (for a wheelchair user, and for blind / low vision) and "I'd like to visit the Oriental Museum". To save another, with internet and a Gemini key (from the `backend` folder):
+
+```
+uv run python -m backend.demo_record wheelchair "your request"
+```
+
+The map's background images come from OpenStreetMap over the internet; their rules forbid downloading them in bulk for offline use, so we don't. The browser keeps the ones it has shown, so rehearse the demo once with internet on the demo laptop; if some still can't load, the map says so, and the routes, pins and warnings still show. "Watch the walk" is the demo walk.
+
 ## Watch the walk
 Above each plan map, **▶ Watch the walk** (an idea from WalkSafe, a DurHack 2025 project) sends dots along the routes at the same speed, greatly sped up so the longest takes 10 seconds, with a clock showing the walking time at your profile's speed on the flat (from `timing.py`; slopes and steps take longer) and each dot's metres and arrival time: on **Your route**, you on your route and someone on the ordinary shortest way (so you see the detour: the shorter way arrives first); on **Easier options**, your plan and each easier option side by side. A bar over the map says where your dot is and how steep it is, and turns red on a part you can't do on your own. Pause, resume or stop at any time. It's drawn from the route's own pieces, so it shows exactly what the map shows.
 

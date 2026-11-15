@@ -6,6 +6,7 @@ export type PlanRequest = {
   profile: Profile
   text: string
   start: [number, number] // [lat, lon]: the user's location or a tap on the map
+  demo?: boolean // feature 11: use the answers saved for the demo (no Gemini, works with the network off)
 }
 
 export type Stop = {
@@ -181,7 +182,7 @@ export type DontKnow = {
 export type PlanAnswer = {
   kind: 'plan' | 'dont_know' | 'question' | 'failed'
   message: string
-  message_by: 'gemini' | 'code' // who wrote the message: Gemini (AI) or our code
+  message_by: 'gemini' | 'gemini_saved' | 'code' // who wrote it: Gemini now, Gemini earlier (saved for the demo), or our code
   plan: Plan | null
   alternatives: Plan[] // better plans, each scored higher by code
   dont_know: DontKnow | null

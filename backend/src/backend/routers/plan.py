@@ -26,7 +26,7 @@ def make_plan(request: PlanRequest, planner: Annotated[Planner, Depends(get_plan
     outside the area we cover is refused politely (error 400, with the reason)."""
     if not covers(network, *request.start):
         raise HTTPException(400, OUTSIDE_MESSAGE)
-    return planner(request.profile, request.text, request.start)
+    return planner(request.profile, request.text, request.start, demo=request.demo)
 
 
 @router.post("/plan/reroute")

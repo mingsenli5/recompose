@@ -19,6 +19,7 @@ class PlanRequest(BaseModel):
     # Spaces at either end are removed; empty text is refused (error 422).
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     start: tuple[float, float]  # (lat, lon): the user's location or a tap on the map (feature 21)
+    demo: bool = False  # feature 11: use the answers saved for the demo (no Gemini, works with the network off)
 
 
 class Stop(BaseModel):
@@ -193,7 +194,8 @@ class PlanAnswer(BaseModel):
     """Feature 9: what POST /api/plan answers: a plan, "I don't know", a question back, or an honest failure."""
     kind: Literal["plan", "dont_know", "question", "failed"]
     message: str
-    message_by: Literal["gemini", "code"]  # who wrote the message: Gemini (AI) or our code
+    # who wrote the message: Gemini (AI) now, Gemini earlier (saved for the demo, feature 11), or our code
+    message_by: Literal["gemini", "gemini_saved", "code"]
     plan: Plan | None = None
     alternatives: list[Plan] = []  # better plans, each scored higher by code (and not less sure)
     dont_know: DontKnow | None = None

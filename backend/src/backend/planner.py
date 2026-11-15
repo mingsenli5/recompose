@@ -8,6 +8,7 @@ Depends(get_chat_maker), so tests can swap either for a fake (conftest.py switch
 
 import os
 from collections.abc import Callable
+from pathlib import Path
 from typing import Annotated
 
 import networkx as nx
@@ -21,13 +22,17 @@ from backend.plans import BuiltPlan, to_plan
 from backend.router.network import get_network
 from backend.schemas import PlanAnswer, Profile
 from backend.timing import start_time, time_day
+from backend.saved_answers import find_saved, get_saved_file, replay, saved_requests
 from backend.venues import Places, get_places
 
-Planner = Callable[[Profile, str, tuple[float, float]], PlanAnswer]  # (profile, request text, start (lat, lon))
+Planner = Callable[..., PlanAnswer]  # (profile, request text, start (lat, lon), demo=False)
 
 NO_KEY = "FAKE: there's no Gemini key here, so this is our sample plan: the same stops whatever you ask."
 GEMINI_DOWN = ("Gemini isn't answering right now ({why}), so this is our sample plan: the same stops "
                "whatever you ask, not made from your request.")
+SAVED_NOTE = ("Saved from Gemini's answer to this request on {date}{why}: Gemini wasn't asked just now. The routes, "
+              "score and times are worked out now, by our code.")
+DEMO_ONLY = "In demo mode, only the requests saved for the demo work (no Gemini). Try one of these: {texts}"
 
 
 def get_chat_maker() -> Callable[[], Chat] | None:
@@ -54,20 +59,38 @@ def to_answer(result: PlannerResult, profile: Profile, text: str) -> PlanAnswer:
 
 def get_planner(network: Annotated[nx.MultiDiGraph, Depends(get_network)],
                 places: Annotated[Places, Depends(get_places)],
-                make_chat: Annotated[Callable[[], Chat] | None, Depends(get_chat_maker)]) -> Planner:
-    """Return the planner to use: Gemini if there's a key, otherwise the FAKE sample plan (said so)."""
+                make_chat: Annotated[Callable[[], Chat] | None, Depends(get_chat_maker)],
+                saved_file: Annotated[Path, Depends(get_saved_file)]) -> Planner:
+    """Return the planner to use: Gemini if there's a key, otherwise the FAKE sample plan (said so). Feature 11:
+    in demo mode, or when Gemini can't be reached, a request saved for the demo replays Gemini's saved answer."""
 
     def sample(profile: Profile, text: str, start: tuple[float, float], why: str) -> PlanAnswer:
         return PlanAnswer(kind="plan", message=why, message_by="code",
                           plan=fake_planner(network, places, profile, text, start))
 
-    def planner(profile: Profile, text: str, start: tuple[float, float]) -> PlanAnswer:
+    def from_saved(profile: Profile, text: str, start: tuple[float, float], why: str) -> PlanAnswer | None:
+        """Gemini's saved answer to this request, replayed now (None if there's none, or it can't be replayed)."""
+        saved = find_saved(saved_file, text, profile)
+        result = replay(saved, network, places, profile, start) if saved else None
+        if result is None:
+            return None
+        answer = to_answer(result, profile, text)
+        note = SAVED_NOTE.format(date=saved["saved_on"], why=why)
+        return answer.model_copy(update={"message_by": "gemini_saved", "notes": [note, *answer.notes]})
+
+    def planner(profile: Profile, text: str, start: tuple[float, float], demo: bool = False) -> PlanAnswer:
+        if demo:
+            answer = from_saved(profile, text, start, " (demo mode)")
+            return answer or PlanAnswer(kind="failed", message_by="code", message=DEMO_ONLY.format(
+                texts="; ".join(f'"{t}"' for t in saved_requests(saved_file)) or "none saved yet"))
         if make_chat is None:
-            return sample(profile, text, start, NO_KEY)
+            return from_saved(profile, text, start, " (there's no Gemini key here)") or sample(profile, text, start, NO_KEY)
         try:
             result = plan_with_gemini(make_chat(), network, places, profile, text, start)
         except GeminiUnavailable as error:
-            return sample(profile, text, start, GEMINI_DOWN.format(why=str(error)[:80]))
+            why = str(error)[:80]
+            return (from_saved(profile, text, start, f" (Gemini isn't answering right now: {why})")
+                    or sample(profile, text, start, GEMINI_DOWN.format(why=why)))
         return to_answer(result, profile, text)
 
     return planner

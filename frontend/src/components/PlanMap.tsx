@@ -1,7 +1,8 @@
 import 'leaflet/dist/leaflet.css'
 import type L from 'leaflet'
+import { BaseTiles } from './BaseTiles'
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, Polyline, Popup, useMap, useMapEvents } from 'react-leaflet'
 import { BUSY_ROAD, CANNOT_USE, GRADES, ORDINARY, STEEPNESS } from '../grades'
 import { DETAIL_ZOOM, LAYER_WORDS, PROFILE_MAP, type Layer, type MapView } from '../mapLayers'
 import type { MapPiece, Plan } from '../services/plan/types'
@@ -83,10 +84,7 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
         scrollWheelZoom // scroll (or pinch) on the map to zoom in and out
         className="plan-map"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <BaseTiles />
         {showing('busy') &&
           plan.route_pieces
             .filter((p) => p.busy_road !== null)
