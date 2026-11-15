@@ -177,6 +177,11 @@ function seatedInWheelchair(look: Look) {
   return group
 }
 
+// Only the head, centred on the origin and facing +z (for the face bubble on the map: see face.ts).
+export function buildHead(profile: Profile): Group {
+  return head(LOOKS[profile], profile === 'sensory')
+}
+
 export function buildFigure(profile: Profile): Group {
   const look = LOOKS[profile]
   if (profile === 'wheelchair') return seatedInWheelchair(look)

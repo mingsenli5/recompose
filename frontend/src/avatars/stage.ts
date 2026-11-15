@@ -31,7 +31,7 @@ camera.lookAt(0, 1.13, 0)
 
 // The shared 3D surface: made the first time it's needed; null if this device can't do 3D.
 let renderer: WebGLRenderer | null | undefined
-function getRenderer() {
+export function getRenderer() {
   if (renderer === undefined) {
     try {
       renderer = new WebGLRenderer({ antialias: true, alpha: true })
