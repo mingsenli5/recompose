@@ -10,9 +10,12 @@ Everything is passed in, so tests use small fake data. Every number is in scorin
 from collections import defaultdict
 
 from backend.router.grading import CONFIRMED, LIKELY
+from backend.router.profiles import WALKING_BENCH_WITHIN_M
 from backend.router.route import short_reason
-from backend.schemas import AI_REVIEWER, Profile, Route, Score, ScorePart, Venue
-from backend.scoring_rules import CANNOT_USE_CAP, LIKELY_SURE, NO_ANSWER_POINTS, NO_ANSWER_WORDS, SURE_FACTOR
+from backend.schemas import AI_REVIEWER, Facility, Profile, Route, Score, ScorePart, Venue
+from backend.scoring_rules import (CANNOT_USE_CAP, DAY_LIMITS, DAY_MAX_POINTS, LIKELY_SURE, NO_ANSWER_POINTS,
+                                   NO_ANSWER_WORDS, SURE_FACTOR, TOILET_WITHIN_M)
+from backend.venues import along_line
 
 KNOWN = ("yes", "no")  # "cant_tell" and "not_shown" are unknown
 
@@ -96,3 +99,63 @@ def score_plan(parts: list[ScorePart]) -> Score:
     reasons.append(" · ".join(f"{p.name}: {'not known' if p.percent is None else f'{p.percent}%'}" for p in parts))
     sure = sum(p.sure_percent for p in parts) / len(parts)
     return Score(percent=weakest.percent, sure_percent=round(sure), reasons=reasons, parts=parts)
+
+
+def longest_gap(positions: list[float], length: float) -> float:
+    """The longest stretch of the day (in metres along it) with none of these positions in it."""
+    stops = [0.0, *sorted(positions), length]
+    return max(b - a for a, b in zip(stops, stops[1:]))
+
+
+def score_day(legs: list[Route], venues: list[Venue], facilities: list[Facility], profile: Profile) -> ScorePart | None:
+    """Whole-day checks for things that build up: total distance, total climbing, and the longest
+    stretch with no bench or no accessible toilet near the route. None if this profile has none.
+    Toilets count if OpenStreetMap says wheelchair=yes, or a venue's checklist says accessible_toilet=yes;
+    toilets whose access isn't known lower how sure, not the score."""
+    limits = DAY_LIMITS.get(profile)
+    if limits is None:
+        return None
+    pieces = [p for leg in legs for p in leg.pieces]
+    length = sum(p.length_m for p in pieces)
+    line = [point for leg in legs for point in leg.line()]
+
+    toilets = [f for f in facilities if f.kind == "toilets"]
+    benches = [f for f in facilities if f.kind in ("bench", "picnic_table")]
+    venue_toilets = [v for v in venues if v.checklist and v.checklist.answers["accessible_toilet"].answer == "yes"]
+    drawn_length, found = along_line(line, toilets + benches + venue_toilets)
+    scale = length / drawn_length if drawn_length else 0  # positions in route metres, like length
+    where = dict(zip(map(id, toilets + benches + venue_toilets), found))
+
+    def gap(places, within_m):
+        return longest_gap([where[id(p)][1] * scale for p in places if where[id(p)][0] <= within_m], length)
+
+    usable_toilets = [t for t in toilets if t.wheelchair == "yes"] + venue_toilets
+    measured = {
+        "distance_m": length,
+        "climb_m": sum(p.length_m * p.slope_percent / 100 for p in pieces if p.slope_percent > 0),
+        "bench_gap_m": gap(benches, WALKING_BENCH_WITHIN_M),
+        "toilet_gap_m": gap(usable_toilets, TOILET_WITHIN_M),
+    }
+    words = {
+        "distance_m": lambda v: f"{v:,.0f} m in all",
+        "climb_m": lambda v: f"{v:,.0f} m of climbing",
+        "bench_gap_m": lambda v: f"longest stretch: {v:,.0f} m with no bench within {WALKING_BENCH_WITHIN_M} m",
+        "toilet_gap_m": lambda v: f"longest stretch: {v:,.0f} m with no accessible toilet within {TOILET_WITHIN_M} m",
+    }
+    points_off, reasons = 0, []
+    for check, limit in limits.items():
+        value = measured[check]
+        if value > limit:
+            points = min(DAY_MAX_POINTS, round(100 * (value / limit - 1)))
+            points_off += points
+            reasons.append(f"−{points}: {words[check](value)} (more than {limit:,} m)")
+        else:
+            reasons.append(f"OK: {words[check](value)}")
+
+    near = [t for t in toilets if where[id(t)][0] <= TOILET_WITHIN_M]
+    unknown = [t for t in near if t.wheelchair is None]
+    if "toilet_gap_m" in limits and unknown:
+        reasons.append(f"Not known if {len(unknown)} of the {len(near)} toilets near the route are accessible")
+    sure = 1 - len(unknown) / len(near) if "toilet_gap_m" in limits and near else 1.0
+    return ScorePart(kind="day", name="Whole day", percent=max(0, 100 - points_off),
+                     sure_percent=round(sure * 100), reasons=reasons)

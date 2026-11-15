@@ -1,9 +1,9 @@
 """Tests for scoring.py (feature 8). Small fake venues, made up here; no files or internet needed."""
 
-from backend.schemas import (AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Route, RoutePiece,
-                             RouteSummary, Venue)
-from backend.scoring import score_leg, score_plan, score_venue
-from backend.scoring_rules import CANNOT_USE_CAP, NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
+from backend.schemas import (AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, Route,
+                             RoutePiece, RouteSummary, Venue)
+from backend.scoring import score_day, score_leg, score_plan, score_venue
+from backend.scoring_rules import CANNOT_USE_CAP, DAY_LIMITS, NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
 
 
 def checklist(checked_by="Team member", default="yes", **answers) -> Checklist:
@@ -151,3 +151,97 @@ def test_when_two_parts_are_equally_weak_the_earlier_one_is_named():
     # Leg 2 can only be reached by doing leg 1, so the first problem of the day is the one to fix.
     plan = score_plan([score_leg(leg(piece(extra_m=100)), "Leg 1"), score_leg(leg(piece(extra_m=100)), "Leg 2")])
     assert plan.reasons[0].startswith("Weakest part: Leg 1")
+
+
+# ---- Whole-day checks: things that build up over the day
+
+LAT, LON = 54.77, -1.58
+M_PER_DEGREE_LAT = 111_200  # roughly
+
+
+def north(metres):
+    return LAT + metres / M_PER_DEGREE_LAT
+
+
+def straight_leg(from_m, to_m, slope_percent=0.0) -> Route:
+    """FAKE: a made-up leg running straight north, from from_m to to_m metres north of (LAT, LON),
+    as ONE piece with only its two end points (so a place beside its middle is near no point)."""
+    p = RoutePiece(line=[(north(from_m), LON), (north(to_m), LON)], length_m=to_m - from_m, name="Fake Street",
+                   grade="confirmed", notes=[], slope_percent=slope_percent, extra_m=0, cannot_use=[])
+    return leg(p)
+
+
+def bench(metres_north, metres_east=0):
+    return Facility(kind="bench", osm="node/1", lat=north(metres_north), lon=LON + metres_east / 64_000)
+
+
+def toilet(metres_north, wheelchair="yes"):
+    return Facility(kind="toilets", osm="node/2", lat=north(metres_north), lon=LON, wheelchair=wheelchair)
+
+
+def benches_every(metres, up_to):
+    return [bench(m) for m in range(0, up_to + 1, metres)]
+
+
+def toilets_every(metres, up_to):
+    return [toilet(m) for m in range(0, up_to + 1, metres)]
+
+
+def test_a_long_day_lowers_the_score_for_walking_aid_and_says_by_how_much():
+    limit = DAY_LIMITS["walking_limited_energy"]["distance_m"]
+    facilities = benches_every(100, 2 * limit) + toilets_every(500, 2 * limit)
+    short = score_day([straight_leg(0, limit)], [], facilities, "walking_limited_energy")
+    long = score_day([straight_leg(0, limit), straight_leg(limit, 2 * limit)], [], facilities, "walking_limited_energy")
+    assert short.percent == 100
+    assert long.percent < 100
+    assert any(r.startswith("−") and f"{2 * limit:,} m in all" in r for r in long.reasons)
+
+
+def test_profiles_with_no_whole_day_checks_get_no_day_part():
+    assert score_day([straight_leg(0, 10_000)], [], [], "blind_low_vision") is None
+
+
+def test_climbing_adds_up_over_the_day():
+    flat = score_day([straight_leg(0, 500)], [], benches_every(100, 500) + toilets_every(500, 500),
+                     "walking_limited_energy")
+    hilly = score_day([straight_leg(0, 500, slope_percent=10)], [], benches_every(100, 500) + toilets_every(500, 500),
+                      "walking_limited_energy")
+    assert hilly.percent < flat.percent
+    assert any("50 m of climbing" in r for r in hilly.reasons)
+
+
+def test_a_long_stretch_with_no_bench_lowers_the_score():
+    every_100 = score_day([straight_leg(0, 1000)], [], benches_every(100, 1000) + toilets_every(500, 1000),
+                          "walking_limited_energy")
+    only_at_start = score_day([straight_leg(0, 1000)], [], [bench(0)] + toilets_every(500, 1000),
+                              "walking_limited_energy")
+    assert every_100.percent == 100
+    assert only_at_start.percent < 100
+    assert any("1,000 m with no bench" in r for r in only_at_start.reasons)
+
+
+def test_a_bench_too_far_from_the_route_does_not_count():
+    far = [bench(m, metres_east=300) for m in range(0, 1001, 100)]
+    part = score_day([straight_leg(0, 1000)], [], far + toilets_every(500, 1000), "walking_limited_energy")
+    assert any("1,000 m with no bench" in r for r in part.reasons)
+
+
+def test_gaps_are_measured_along_the_line_not_just_at_its_points():
+    # The leg's only points are its two ends, 3,000 m apart; the toilet is beside the middle.
+    part = score_day([straight_leg(0, 3000)], [], [toilet(1500)], "wheelchair")
+    assert any("1,500 m with no accessible toilet" in r for r in part.reasons)
+
+
+def test_a_venue_with_an_accessible_toilet_counts_as_a_toilet():
+    cafe = venue(checklist(accessible_toilet="yes"))
+    cafe = cafe.model_copy(update={"lat": north(1500), "lon": LON})
+    part = score_day([straight_leg(0, 3000)], [cafe], [], "wheelchair")
+    assert any("1,500 m with no accessible toilet" in r for r in part.reasons)
+
+
+def test_toilets_whose_access_is_not_known_lower_how_sure_not_the_score():
+    known = score_day([straight_leg(0, 1000)], [], toilets_every(500, 1000), "wheelchair")
+    with_unknown = score_day([straight_leg(0, 1000)], [], toilets_every(500, 1000) + [toilet(250, wheelchair=None)],
+                             "wheelchair")
+    assert with_unknown.percent == known.percent
+    assert with_unknown.sure_percent < known.sure_percent

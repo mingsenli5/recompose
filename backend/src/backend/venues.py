@@ -91,6 +91,21 @@ def metres_from(target: BaseGeometry, places: list) -> list[float]:
     return [float(d) for d in points.to_crs(grid).distance(target_m)]
 
 
+def along_line(line: list[tuple[float, float]], places: list) -> tuple[float, list[tuple[float, float]]]:
+    """For a route line [(lat, lon), ...]: its length in metres, and for each place (anything with lat
+    and lon), (metres from the line, metres along the line to the nearest point on it).
+
+    Measured from the whole line, not just its corners, on the same map grid as metres_from()."""
+    shape = gpd.GeoSeries([LineString([(lon, lat) for lat, lon in line])], crs="epsg:4326")
+    grid = shape.estimate_utm_crs()
+    line_m = shape.to_crs(grid).iloc[0]
+    found = []
+    if places:
+        points = gpd.GeoSeries(gpd.points_from_xy([p.lon for p in places], [p.lat for p in places]), crs="epsg:4326")
+        found = [(float(line_m.distance(pt)), float(line_m.project(pt))) for pt in points.to_crs(grid)]
+    return float(line_m.length), found
+
+
 def within(target: BaseGeometry, places: list, within_m: float) -> list[tuple[object, float]]:
     """The places within within_m of the target, nearest first, each with its distance in metres."""
     found = [(p, round(d, 1)) for p, d in zip(places, metres_from(target, places)) if d <= within_m]

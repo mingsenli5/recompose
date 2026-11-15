@@ -58,6 +58,16 @@ NO_ANSWER_WORDS = {
 CANNOT_USE_CAP = 20  # a leg with something this profile can't use (least-steep fallback) scores at most this
 LIKELY_SURE = 0.5  # how sure: ✅ metres count fully, 🟡 metres half, ⚪ metres not at all (grading.py)
 
+# ---- Whole-day checks: things that build up over the day. Each check over its limit takes off
+# 1 point for each 1% over, at most DAY_MAX_POINTS each. A profile not listed has no whole-day checks.
+DAY_LIMITS: dict[str, dict[str, int]] = {
+    "wheelchair": {"distance_m": 3000, "climb_m": 60, "toilet_gap_m": 1500},
+    "walking_limited_energy": {"distance_m": 1500, "climb_m": 30, "bench_gap_m": 300, "toilet_gap_m": 1500},
+}
+DAY_MAX_POINTS = 40
+TOILET_WITHIN_M = 200  # a toilet this close to the route counts as on the way
+# (benches use WALKING_BENCH_WITHIN_M from router/profiles.py, the same distance the router uses)
+
 # ---- How sure we are: how much each kind of check is trusted.
 SURE_FACTOR = {
     "team": 1.0,  # checked by a person in the team
