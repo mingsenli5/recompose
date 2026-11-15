@@ -5,6 +5,7 @@ Run from the backend folder:
 """
 
 import json
+import re
 
 import networkx as nx
 import pytest
@@ -176,7 +177,7 @@ def test_gemini_chooses_the_stops_and_code_builds_and_scores_the_plan(app, clien
     assert answer["kind"] == "plan" and answer["message_by"] == "gemini"
     assert answer["message"] == "Straight to the station."
     assert [s["name"] for s in answer["plan"]["stops"]] == ["Fake durham-station"]
-    assert answer["plan"]["stops"][0]["arrive"] is None  # times aren't worked out yet (feature 22)
+    assert re.fullmatch(r"\d\d:\d\d", answer["plan"]["stops"][0]["arrive"])  # worked out in code (feature 22)
     assert any(t.startswith("find_venues") for t in answer["trace"])
 
 
@@ -196,3 +197,21 @@ def test_when_gemini_is_busy_the_sample_plan_is_shown_and_says_why(app, client):
     answer = client.post("/api/plan", json=REQUEST).json()
     assert answer["kind"] == "plan" and answer["message_by"] == "code"
     assert "Gemini isn't answering" in answer["message"] and "sample plan" in answer["message"]
+
+
+# ---- Feature 22: times, worked out in code from what the user said
+
+def test_the_time_the_user_said_reaches_the_plan_and_a_missed_deadline_is_flagged(app, client):
+    use_fake_gemini(app, FIND_ALL, gemini_answer(
+        kind="plan", venue_ids=["durham-station"], message="Straight to the station.",
+        start_time="15:55", arrive_by=[{"venue_id": "durham-station", "by": "16:00"}]))
+    plan = client.post("/api/plan", json=REQUEST).json()["plan"]
+    assert plan["timing"]["start"] == "15:55" and plan["timing"]["start_asked"]
+    [problem] = [p for p in plan["timing"]["problems"] if p["kind"] == "deadline"]
+    assert "16:00" in problem["message"] and problem["fix"].startswith("Start by")
+
+
+def test_the_sample_plan_has_times_too(client):
+    plan = client.post("/api/plan", json=REQUEST).json()["plan"]
+    assert all(re.fullmatch(r"\d\d:\d\d", s["arrive"]) for s in plan["stops"])
+    assert not plan["timing"]["start_asked"]

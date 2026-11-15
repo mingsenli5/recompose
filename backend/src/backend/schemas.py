@@ -24,10 +24,30 @@ class Stop(BaseModel):
     kind: str  # e.g. "cafe", "library", "station"
     lat: float
     lon: float
-    arrive: str | None  # "HH:MM"; None = not worked out yet (day timing is feature 22)
+    arrive: str | None  # "HH:MM", an estimate worked out in code (timing.py); None = not worked out
+    leave: str | None = None  # "HH:MM", after the stay
+    stay_minutes: int | None = None
+    walk_minutes: int | None = None  # the walk from the last place (or the start), rests not included
+    rest_minutes: int = 0  # rests on that walk (walking aid / limited energy)
 
 
 Band = Literal["good", "some", "poor"]  # the score in words, decided only by scoring.band()
+
+
+class TimeProblem(BaseModel):
+    """Feature 22: something wrong with the day's times, found by code (timing.py), with a fix where there is one."""
+    kind: Literal["deadline", "closed", "hours_unknown"]
+    venue_id: str
+    message: str  # e.g. "You'd reach Durham station at 16:20, 20 min after 16:00."
+    fix: str | None = None  # e.g. "Start by 13:40, or spend 20 min less at Vennels."
+
+
+class DayTiming(BaseModel):
+    """Feature 22: when the day starts, and what's wrong with its times (empty if nothing)."""
+    start: str  # "HH:MM"
+    day: str  # e.g. "Monday"
+    start_asked: bool  # True: the time the user asked for; False: now (they didn't say)
+    problems: list[TimeProblem]
 
 
 class ScorePart(BaseModel):
@@ -62,6 +82,7 @@ class Plan(BaseModel):
     length_m: int  # this route's whole length, to compare with the ordinary way
     flights_of_steps: int
     score: Score
+    timing: DayTiming | None = None  # feature 22; None = times not worked out
 
 
 class DontKnow(BaseModel):

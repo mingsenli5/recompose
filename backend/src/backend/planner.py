@@ -17,9 +17,10 @@ from fastapi import Depends
 from backend.fake_plan import fake_planner
 from backend.gemini_chat import GeminiChat, GeminiUnavailable
 from backend.gemini_planner import Chat, PlannerResult, plan_with_gemini
-from backend.plans import to_plan
+from backend.plans import BuiltPlan, to_plan
 from backend.router.network import get_network
 from backend.schemas import PlanAnswer, Profile
+from backend.timing import start_time, time_day
 from backend.venues import Places, get_places
 
 Planner = Callable[[Profile, str, tuple[float, float]], PlanAnswer]  # (profile, request text, start (lat, lon))
@@ -35,12 +36,18 @@ def get_chat_maker() -> Callable[[], Chat] | None:
     return GeminiChat if os.environ.get("GEMINI_API_KEY") else None
 
 
+def timed(plan: BuiltPlan, result: PlannerResult, profile: Profile, text: str):
+    """The plan as the page gets it, with its times worked out in code (feature 22) from what the user said."""
+    times = time_day(plan.legs, plan.venues, profile, start_time(result.start_time), result.stays, result.arrive_by)
+    return to_plan(plan, profile, text, times, start_asked=result.start_time is not None)
+
+
 def to_answer(result: PlannerResult, profile: Profile, text: str) -> PlanAnswer:
-    """Gemini's checked result as the page gets it. Times aren't worked out yet (feature 22)."""
+    """Gemini's checked result as the page gets it, with times worked out in code."""
     return PlanAnswer(
         kind=result.kind, message=result.message, message_by="code" if result.kind == "failed" else "gemini",
-        plan=to_plan(result.plan, profile, text) if result.plan else None,
-        alternatives=[to_plan(p, profile, text) for p in result.alternatives],
+        plan=timed(result.plan, result, profile, text) if result.plan else None,
+        alternatives=[timed(p, result, profile, text) for p in result.alternatives],
         dont_know=result.dont_know, offered=[v.name for v in result.offered], notes=result.notes,
         trace=result.trace)
 

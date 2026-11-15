@@ -5,7 +5,7 @@ import json
 
 import networkx as nx
 
-from backend.gemini_planner import Reply, plan_with_gemini
+from backend.gemini_planner import MAX_ROUNDS, Reply, plan_with_gemini
 from backend.planner_tools import SCORE_LIMIT
 from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Venue
 from backend.venues import Places
@@ -157,6 +157,13 @@ def test_gemini_that_never_stops_calling_tools_gets_an_honest_failure():
     assert result.kind == "failed"
 
 
+def test_an_answer_after_the_last_allowed_round_of_tools_is_accepted():
+    # Real case: 2 find_venues rounds + 4 score_plan rounds = MAX_ROUNDS, then a good answer.
+    rounds = [calls(FIND_ALL)] * MAX_ROUNDS
+    result = plan(FakeChat(*rounds, answer(venue_ids=["cafe-a", "station-c"])))
+    assert result.kind == "plan"
+
+
 # ---- Honest answers
 
 def test_a_stop_we_have_no_photo_of_is_said_plainly_by_code():
@@ -296,3 +303,30 @@ def test_once_the_score_limit_is_used_gemini_is_told_to_answer_with_no_more_tool
     assert result.kind == "plan"
     assert chat.must_answer == [False, False, True]  # the request, find_venues' results, then the scores
     assert any("answer now" in t for t in result.trace)
+
+
+# ---- Feature 22: Gemini only passes on what the user said about time; code checks it
+
+def timed_answer(**times) -> Reply:
+    return Reply(tool_calls=[], text=json.dumps({"kind": "plan", "venue_ids": ["cafe-a", "station-c"],
+                                                 "message": "Here is your day.", **times}), finished=True)
+
+
+def test_the_times_the_user_said_are_passed_on_to_code():
+    result = plan(FakeChat(calls(FIND_ALL), timed_answer(
+        start_time="10:00", stays=[{"venue_id": "cafe-a", "minutes": 90}],
+        arrive_by=[{"venue_id": "station-c", "by": "16:00"}])))
+    assert result.kind == "plan"
+    assert (result.start_time, result.stays, result.arrive_by) == ("10:00", {"cafe-a": 90}, {"station-c": "16:00"})
+
+
+def test_a_deadline_for_a_venue_not_in_the_plan_is_rejected():
+    result = plan(FakeChat(calls(FIND_ALL), timed_answer(arrive_by=[{"venue_id": "library-b", "by": "16:00"}]),
+                           timed_answer(arrive_by=[{"venue_id": "library-b", "by": "16:00"}])))
+    assert result.kind == "failed"
+    assert any("aren't in the plan" in t for t in result.trace)
+
+
+def test_a_time_that_is_not_hh_mm_is_rejected():
+    result = plan(FakeChat(calls(FIND_ALL), timed_answer(start_time="4pm"), timed_answer(start_time="4pm")))
+    assert result.kind == "failed"

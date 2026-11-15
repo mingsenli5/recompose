@@ -534,6 +534,87 @@
   background: var(--surface);
 }
 
+/* Feature 22: the start, the walks between stops, and problems with the times. */
+.timeline {
+  gap: 0;
+}
+
+.timeline .timeline-start {
+  min-height: 0;
+  background: none;
+}
+
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  margin: 0 7px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #1a7f37;
+  box-shadow: 0 0 0 1px var(--border);
+  flex-shrink: 0;
+}
+
+.timeline .timeline-walk {
+  min-height: 0;
+  margin-left: 27px;
+  padding: 6px 0 6px 21px;
+  border-left: 2px dotted var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.timeline-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.timeline-line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+
+.timeline-sub {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.timeline-details {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.timeline-intro {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.time-problems {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.time-problems li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-left: 4px solid #cf222e;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.time-problems li > span:first-child {
+  color: #cf222e;
+  font-weight: 700;
+}
+
 .timeline-number {
   display: inline-grid;
   place-items: center;

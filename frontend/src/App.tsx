@@ -86,7 +86,7 @@ function App() {
               />
               {/* A new profile starts the map with that profile's own view and layers. */}
               <PlanMap key={shown.profile} plan={shown} shownLeg={shownLeg} onOpenVenue={setOpenVenue} />
-              <Timeline stops={shown.stops} onOpenVenue={setOpenVenue} />
+              <Timeline stops={shown.stops} timing={shown.timing} onOpenVenue={setOpenVenue} />
               {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
             </>
           )}

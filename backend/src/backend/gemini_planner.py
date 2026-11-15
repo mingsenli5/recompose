@@ -19,11 +19,11 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
 import networkx as nx
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from backend.plans import BuiltPlan, build_plan
 from backend.planner_tools import ToolBox
-from backend.schemas import DontKnow, Profile, Venue
+from backend.schemas import ClockTime, DontKnow, Profile, Venue
 from backend.venues import Places, find_venues
 
 MAX_ROUNDS = 6  # rounds of tool calls before we give up on a request
@@ -39,6 +39,18 @@ FAILED_MESSAGE = ("Sorry, I couldn't make a plan I can check. Please try asking 
                   "or name the kind of places you'd like to visit.")
 
 
+class Stay(BaseModel):
+    """How long the user said they want at a venue (feature 22)."""
+    venue_id: str
+    minutes: int = Field(ge=0, le=480)
+
+
+class ArriveBy(BaseModel):
+    """A time the user said they must reach a venue by (feature 22), e.g. "station by 4" -> 16:00."""
+    venue_id: str
+    by: ClockTime  # "HH:MM", 24-hour
+
+
 class GeminiAnswer(BaseModel):
     """The fixed shape of Gemini's final answer (given to Gemini as the reply's shape)."""
     kind: Literal["plan", "dont_know", "question"]
@@ -48,6 +60,10 @@ class GeminiAnswer(BaseModel):
     message: str  # plan: a short note; question: the one question. No numbers about distance, slope, time taken or score
     alternatives: list[list[str]] = []  # up to 2 better plans' venue ids, if the plan scores low
     dont_know: DontKnow | None = None  # needed when kind is "dont_know"
+    # Feature 22: only what the user said about time (code works out every time from these):
+    start_time: ClockTime | None = None  # "HH:MM", 24-hour, if they said when they start; else code uses now
+    stays: list[Stay] = []
+    arrive_by: list[ArriveBy] = []
 
 
 @dataclass(frozen=True)
@@ -75,6 +91,9 @@ class PlannerResult:
     alternatives: list[BuiltPlan] = field(default_factory=list)  # better plans, each checked higher by code
     notes: list[str] = field(default_factory=list)  # added by code, e.g. a stop we have no photo of
     trace: list[str] = field(default_factory=list)  # what Gemini did, in plain words
+    start_time: str | None = None  # feature 22: what the user said about time, checked (see GeminiAnswer)
+    stays: dict[str, int] = field(default_factory=dict)  # venue id -> minutes
+    arrive_by: dict[str, str] = field(default_factory=dict)  # venue id -> "HH:MM"
 
 
 class Rejected(Exception):
@@ -92,7 +111,7 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
         if tools.limit_reached and not any("answer now" in t for t in tools.trace):
             tools.trace.append("Told Gemini to answer now: it has scored the most plans allowed")
         reply = chat.send(tool_results=results, must_answer=tools.limit_reached)
-    else:
+    if reply.tool_calls:  # checked after the last round too, so an answer then still counts
         raise Rejected(f"still calling tools after {MAX_ROUNDS} rounds", can_retry=False)
     if not reply.finished:
         raise Rejected("the reply was cut off")
@@ -105,6 +124,10 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
         raise Rejected(f"venue ids not returned by find_venues: {', '.join(invented)}")
     if answer.kind == "plan" and not answer.venue_ids:
         raise Rejected("a plan needs at least one venue id")
+    timed = [t.venue_id for t in [*answer.stays, *answer.arrive_by]]
+    not_in_plan = [i for i in timed if i not in answer.venue_ids]
+    if not_in_plan:
+        raise Rejected(f"stays or arrive_by name venues that aren't in the plan: {', '.join(not_in_plan)}")
     if answer.kind == "dont_know" and not (answer.dont_know and all(
             (answer.dont_know.cant.strip(), answer.dont_know.why.strip(), answer.dont_know.closest.strip()))):
         raise Rejected('an "I don\'t know" answer needs dont_know with cant, why and closest filled in')
@@ -163,7 +186,9 @@ def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profi
         else:
             alternatives.append(alternative)
     return PlannerResult(kind="plan", message=answer.message, plan=plan, alternatives=alternatives, notes=notes,
-                         trace=tools.trace)
+                         trace=tools.trace, start_time=answer.start_time,
+                         stays={s.venue_id: s.minutes for s in answer.stays},
+                         arrive_by={a.venue_id: a.by for a in answer.arrive_by})
 
 
 def not_better(alternative: BuiltPlan, plan: BuiltPlan) -> str | None:

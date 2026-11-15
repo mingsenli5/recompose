@@ -14,7 +14,26 @@ export type Stop = {
   kind: string
   lat: number
   lon: number
-  arrive: string | null // "HH:MM"; null = not worked out yet (day timing is feature 22)
+  arrive: string | null // "HH:MM", an estimate worked out in code (timing.py); null = not worked out
+  leave?: string | null // "HH:MM", after the stay
+  stay_minutes?: number | null
+  walk_minutes?: number | null // the walk from the last place (or the start), rests not included
+  rest_minutes?: number // rests on that walk (walking aid / limited energy)
+}
+
+// Feature 22: something wrong with the day's times, found by code, with a fix where there is one.
+export type TimeProblem = {
+  kind: 'deadline' | 'closed' | 'hours_unknown'
+  venue_id: string
+  message: string
+  fix: string | null
+}
+
+export type DayTiming = {
+  start: string // "HH:MM"
+  day: string // e.g. "Monday"
+  start_asked: boolean // true: the time the user asked for; false: now
+  problems: TimeProblem[]
 }
 
 // The score in words, decided only by the back end (scoring.py); the page never has cut-offs of its own.
@@ -98,6 +117,7 @@ export type Plan = {
   length_m: number // this route's whole length
   flights_of_steps: number
   score: Score
+  timing?: DayTiming | null // feature 22; null = times not worked out
 }
 
 // The fixed shape of "I don't know": what we can't do, why, and the closest thing we can offer.
