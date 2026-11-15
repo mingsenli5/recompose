@@ -175,3 +175,25 @@ export type PlanAnswer = {
   notes: string[] // added by code, e.g. a phone number from our data
   trace: string[] // what Gemini did
 }
+
+// Easier options (POST /api/plan/easier): for each stop, an easier place of the same kind, or an honest "none".
+export type EasierSwap = {
+  venue_id: string
+  name: string
+  metres: number
+  further: boolean
+  gains: string[]
+  note: string | null // e.g. why the whole day's score doesn't change
+  plan: Plan
+}
+export type EasierStop = {
+  venue_id: string
+  name: string
+  kind: 'swap' | 'none' | 'fine' | 'kept'
+  message: string
+  why_hard: string[]
+  why: string | null
+  closest: string | null
+  swap: EasierSwap | null
+}
+export type EasierAnswer = { stops: EasierStop[] }

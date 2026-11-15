@@ -74,3 +74,14 @@ def test_blocking_the_only_way_says_so(client):
 
 def test_a_venue_we_dont_have_is_refused(client):
     assert reroute(client, [], venue_ids=["nowhere"]).status_code == 400
+
+
+# ---- Easier options for the same day (POST /api/plan/easier)
+
+def test_easier_options_come_back_for_each_stop_in_order(client):
+    body = {"profile": "wheelchair", "text": "coffee then the station", "start": list(START),
+            "venue_ids": ["cafe", "station"], "blocked": [], "start_time": "10:00", "start_asked": True,
+            "stays": {}, "arrive_by": {}}
+    answer = client.post("/api/plan/easier", json=body).json()
+    assert [(s["venue_id"], s["kind"]) for s in answer["stops"]][1] == ("station", "kept")
+    assert answer["stops"][0]["kind"] in ("fine", "none", "swap")

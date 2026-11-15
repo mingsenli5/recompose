@@ -112,6 +112,34 @@ class RerouteAnswer(BaseModel):
     blocked: list[str]  # the blocked parts' street names, in plain words
 
 
+class EasierSwap(BaseModel):
+    """An easier place of the same kind, and the whole day with it instead (easier.py)."""
+    venue_id: str
+    name: str
+    metres: int  # from the original stop
+    further: bool  # nothing nearby was easier, so this is further away
+    gains: list[str]  # e.g. "This part of your day: 18% → 64%", "230 m less over 1 in 12 (8.3%)"
+    note: str | None = None  # e.g. "The whole day stays at 5%: another part of it is harder."
+    plan: "Plan"
+
+
+class EasierStop(BaseModel):
+    """One stop of the day: an easier place ("swap"), an honest "none", already easy ("fine"), or never
+    swapped ("kept": the station)."""
+    venue_id: str
+    name: str
+    kind: Literal["swap", "none", "fine", "kept"]
+    message: str
+    why_hard: list[str] = []
+    why: str | None = None  # with "none": why nothing is easier
+    closest: str | None = None  # with "none": the closest thing we can offer
+    swap: EasierSwap | None = None
+
+
+class EasierAnswer(BaseModel):
+    stops: list[EasierStop]
+
+
 class Verdict(BaseModel):
     """Can you manage this day on your own? Decided by code (expect.py) from what's on the route and at the venues."""
     level: Literal["alone", "with_help"]

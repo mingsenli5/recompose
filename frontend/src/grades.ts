@@ -48,6 +48,9 @@ export const STEEPNESS: Record<Steepness, { label: string; meaning: string; colo
 }
 export const STEEPNESS_ORDER: Steepness[] = ['level', 'gentle', 'steep', 'very_steep', 'steps']
 
+// Easier options: the other easier days (not the chosen one), in plain purple.
+export const EASIER_OTHER = '#8250df'
+
 // The ordinary shortest way: grey dashes under our route.
 export const ORDINARY = { color: '#57606a', weight: 4, dash: '8 8' }
 

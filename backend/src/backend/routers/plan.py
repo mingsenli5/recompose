@@ -10,7 +10,9 @@ from backend.plans import build_plan, to_plan
 from backend.router.area import OUTSIDE_MESSAGE, covers
 from backend.router.network import get_network
 from backend.router.route import NoWayRound, street
-from backend.schemas import PlanAnswer, PlanRequest, RerouteAnswer, RerouteRequest
+from backend.easier import easier_options
+from backend.schemas import (EasierAnswer, EasierStop, EasierSwap, PlanAnswer, PlanRequest, RerouteAnswer,
+                             RerouteRequest)
 from backend.timing import DayTimes, start_time, time_day
 from backend.venues import Places, get_places
 
@@ -69,3 +71,34 @@ def blocked_names(network: nx.MultiDiGraph, blocked: list[str]) -> list[str]:
         if name not in names:
             names.append(name)
     return names
+
+
+@router.post("/plan/easier")
+def easier(request: RerouteRequest, network: Annotated[nx.MultiDiGraph, Depends(get_network)],
+           places: Annotated[Places, Depends(get_places)]) -> EasierAnswer:
+    """Easier options for the day as it is (with anything blocked): for each hard stop, a place of the same kind
+    that makes the day easier, or an honest "no easier one". Worked out in code (easier.py); Gemini isn't asked."""
+    by_id = {v.id: v for v in places.venues}
+    unknown = [i for i in request.venue_ids if i not in by_id]
+    if unknown:
+        raise HTTPException(400, f"Unknown venue ids: {', '.join(unknown)}")
+    blocked = set(request.blocked)
+    try:
+        built = build_plan(network, places, request.profile, [by_id[i] for i in request.venue_ids], request.start, blocked)
+    except NoWayRound:
+        raise HTTPException(409, "What you blocked leaves no way round, so there's no day to find easier options for.") from None
+    stops = []
+    for option in easier_options(network, places, request.profile, built, blocked):
+        swap = None
+        if option.swap:
+            new_id, old_id = option.swap.venue.id, option.venue.id
+            stays = {(new_id if k == old_id else k): v for k, v in request.stays.items()}  # the same stay there
+            times = time_day(option.swap.built.legs, option.swap.built.venues, request.profile,
+                             start_time(request.start_time), stays, request.arrive_by)
+            swap = EasierSwap(venue_id=new_id, name=option.swap.venue.name, metres=option.swap.metres,
+                              further=option.swap.further, gains=option.swap.gains, note=option.swap.note,
+                              plan=to_plan(option.swap.built, request.profile, request.text, times, request.start_asked))
+        stops.append(EasierStop(venue_id=option.venue.id, name=option.venue.name, kind=option.kind,
+                                message=option.message, why_hard=option.why_hard, why=option.why,
+                                closest=option.closest, swap=swap))
+    return EasierAnswer(stops=stops)

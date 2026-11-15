@@ -1,4 +1,4 @@
-import type { PlanAnswer, PlanRequest, RerouteAnswer, RerouteRequest } from './types'
+import type { EasierAnswer, PlanAnswer, PlanRequest, RerouteAnswer, RerouteRequest } from './types'
 
 // Every call to the back end about plans goes through here.
 // The page calls /api/... only; vite.config.ts passes it on to FastAPI on port 8000.
@@ -6,6 +6,8 @@ export const planAPI = {
   getPlan: (request: PlanRequest) => post<PlanAnswer>('/api/plan', request, "Couldn't make a plan"),
   // Feature 13: the same day, re-routed round blocked parts.
   reroute: (request: RerouteRequest) => post<RerouteAnswer>('/api/plan/reroute', request, "Couldn't re-route"),
+  // Easier options for the same day: for each hard stop, an easier place of the same kind, or an honest "none".
+  easier: (request: RerouteRequest) => post<EasierAnswer>('/api/plan/easier', request, "Couldn't look for easier options"),
 }
 
 async function post<T>(url: string, body: unknown, failed: string): Promise<T> {

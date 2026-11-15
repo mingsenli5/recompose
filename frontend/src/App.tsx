@@ -3,6 +3,8 @@ import { useState } from 'react'
 import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
 import { BlockBar } from './components/BlockBar'
+import { EasierOptions } from './components/EasierOptions'
+import { PlanTabs, type PlanTab } from './components/PlanTabs'
 import { MapHelp } from './components/MapHelp'
 import { PlacesPage } from './components/PlacesPage'
 import { PlanMap } from './components/PlanMap'
@@ -30,11 +32,14 @@ function App() {
   const [shownLeg, setShownLeg] = useState<number | null>(null)
   // The place whose details are open (a venue id), or null.
   const [openVenue, setOpenVenue] = useState<string | null>(null)
+  // Which tab is shown by the plan map: the route, or easier options.
+  const [tab, setTab] = useState<PlanTab>('route')
   // A different plan on screen starts with the whole route and no place open.
   function setShown(plan: Plan | null) {
     setShownPlan(plan)
     setShownLeg(null)
     setOpenVenue(null)
+    setTab('route')
   }
   // Feature 13: parts the user has blocked, and the plan re-routed round them (null = nothing blocked).
   const blocking = useBlocks(shown)
@@ -79,7 +84,7 @@ function App() {
             <>
               <p className="planned-for">
                 Planned for: {profileLabel(plan.profile)}
-                {shown !== answer.plan && ' (a better plan)'}
+                {shown !== answer.plan && ' (not your first plan: Back to the first plan is below)'}
                 {blocking.blocks.length > 0 && ', re-routed round what you blocked'}
               </p>
               <ScoreCard score={plan.score} verdict={plan.verdict} expect={plan.expect} />
@@ -93,17 +98,24 @@ function App() {
                 onOpenVenue={setOpenVenue}
               />
               {/* A new profile starts the map with that profile's own view and layers. */}
-              <MapHelp />
-              <BlockBar
-                blocks={blocking.blocks}
-                detour={blocking.detour}
-                problem={blocking.problem}
-                pending={blocking.pending}
-                onUnblock={blocking.unblock}
-                onClear={blocking.clear}
-              />
-              <PlanMap key={plan.profile} plan={plan} shownLeg={shownLeg} onOpenVenue={setOpenVenue} onBlock={blocking.block}
-                onBackToOriginal={blocking.blocks.length > 0 ? blocking.clear : undefined} />
+              <PlanTabs tab={tab} onTab={setTab} hard={plan.score.band !== 'good'} />
+              {tab === 'easier' ? (
+                <EasierOptions plan={plan} blocked={blocking.blocks.flatMap((b) => b.edges)} onOpenVenue={setOpenVenue} />
+              ) : (
+                <>
+                <MapHelp />
+                <BlockBar
+                  blocks={blocking.blocks}
+                  detour={blocking.detour}
+                  problem={blocking.problem}
+                  pending={blocking.pending}
+                  onUnblock={blocking.unblock}
+                  onClear={blocking.clear}
+                />
+                <PlanMap key={plan.profile} plan={plan} shownLeg={shownLeg} onOpenVenue={setOpenVenue} onBlock={blocking.block}
+                  onBackToOriginal={blocking.blocks.length > 0 ? blocking.clear : undefined} />
+                </>
+              )}
               <Timeline stops={plan.stops} timing={plan.timing} onOpenVenue={setOpenVenue} />
               {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
             </>

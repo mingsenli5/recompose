@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { planAPI } from './services/plan/api'
+import { dayRequest } from './services/plan/dayRequest'
 import type { MapPiece, Plan, RerouteAnswer } from './services/plan/types'
 
 // Feature 13: parts of the route the user has blocked (e.g. roadworks, a lift that's out), and the plan
@@ -21,24 +22,10 @@ export function useBlocks(base: Plan | null) {
       setState(null)
       return
     }
-    const stays = Object.fromEntries(base.stops.filter((s) => s.stay_minutes != null).map((s) => [s.venue_id, s.stay_minutes!]))
-    mutation.mutate(
-      {
-        profile: base.profile,
-        text: base.request_text,
-        start: base.start,
-        venue_ids: base.stops.map((s) => s.venue_id),
-        blocked: blocks.flatMap((b) => b.edges),
-        start_time: base.timing?.start ?? '10:00',
-        start_asked: base.timing?.start_asked ?? false,
-        stays,
-        arrive_by: base.timing?.arrive_by ?? {},
-      },
-      {
-        onSuccess: (answer) => setState({ base, blocks, answer }),
-        onError: (error) => setProblem({ base, message: error.message }),
-      },
-    )
+    mutation.mutate(dayRequest(base, blocks.flatMap((b) => b.edges)), {
+      onSuccess: (answer) => setState({ base, blocks, answer }),
+      onError: (error) => setProblem({ base, message: error.message }),
+    })
   }
 
   const blocks = current?.blocks ?? []
