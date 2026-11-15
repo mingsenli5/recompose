@@ -259,3 +259,10 @@ def test_the_plan_and_each_part_carry_their_band():
                        score_venue(venue(no_photo_reason="no photo"), "wheelchair")])
     assert plan.band == "some"  # 50%
     assert [p.band for p in plan.parts] == ["some", None]
+
+
+def test_a_plan_with_no_known_parts_is_not_known_overall_and_says_why():
+    plan = score_plan([score_venue(venue(no_photo_reason="no open photo shows the door"), "wheelchair")])
+    assert plan.percent is None and plan.band is None
+    assert plan.sure_percent == 0
+    assert any("no open photo shows the door" in r for r in plan.reasons)

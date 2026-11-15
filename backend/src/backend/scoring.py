@@ -97,8 +97,12 @@ def score_leg(route: Route, name: str) -> ScorePart:
 def score_plan(parts: list[ScorePart]) -> Score:
     """The plan's score is its weakest part: a day out is a chain, so a perfect leg 2 can't rescue a
     leg 1 you can't manage. Parts that aren't known are left out of the score, but lower how sure.
-    parts are in the order of the day; when two are equally weak, the earlier one is named."""
+    parts are in the order of the day; when two are equally weak, the earlier one is named.
+    If no part is known (e.g. one stop at a venue we have no photo of), the plan is not known either."""
     known = [p for p in parts if p.percent is not None]
+    if not known:
+        reasons = ["We can't score this plan yet"] + [f"{p.name}: {r}" for p in parts for r in p.reasons]
+        return Score(percent=None, sure_percent=0, reasons=reasons, band=None, parts=parts)
     weakest = min(known, key=lambda p: p.percent)
     reasons = [f"Weakest part: {weakest.name} ({weakest.percent}%)"
                + (f": {weakest.reasons[0]}" if weakest.reasons else "")]

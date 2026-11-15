@@ -28,10 +28,10 @@ export type ScorePart = {
 }
 
 export type Score = {
-  percent: number
+  percent: number | null // null = not known (e.g. one stop we have no photo of)
   sure_percent: number
   reasons: string[]
-  band: Band
+  band: Band | null
   parts: ScorePart[] // the breakdown, in the order of the day
 }
 

@@ -39,10 +39,10 @@ class ScorePart(BaseModel):
 
 
 class Score(BaseModel):
-    percent: int = Field(ge=0, le=100)  # how accessible the plan is for this profile
+    percent: int | None = Field(ge=0, le=100)  # how accessible the plan is for this profile; None = not known
     sure_percent: int = Field(ge=0, le=100)  # how sure we are (unknowns lower this, not the score)
     reasons: list[str]
-    band: Band  # the front end shows this; it never works out its own cut-offs
+    band: Band | None  # the front end shows this; it never works out its own cut-offs. None = not known
     parts: list[ScorePart] = []  # feature 8: the breakdown, in the order of the day (empty in the fake plan)
 
 

@@ -57,3 +57,9 @@ def test_a_one_stop_plan_has_no_legs():
     plan = build_plan(fake_network(), PLACES, "wheelchair", VENUES[:1])
     assert plan.legs == [] and plan.line() == []
     assert [p.kind for p in plan.score.parts] == ["venue"]
+
+
+def test_a_one_stop_plan_at_a_venue_we_have_no_photo_of_is_not_known_rather_than_a_crash():
+    no_photo = VENUES[0].model_copy(update={"checklist": None, "no_photo_reason": "no open photo shows the door"})
+    plan = build_plan(fake_network(), PLACES, "wheelchair", [no_photo])
+    assert plan.score.percent is None

@@ -107,6 +107,7 @@
 .band-good { --band: #1a7f37; }
 .band-some { --band: #bf8700; }
 .band-poor { --band: #cf222e; }
+.band-unknown { --band: #8c959f; } /* not known: grey, never a good or bad colour */
 
 .score-number {
   font-size: 32px;
