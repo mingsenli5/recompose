@@ -293,3 +293,9 @@
   margin: 4px 0 0;
   padding-left: 18px;
 }
+
+.piece-cannot-use {
+  color: #cf222e;
+  font-weight: 600;
+  margin: 4px 0;
+}

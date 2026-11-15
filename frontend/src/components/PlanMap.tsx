@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css'
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip } from 'react-leaflet'
-import { GRADES } from '../grades'
+import { CANNOT_USE, GRADES } from '../grades'
 import type { Plan } from '../services/plan/types'
 import { RouteKey } from './RouteKey'
 import { StartMarker } from './StartPicker'
@@ -25,9 +25,19 @@ export function PlanMap({ plan }: { plan: Plan }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {/* A white edge under every piece, so the dashes stand out from the streets behind. */}
+        {/* An edge under every piece, so the dashes stand out from the streets behind: white, or a wide red
+            edge where this profile can't use the piece. */}
         {plan.route_pieces.map((piece, i) => (
-          <Polyline key={`edge-${i}`} positions={piece.line} pathOptions={{ color: '#ffffff', weight: 10, opacity: 0.9 }} interactive={false} />
+          <Polyline
+            key={`edge-${i}`}
+            positions={piece.line}
+            pathOptions={
+              piece.cannot_use.length > 0
+                ? { color: CANNOT_USE.color, weight: 16, opacity: 0.9 }
+                : { color: '#ffffff', weight: 10, opacity: 0.9 }
+            }
+            interactive={false}
+          />
         ))}
         {plan.route_pieces.map((piece, i) => {
           const grade = GRADES[piece.grade]
@@ -40,6 +50,11 @@ export function PlanMap({ plan }: { plan: Plan }) {
               <Popup>
                 <strong>{piece.name}</strong> (leg {piece.leg})
                 <br />
+                {piece.cannot_use.map((what) => (
+                  <p key={what} className="piece-cannot-use">
+                    {CANNOT_USE.icon} You can't use this: {what}
+                  </p>
+                ))}
                 {grade.icon} {grade.label}
                 {piece.notes.length > 0 && (
                   <ul className="piece-notes">
@@ -66,7 +81,7 @@ export function PlanMap({ plan }: { plan: Plan }) {
           </CircleMarker>
         ))}
       </MapContainer>
-      <RouteKey />
+      <RouteKey showCannotUse={plan.route_pieces.some((p) => p.cannot_use.length > 0)} />
     </section>
   )
 }

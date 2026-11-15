@@ -47,7 +47,8 @@ def to_plan(plan: BuiltPlan, profile: Profile, text: str, arrive: list[str] | No
     times = arrive or [None] * len(plan.venues)
     stops = [Stop(venue_id=v.id, name=v.name, kind=v.type, lat=v.lat, lon=v.lon, arrive=t)
              for v, t in zip(plan.venues, times)]
-    pieces = [MapPiece(leg=i, line=p.line, name=p.name, grade=p.grade, notes=p.notes)
+    pieces = [MapPiece(leg=i, line=p.line, name=p.name, grade=p.grade, notes=p.notes,
+                       cannot_use=p.cannot_use)
               for i, leg in enumerate(plan.legs, start=1) for p in leg.pieces]
     return Plan(profile=profile, request_text=text, start=plan.start, stops=stops, route=plan.line(),
                 route_pieces=pieces, score=plan.score)

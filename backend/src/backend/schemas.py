@@ -111,6 +111,7 @@ class MapPiece(BaseModel):
     name: str
     grade: Grade
     notes: list[str]  # why it isn't confirmed (empty if it is)
+    cannot_use: list[str]  # what this profile can't use here (only on the least-steep fallback route)
 
 
 class RouteSummary(BaseModel):

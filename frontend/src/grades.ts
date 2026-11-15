@@ -27,3 +27,12 @@ export const GRADES: Record<Grade, { icon: string; label: string; meaning: strin
 }
 
 export const GRADE_ORDER: Grade[] = ['confirmed', 'likely', 'unknown']
+
+// A part of the route this profile can't use (e.g. over the wheelchair slope limit) gets a red edge,
+// whatever its grade: a grade says how sure we are, not whether it's fine.
+export const CANNOT_USE = {
+  icon: '⛔',
+  label: "You can't use this part",
+  meaning: 'the best route we found still has it, e.g. a slope over your limit',
+  color: '#cf222e',
+}

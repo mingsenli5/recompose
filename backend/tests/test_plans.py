@@ -76,8 +76,9 @@ def test_a_one_stop_plan_at_a_venue_we_have_no_photo_of_is_scored_from_its_walk_
 def test_the_page_gets_every_route_piece_with_its_grade_and_leg_in_walking_order():
     built = build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME)
     plan = to_plan(built, "wheelchair", "coffee")
-    expected = [(i, p.line, p.grade, p.name, p.notes) for i, leg in enumerate(built.legs, start=1) for p in leg.pieces]
-    assert [(p.leg, p.line, p.grade, p.name, p.notes) for p in plan.route_pieces] == expected
+    expected = [(i, p.line, p.grade, p.name, p.notes, p.cannot_use)
+                for i, leg in enumerate(built.legs, start=1) for p in leg.pieces]
+    assert [(p.leg, p.line, p.grade, p.name, p.notes, p.cannot_use) for p in plan.route_pieces] == expected
     assert [p.leg for p in plan.route_pieces] == [1, 2, 3]  # the fake network has one piece per leg
 
 
@@ -86,3 +87,12 @@ def test_each_stop_and_each_venue_part_of_the_score_says_which_venue_it_is():
     assert [s.venue_id for s in plan.stops] == ["venue-0", "venue-1", "venue-2"]
     assert [p.venue_id for p in plan.score.parts if p.kind == "venue"] == ["venue-0", "venue-1", "venue-2"]
     assert all(p.venue_id is None for p in plan.score.parts if p.kind != "venue")
+
+
+def test_a_piece_the_profile_cant_use_says_so_for_the_map():
+    network = fake_network()
+    for a, b in [(0, 1), (1, 0)]:  # FAKE: make leg 2 steeper than 1 in 12, with no other way round
+        network.edges[a, b, 0].update(grade=0.12 if a == 0 else -0.12, grade_abs=0.12)
+    plan = to_plan(build_plan(network, PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
+    assert [bool(p.cannot_use) for p in plan.route_pieces] == [False, True, False]
+    assert "1 in 12" in plan.route_pieces[1].cannot_use[0]

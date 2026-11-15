@@ -48,6 +48,7 @@ export type MapPiece = {
   name: string
   grade: Grade
   notes: string[] // why it isn't confirmed (empty if it is)
+  cannot_use: string[] // what this profile can't use here (only on the least-steep fallback route)
 }
 
 export type Plan = {
