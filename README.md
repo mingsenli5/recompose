@@ -14,7 +14,7 @@ Built at DurHack 2026. The full plan is in [BRIEF.md](BRIEF.md).
 - **Front end:** React, TypeScript, Vite, TanStack Query
 - **Map:** Leaflet, React Leaflet, OpenStreetMap tiles
 - **Map data:** © OpenStreetMap contributors (ODbL)
-- **Venue photos:** the team's own (the TLC), and openly licensed photos from Wikimedia Commons (found with its free API through httpx, which comes with FastAPI), each credited with its author, licence and date
+- **Venue photos:** the team's own (the TLC), and openly licensed photos from Wikimedia Commons and Geograph (CC BY-SA 2.0), found with their free APIs through httpx (which comes with FastAPI), each credited with its author, licence and date
 
 ## How AI was used
 - **In the app:** Gemini will plan the day by calling our tools (find venues, plan a route, find facilities, score the plan). Every venue it names is checked against what the tools returned, and the accessibility score is worked out in code, not by Gemini. Gemini will also fill in each venue's accessibility checklist from its photos and highlight problems; the team checks every result. (Not built yet.)

@@ -5,7 +5,7 @@ Run from backend/ (needs internet; no key):
     uv run python -m backend.commons vennels    one venue (by id), asking Commons again
 
 For each venue it asks Commons twice: photos taken within 100 m of the venue's map point, and photos
-whose name matches the venue's name. It keeps only photos with a free licence (public domain, CC0,
+whose name matches the venue's name. It also asks Geograph for photos within 100 m (geograph.py). It keeps only photos with a free licence (public domain, CC0,
 CC BY, CC BY-SA) and writes, to cache/commons/ (not committed):
     <id>.md     previews with author, licence, date and distance, for a person to look through
     <id>.json   the same list, which step 4 reads to download the photos the team picks
@@ -56,7 +56,7 @@ class Candidate(BaseModel):
     lat: float | None  # where it was taken; None = Commons doesn't say
     lon: float | None
     distance_m: float | None = None  # from the venue's map point
-    found_by: str  # "near" or "name"
+    found_by: str  # "near" or "name" (on Commons), or "geograph"
 
 
 def commons_get(params: dict) -> dict:
@@ -115,20 +115,26 @@ def names_the_venue(candidate: Candidate, venue: Venue) -> bool:
     return bool(name) and name in candidate.title.lower()
 
 
-def find_candidates(venue: Venue, get: Get = commons_get) -> list[Candidate]:
-    """Photos near the venue and photos matching its name, without repeats, best first:
-    titles naming the venue, then titles that sound like an entrance, then nearest, then newest."""
+def find_candidates(venue: Venue, get: Get = commons_get, get_geograph: Get | None = None) -> list[Candidate]:
+    """Photos near the venue and photos matching its name on Commons, plus Geograph's photos near it
+    (leaving out any Commons already has a copy of), best first: titles naming the venue, then titles
+    that sound like an entrance, then nearest, then newest. Tests pass fakes for both get and get_geograph."""
+    from backend.geograph import geograph_candidates, geograph_get, geograph_id  # here: geograph.py imports this file
     near = get({"generator": "geosearch", "ggscoord": f"{venue.lat}|{venue.lon}", "ggsradius": NEAR_M,
                 "ggsnamespace": 6, "ggslimit": 50} | PHOTO_INFO)
     name = venue.name if "durham" in venue.name.lower() else f"{venue.name} Durham"
     by_name = get({"generator": "search", "gsrsearch": name, "gsrnamespace": 6, "gsrlimit": 20} | PHOTO_INFO)
     found = {c.title: c for c in candidates_from(by_name, "name")} | {c.title: c for c in candidates_from(near, "near")}
+    on_commons = {geograph_id(c.title) for c in found.values()} - {None}
+    for c in geograph_candidates(venue, get_geograph or geograph_get):
+        if geograph_id(c.title) not in on_commons:
+            found[c.title] = c
 
     located = [c for c in found.values() if c.lat is not None]
     for candidate, metres in zip(located, metres_from(Point(venue.lon, venue.lat), located)):
         candidate.distance_m = round(metres)  # the same distance rule as everywhere else
     kept = [c for c in found.values()
-            if c.found_by == "near" or c.distance_m is None or c.distance_m <= NAME_MATCH_WITHIN_M]
+            if c.found_by != "name" or c.distance_m is None or c.distance_m <= NAME_MATCH_WITHIN_M]
     return sorted(kept, key=lambda c: (not names_the_venue(c, venue), not looks_like_entrance(c),
                                        c.distance_m if c.distance_m is not None else 99_999,
                                        -int((c.date or "0")[:4])))

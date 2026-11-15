@@ -2,7 +2,8 @@
 
 Run from backend/:
     uv run python -m backend.venue_photos add vennels 1 3
-        adds photos 1 and 3 from cache/commons/vennels.md (made by backend.commons; needs internet)
+        adds photos 1 and 3 from cache/commons/vennels.md (made by backend.commons, from Commons
+        and Geograph; needs internet)
     uv run python -m backend.venue_photos add-own cosy-club ~/Desktop/cosy.jpg --date 2026-11
         adds a photo the team took (location, time and other hidden details removed; no internet)
     uv run python -m backend.venue_photos status
@@ -63,7 +64,9 @@ def add_commons(venue_id: str, numbers: list[int], venues_dir: Path = VENUES_DIR
             raise ValueError(f"{venue_id}'s list has photos 1 to {len(candidates)}, not {number}")
         c = candidates[number - 1]
         name = file_name(c.title)
-        if not (folder / name).exists():
+        if not (folder / name).exists() and c.found_by == "geograph":
+            (folder / name).write_bytes(fetch(c.image_url))  # Geograph's standard size, 640 px wide
+        elif not (folder / name).exists():
             # Ask Commons for a copy WIDTH pixels wide (or the original, if that's smaller).
             answer = get({"titles": c.title, "prop": "imageinfo", "iiprop": "url", "iiurlwidth": WIDTH})
             (folder / name).write_bytes(fetch(answer["query"]["pages"][0]["imageinfo"][0]["thumburl"]))
