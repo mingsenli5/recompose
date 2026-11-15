@@ -24,7 +24,7 @@ Each venue is judged from photos: **the team's own** where we have them (the TLC
 ## The demo (2 minutes)
 1. Problem in one sentence, with one real figure.
 2. A judge picks a profile: Wheelchair user, and taps the start on the map (the TLC).
-3. Type: "Coffee near the cathedral, then the library, station by 4". Gemini composes the plan.
+3. Type: "Starting at 10: an hour for coffee near the cathedral, then the library, station by 4". Gemini composes the plan; code works out the times and checks the deadline.
 4. The score: "This plan scores 45% for you", with the breakdown by leg and venue and the reasons (a step at the café, a steep street). Then the better plan: "88%": a step-free café of the same kind and a flatter route, side by side with the ordinary shortest route, coloured ✅/🟡/⚪.
 5. Tap a venue: its photo with the problem highlighted, the checklist, the photo's credit and date, accessible toilet nearby; Read aloud (if built).
 6. Switch the profile to Blind / low vision: the same request takes the shortest route, steps and all, chooses its crossings carefully, and shows what's unknown as ⚪.

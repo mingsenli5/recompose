@@ -26,7 +26,7 @@ export function RequestBox({
         rows={3}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Coffee near the cathedral, then the library, station by 4"
+        placeholder="Starting at 10: an hour for coffee near the cathedral, then the library, station by 4"
       />
       <button type="submit" disabled={!canSend}>
         {isPending ? 'Planning…' : 'Plan my day'}
