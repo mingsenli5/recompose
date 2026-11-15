@@ -1,34 +1,34 @@
 {
  "answers": {
   "step_free_entrance": {
-   "answer": "yes",
-   "reason": "The main entrance has a level, step-free threshold.",
+   "answer": "cant_tell",
+   "reason": "The automatic doors in IMG_5535 are marked 'No entry' with a sign 'Please use doors to left'; those entry doors aren't shown, so it can't be told whether they are step-free (the doors shown have a level threshold).",
    "photos": [
     "IMG_5535.jpg",
     "IMG_5536.jpg",
     "IMG_5537.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "wide_doorway": {
-   "answer": "yes",
-   "reason": "The entrance sliding doors and internal double doors provide wide access.",
+   "answer": "cant_tell",
+   "reason": "The automatic doors in IMG_5535 are marked 'No entry' with a sign 'Please use doors to left'; those entry doors aren't shown, so their width can't be judged.",
    "photos": [
     "IMG_5535.jpg",
     "IMG_5536.jpg",
     "IMG_5538.jpg",
     "IMG_5541.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "easy_door": {
-   "answer": "yes",
-   "reason": "The main entrance features automatic sliding doors.",
+   "answer": "cant_tell",
+   "reason": "The automatic doors in IMG_5535 are marked 'No entry' with a sign 'Please use doors to left'; those entry doors aren't shown, so it can't be told whether they are automatic or easy to open.",
    "photos": [
     "IMG_5535.jpg",
     "IMG_5536.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "ramp_or_lift": {
    "answer": "yes",
