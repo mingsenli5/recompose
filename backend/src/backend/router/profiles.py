@@ -40,22 +40,18 @@ NO_SIGNALS = "no_signals"  # zebra, uncontrolled, unmarked, or a crossing of unk
 NEVER = math.inf  # the extra for something a profile can't use at all
 
 
-def slope_of(degrees: float) -> float:
-    """A slope in degrees as a gradient (rise / run): 5° -> 0.087 (8.7%)."""
-    return math.tan(math.radians(degrees))
-
-
-# Gradients from the team's research (feature 20; the source is in the README). Our slopes come
-# from 30 m height data and many are marked not sure, so these are sensible lines, not precise ones.
+# Gradients (feature 20) from the DfT's Inclusive Mobility guide, section 3.2 (the source is in the
+# README): 1 in 12 (8%) is the "absolute maximum" for wheelchair users, and 1 in 20 (5%) is preferred.
+# Written as "1 in N" like the guide. Our slopes come from 30 m height data and many are marked not
+# sure, so these are sensible lines to draw, not precise ones.
 # Slope limits: pieces steeper than this are never used (route.py falls back to the
 # least-steep route when nothing is within the limit). Profiles not listed have no limit.
-SLOPE_LIMIT_DEGREES = {"wheelchair": 5}  # over 5° (8.7%): never, for safety
-SLOPE_LIMITS = {profile: slope_of(d) for profile, d in SLOPE_LIMIT_DEGREES.items()}
+SLOPE_LIMIT_ONE_IN = {"wheelchair": 12}  # over 1 in 12 (8.3%): never, for safety
+SLOPE_LIMITS = {profile: 1 / n for profile, n in SLOPE_LIMIT_ONE_IN.items()}
 
 # Wheelchair
-WHEELCHAIR_STEEP_FROM = 0.05  # 5%: from here up to 4°, a piece costs double
-WHEELCHAIR_STEEP_TIMES = 2
-WHEELCHAIR_WARN_DEGREES = 4  # 4-5° (7.0-8.7%): allowed, but a warning, and costs more
+WHEELCHAIR_WARN_ONE_IN = 20  # 1 in 20 (5%) up to the limit: allowed, but a warning, and costs more
+WHEELCHAIR_STEEP_FROM = 1 / WHEELCHAIR_WARN_ONE_IN  # (map_details.py starts its "steep" here too)
 WHEELCHAIR_WARN_TIMES = 3
 WHEELCHAIR_COBBLES_TIMES = 3
 WHEELCHAIR_SOFT_GROUND_TIMES = 4
@@ -68,7 +64,7 @@ WALKING_UPHILL_PER_PERCENT = 0.1  # uphill pieces cost 10% more for each 1% of s
 WALKING_COBBLES_TIMES = 2
 WALKING_BENCH_WITHIN_M = 50  # pieces further than this from a bench cost 50% more
 WALKING_NO_BENCH_TIMES = 1.5
-WALKING_WARN_DEGREES = 5  # over 5° (8.7%), up or down: a warning, and costs more (on top of uphill)
+WALKING_WARN_ONE_IN = 12  # over 1 in 12 (8.3%), up or down: a warning, and costs more (on top of uphill)
 WALKING_WARN_TIMES = 2
 
 # Blind / low vision
@@ -93,14 +89,19 @@ class Extra:
 
 
 def percent(slope: float) -> str:
-    """A slope in words to one decimal, dropping ".0": 0.088 -> "8.8%" (not "9%", so it stays close to
-    the 5° (8.7%) limit it's compared with), 0.10 -> "10%"."""
+    """A slope in words to one decimal, dropping ".0": 0.084 -> "8.4%" (not "8%", which would look
+    under the 1 in 12 (8.3%) limit it's compared with), 0.10 -> "10%"."""
     return f"{slope * 100:.1f}".removesuffix(".0") + "%"
 
 
+def one_in_words(n: int) -> str:
+    """A "1 in N" slope in words with its percent: 12 -> "1 in 12 (8.3%)"."""
+    return f"1 in {n} ({percent(1 / n)})"
+
+
 def limit_words(profile: str) -> str:
-    """This profile's slope limit in words, e.g. "5° (8.7%)"."""
-    return f"{SLOPE_LIMIT_DEGREES[profile]}° ({percent(SLOPE_LIMITS[profile])})"
+    """This profile's slope limit in words, e.g. "1 in 12 (8.3%)"."""
+    return one_in_words(SLOPE_LIMIT_ONE_IN[profile])
 
 
 def times(piece: dict, factor: float, reason: str) -> Extra:
@@ -133,11 +134,9 @@ def wheelchair(piece: dict, point: dict) -> list[Extra]:
         extras.append(Extra(NEVER, point["barrier"].replace("_", " "), at_point=True))
     if point.get("kerb") == "raised":
         extras.append(Extra(NEVER, "raised kerb", at_point=True))
-    if piece["grade_abs"] > slope_of(WHEELCHAIR_WARN_DEGREES):  # over the limit is checked in piece_extras
+    if piece["grade_abs"] > WHEELCHAIR_STEEP_FROM:  # over the limit is checked in piece_extras
         extras.append(times(piece, WHEELCHAIR_WARN_TIMES,
-                            f"steep, {WHEELCHAIR_WARN_DEGREES}–{SLOPE_LIMIT_DEGREES['wheelchair']}° ({percent(piece['grade_abs'])})"))
-    elif piece["grade_abs"] > WHEELCHAIR_STEEP_FROM:
-        extras.append(times(piece, WHEELCHAIR_STEEP_TIMES, f"steep ({piece['grade_abs']:.0%})"))
+                            f"steep, over 1 in {WHEELCHAIR_WARN_ONE_IN} ({percent(piece['grade_abs'])})"))
     if piece.get("surface") in COBBLES:
         extras.append(times(piece, WHEELCHAIR_COBBLES_TIMES, "cobbles"))
     elif piece.get("surface") in SOFT_GROUND:
@@ -155,8 +154,8 @@ def walking_limited_energy(piece: dict, point: dict) -> list[Extra]:
     elif piece["grade"] > 0:  # uphill (steps already count as hard work above)
         factor = 1 + WALKING_UPHILL_PER_PERCENT * piece["grade"] * 100
         extras.append(times(piece, factor, f"uphill ({piece['grade']:.0%})"))
-    if piece.get("highway") != "steps" and piece["grade_abs"] > slope_of(WALKING_WARN_DEGREES):
-        extras.append(times(piece, WALKING_WARN_TIMES, f"steep, over {WALKING_WARN_DEGREES}° ({percent(piece['grade_abs'])})"))
+    if piece.get("highway") != "steps" and piece["grade_abs"] > 1 / WALKING_WARN_ONE_IN:
+        extras.append(times(piece, WALKING_WARN_TIMES, f"steep, over 1 in {WALKING_WARN_ONE_IN} ({percent(piece['grade_abs'])})"))
     if point.get("barrier") in STILES:
         extras.append(Extra(WALKING_STILE_EXTRA_M, point["barrier"].replace("_", " "), at_point=True))
     if piece.get("surface") in COBBLES:
@@ -206,7 +205,7 @@ def piece_extras(profile: str, piece: dict, point: dict, max_slope: float | None
     limit = slope_limit(profile) if max_slope is None else max_slope
     extras = RULES[profile](piece, point)
     if piece["grade_abs"] > limit:
-        extras.append(Extra(NEVER, f"slope over {SLOPE_LIMIT_DEGREES.get(profile, '')}° ({percent(piece['grade_abs'])})"))
+        extras.append(Extra(NEVER, f"slope over 1 in {1 / limit:.0f} ({percent(piece['grade_abs'])})"))
     return extras
 
 

@@ -16,7 +16,7 @@ LEVEL_UP_TO = 0.02  # up to 2% counts as level on the map
 
 
 def steepness(piece: dict) -> str:
-    """'level' (up to 2%), 'gentle' (under the wheelchair 'steep' 5%), 'steep' (up to the wheelchair 5° limit),
+    """'level' (up to 2%), 'gentle' (under the wheelchair warning, 1 in 20 = 5%), 'steep' (up to the 1 in 12 limit),
     'very_steep' (over it), or 'steps' (a flight of steps, whatever its slope)."""
     if piece.get("highway") == "steps":
         return "steps"

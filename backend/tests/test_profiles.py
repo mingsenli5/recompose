@@ -92,7 +92,7 @@ def test_walking_still_goes_without_benches_when_there_is_no_other_way():
 
 def test_walking_uphill_costs_more_than_downhill():
     graph = nx.MultiDiGraph()
-    add_path(graph, "A", "B", 100, grade=0.06)  # uphill from A to B (under 5°, so no steep warning)
+    add_path(graph, "A", "B", 100, grade=0.06)  # uphill from A to B (under 1 in 12, so no steep warning)
     weight = cost_weight(graph, "walking_limited_energy")
     assert weight("A", "B", graph["A"]["B"]) == pytest.approx(160)  # 6% uphill counts 1.6 times
     assert weight("B", "A", graph["B"]["A"]) == 100  # downhill: no extra
@@ -140,9 +140,9 @@ def test_sensory_route_stays_further_from_busy_roads_than_the_ordinary_route():
     assert closest(quiet) > closest(ordinary)
 
 
-@pytest.mark.parametrize("grade, shown", [(0.088, "(8.8%)"), (0.10, "(10%)"), (0.129, "(12.9%)")])
+@pytest.mark.parametrize("grade, shown", [(0.084, "(8.4%)"), (0.10, "(10%)"), (0.129, "(12.9%)")])
 def test_slope_over_the_limit_shows_one_decimal_so_it_never_looks_under_it(grade, shown):
-    # 8.8% would show as "9%" with no decimal; one decimal keeps it close to the 5° (8.7%) limit
+    # 8.4% used to show as "8%", which looks as if it's under the 1 in 12 (8.3%) limit
     piece = {"grade_abs": grade, "length": 10, "highway": "footway", "busy_road_m": 500.0, "bench_m": 0.0}
     reasons = [e.reason for e in piece_extras("wheelchair", piece, {})]
-    assert f"slope over 5° {shown}" in reasons
+    assert f"slope over 1 in 12 {shown}" in reasons

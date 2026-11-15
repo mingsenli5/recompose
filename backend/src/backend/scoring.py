@@ -73,7 +73,7 @@ def score_leg(route: Route, name: str) -> ScorePart:
     percent = round(100 * length / counted_as) if counted_as else 100
     reasons = []
 
-    cannot_use = defaultdict(list)  # "slope over 5°" -> ["Station Approach", ...]
+    cannot_use = defaultdict(list)  # "slope over 1 in 12" -> ["Station Approach", ...]
     for piece in route.pieces:
         for reason in piece.cannot_use:
             if piece.name not in cannot_use[short_reason(reason)]:

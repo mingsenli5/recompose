@@ -91,11 +91,11 @@ def test_each_stop_and_each_venue_part_of_the_score_says_which_venue_it_is():
 
 def test_a_piece_the_profile_cant_use_says_so_for_the_map():
     network = fake_network()
-    for a, b in [(0, 1), (1, 0)]:  # FAKE: make leg 2 steeper than 5°, with no other way round
+    for a, b in [(0, 1), (1, 0)]:  # FAKE: make leg 2 steeper than 1 in 12, with no other way round
         network.edges[a, b, 0].update(grade=0.12 if a == 0 else -0.12, grade_abs=0.12)
     plan = to_plan(build_plan(network, PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
     assert [bool(p.cannot_use) for p in plan.route_pieces] == [False, True, False]
-    assert "over 5°" in plan.route_pieces[1].cannot_use[0]
+    assert "1 in 12" in plan.route_pieces[1].cannot_use[0]
 
 
 def test_the_page_gets_the_ordinary_shortest_way_and_both_lengths():
@@ -108,7 +108,7 @@ def test_the_page_gets_the_ordinary_shortest_way_and_both_lengths():
 
 def test_one_warning_per_street_the_profile_cant_use():
     network = fake_network()
-    for a, b in [(0, 1), (1, 0), (1, 2), (2, 1)]:  # FAKE: legs 2 and 3 steeper than 5°, both "Steep Street"
+    for a, b in [(0, 1), (1, 0), (1, 2), (2, 1)]:  # FAKE: legs 2 and 3 steeper than 1 in 12, both "Steep Street"
         network.edges[a, b, 0].update(grade=0.10 if a < b else -0.10, grade_abs=0.10, name="Steep Street")
     plan = to_plan(build_plan(network, PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
-    assert [(w.label, abs(w.slope_percent)) for w in plan.warnings] == [("Steep Street: slope over 5° (10%)", 10.0)]
+    assert [(w.label, abs(w.slope_percent)) for w in plan.warnings] == [("Steep Street: slope over 1 in 12 (10%)", 10.0)]

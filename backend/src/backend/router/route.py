@@ -7,7 +7,7 @@
    the main step-free network 38 m away instead, and the route says so.)
 2. Route: the lowest-cost route under this profile's rules (profiles.py).
    If nothing is within the wheelchair slope limit, take the least-steep route instead and
-   say where it goes over (real case: TLC to the station, Station Approach is 11%, over the 5° limit).
+   say where it goes over (real case: TLC to the station, Station Approach is 11%, over the 1 in 12 limit).
 3. Grade each piece ✅/🟡/⚪ (grading.py) and explain the route: what it avoided compared with
    the ordinary shortest way, and what's still on it.
 """

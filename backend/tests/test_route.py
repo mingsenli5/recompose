@@ -111,7 +111,7 @@ def test_each_piece_says_its_slope_in_the_walking_direction():
 
 
 def test_each_piece_says_its_extra_metres_from_the_profile_rules():
-    # Walking aid: Station Approach (130 m at 10%, over 5°) counts 3 times (uphill + steep warning), so the
+    # Walking aid: Station Approach (130 m at 10%, over 1 in 12) counts 3 times (uphill + steep warning), so the
     # route takes Back Lane: 150 m uphill at 4% counts 1.4 times (60 extra metres), then 150 m downhill (none).
     route = plan_route(slope_network(0.04), "walking_limited_energy", at(0, 0), at(2, 0))
     assert [p.name for p in route.pieces] == ["Back Lane", "Back Lane"]
@@ -121,7 +121,7 @@ def test_each_piece_says_its_extra_metres_from_the_profile_rules():
 
 def test_a_piece_over_the_limit_on_the_least_steep_route_says_the_profile_cannot_use_it():
     route = plan_route(slope_network(0.12), "wheelchair", at(0, 0), at(2, 0))
-    assert any("slope over 5°" in c for c in route.pieces[0].cannot_use)
+    assert any("slope over 1 in 12" in c for c in route.pieces[0].cannot_use)
 
 
 def test_the_line_runs_from_start_to_end():
@@ -184,7 +184,8 @@ def test_tlc_to_station_gives_a_different_route_for_each_profile():
     assert routes["wheelchair"].summary.flights_of_steps == 0
 
 
-# ---- Feature 20: gradient settings from team research (5° = 8.7%, 4° = 7.0%)
+# ---- Feature 20: gradients from the DfT's Inclusive Mobility guide, section 3.2
+# (1 in 12 = 8.3% is the wheelchair maximum; 1 in 20 = 5% is preferred)
 
 def one_or_two_ways(steep_grade: float, steep_name="Steep Hill", other_grade: float | None = 0.0):
     """A -> B straight is 100 m at steep_grade; A -> C -> B is 500 m at other_grade (None: no other way)."""
@@ -196,37 +197,36 @@ def one_or_two_ways(steep_grade: float, steep_name="Steep Hill", other_grade: fl
     return graph
 
 
-def test_wheelchair_never_uses_a_piece_over_5_degrees_where_a_route_under_it_exists():
-    route = plan_route(one_or_two_ways(0.088), "wheelchair", at(0, 0), at(2, 0))  # 8.8%: just over 5°
+def test_wheelchair_never_uses_a_piece_over_1_in_12_where_a_route_under_it_exists():
+    route = plan_route(one_or_two_ways(0.085), "wheelchair", at(0, 0), at(2, 0))  # 8.5%: just over 1 in 12
     assert [p.name for p in route.pieces] == ["Flat Lane", "Flat Lane"]
     assert route.summary.within_slope_limit
 
 
-def test_wheelchair_can_use_a_slope_between_1_in_12_and_5_degrees():
-    # 8.5% was over the old 1 in 12 (8.3%) limit, but is under 5° (8.7%): allowed, with a warning.
-    route = plan_route(one_or_two_ways(0.085, other_grade=None), "wheelchair", at(0, 0), at(2, 0))
+def test_a_1_in_20_to_1_in_12_piece_on_a_wheelchair_route_gives_a_warning_and_costs_extra():
+    route = plan_route(one_or_two_ways(0.07, other_grade=None), "wheelchair", at(0, 0), at(2, 0))  # 7%
     assert route.summary.within_slope_limit
+    assert any("over 1 in 20" in w and "Steep Hill" in w for w in route.summary.warnings)
+    assert route.pieces[0].extra_m == pytest.approx(200)  # counts 3 times its 100 m
     assert route.pieces[0].cannot_use == []
 
 
-def test_a_4_to_5_degree_piece_on_a_wheelchair_route_gives_a_warning_and_costs_extra():
-    route = plan_route(one_or_two_ways(0.08, other_grade=None), "wheelchair", at(0, 0), at(2, 0))  # 8%: 4.6°
-    assert route.summary.within_slope_limit
-    assert any("4–5°" in w and "Steep Hill" in w for w in route.summary.warnings)
-    assert route.pieces[0].extra_m > 0 and route.pieces[0].cannot_use == []
+def test_under_1_in_20_gives_no_slope_warning_for_a_wheelchair():
+    route = plan_route(one_or_two_ways(0.04, other_grade=None), "wheelchair", at(0, 0), at(2, 0))
+    assert not any("1 in" in w for w in route.summary.warnings)
 
 
-def test_over_5_degrees_on_a_walking_route_gives_a_warning_but_is_allowed():
+def test_over_1_in_12_on_a_walking_route_gives_a_warning_but_is_allowed():
     route = plan_route(one_or_two_ways(0.10, other_grade=None), "walking_limited_energy", at(0, 0), at(2, 0))
     assert route.pieces[0].cannot_use == []
-    assert any("over 5°" in w and "Steep Hill" in w for w in route.summary.warnings)
+    assert any("over 1 in 12" in w and "Steep Hill" in w for w in route.summary.warnings)
 
 
-def test_under_5_degrees_gives_no_slope_warning_for_walking():
+def test_under_1_in_12_gives_no_slope_warning_for_walking():
     route = plan_route(one_or_two_ways(0.08, other_grade=None), "walking_limited_energy", at(0, 0), at(2, 0))
-    assert not any("5°" in w for w in route.summary.warnings)
+    assert not any("1 in" in w for w in route.summary.warnings)
 
 
-def test_the_least_steep_fallback_names_the_5_degree_limit():
+def test_the_least_steep_fallback_names_the_1_in_12_limit():
     route = plan_route(slope_network(0.12), "wheelchair", at(0, 0), at(2, 0))
-    assert any("5° (8.7%) slope limit" in w for w in route.summary.warnings)
+    assert any("1 in 12 (8.3%) slope limit" in w for w in route.summary.warnings)
