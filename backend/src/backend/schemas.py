@@ -11,6 +11,9 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 Profile = Literal["wheelchair", "walking_limited_energy", "blind_low_vision", "sensory"]
 
 
+ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-4]):[0-5]\d$")]  # "09:30"
+
+
 class PlanRequest(BaseModel):
     profile: Profile
     # Spaces at either end are removed; empty text is refused (error 422).
@@ -47,6 +50,7 @@ class DayTiming(BaseModel):
     start: str  # "HH:MM"
     day: str  # e.g. "Monday"
     start_asked: bool  # True: the time the user asked for; False: now (they didn't say)
+    arrive_by: dict[str, ClockTime] = {}  # venue id -> "HH:MM" the user must reach it by (sent back to re-route)
     problems: list[TimeProblem]
 
 
@@ -85,6 +89,27 @@ class Plan(BaseModel):
     timing: DayTiming | None = None  # feature 22; None = times not worked out
     verdict: "Verdict | None" = None  # can you manage this day on your own? (expect.py)
     expect: list["Fact"] = []  # what to expect on the way, in plain facts (expect.py)
+
+
+class RerouteRequest(BaseModel):
+    """Feature 13: the same day, re-routed round parts the user has blocked (e.g. roadworks). Gemini isn't
+    asked again: the stops, start time, stays and deadlines are the plan's own, sent back by the page."""
+    profile: Profile
+    text: str
+    start: tuple[float, float]
+    venue_ids: list[str] = Field(min_length=1)
+    blocked: list[str]  # edge ids ("u|v") from the plan's route pieces
+    start_time: ClockTime
+    start_asked: bool
+    stays: dict[str, Annotated[int, Field(ge=0, le=480)]] = {}
+    arrive_by: dict[str, ClockTime] = {}
+
+
+class RerouteAnswer(BaseModel):
+    plan: "Plan"
+    detour_m: int  # how much longer than with nothing blocked
+    detour_minutes: int  # how much longer on the move (walking and rests)
+    blocked: list[str]  # the blocked parts' street names, in plain words
 
 
 class Verdict(BaseModel):
@@ -161,6 +186,7 @@ class OrdinaryRoute(BaseModel):
 
 class RoutePiece(BaseModel):
     line: list[tuple[float, float]]  # (lat, lon) points, in walking order
+    edge: str = ""  # which bit of path it is ("u|v", the network's point ids), so the user can block it (feature 13)
     length_m: float
     name: str  # street name, or e.g. "unnamed footway"
     grade: Grade
@@ -182,6 +208,7 @@ class MapPiece(BaseModel):
     """Feature 10: one piece of a plan's route, for the map. The grade comes from router/grading.py."""
     leg: int  # which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
     line: list[tuple[float, float]]  # (lat, lon) points, in walking order
+    edge: str = ""  # which bit of path it is ("u|v"), to block it (feature 13)
     length_m: float = 0.0
     name: str
     grade: Grade
@@ -230,7 +257,6 @@ class Route(BaseModel):
 
 VenueType = Literal["cafe", "food", "attraction", "library", "shop", "station"]
 Day = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-4]):[0-5]\d$")]  # "09:30"
 
 
 class Entrance(BaseModel):

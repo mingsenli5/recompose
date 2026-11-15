@@ -6,7 +6,7 @@ import pytest
 
 from backend.router.grading import CONFIRMED, LIKELY, UNKNOWN, grade_piece
 from backend.router.network import NETWORK_FILE, load_network
-from backend.router.route import plan_route
+from backend.router.route import NoWayRound, plan_route
 
 LAT, LON = 54.77, -1.58
 STEP = 0.001  # about 110 m north, or 64 m east
@@ -230,3 +230,24 @@ def test_under_1_in_12_gives_no_slope_warning_for_walking():
 def test_the_least_steep_fallback_names_the_1_in_12_limit():
     route = plan_route(slope_network(0.12), "wheelchair", at(0, 0), at(2, 0))
     assert any("1 in 12 (8.3%) slope limit" in w for w in route.summary.warnings)
+
+
+# ---- Feature 13: blocking a part (e.g. roadworks) re-routes round it
+
+def test_each_piece_knows_which_bit_of_path_it_is():
+    route = plan_route(slope_network(0.0), "blind_low_vision", at(0, 0), at(2, 0))
+    assert [p.edge for p in route.pieces] == ["A|B"]
+
+
+def test_a_blocked_part_is_routed_round_in_both_directions():
+    graph = slope_network(0.0)  # A -> B straight on Station Approach, or round by Back Lane
+    there = plan_route(graph, "blind_low_vision", at(0, 0), at(2, 0), blocked={"A|B"})
+    back = plan_route(graph, "blind_low_vision", at(2, 0), at(0, 0), blocked={"A|B"})
+    assert [p.name for p in there.pieces] == [p.name for p in back.pieces] == ["Back Lane", "Back Lane"]
+
+
+def test_blocking_the_only_way_says_there_is_no_way_round():
+    graph = network({"A": (0, 0), "B": (2, 0)})
+    add_path(graph, "A", "B", 130, name="Station Approach")
+    with pytest.raises(NoWayRound):
+        plan_route(graph, "blind_low_vision", at(0, 0), at(2, 0), blocked={"A|B"})

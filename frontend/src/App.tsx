@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
+import { BlockBar } from './components/BlockBar'
 import { PlanMap } from './components/PlanMap'
 import { ProfilePicker } from './components/ProfilePicker'
 import { ScoreBreakdown } from './components/ScoreBreakdown'
@@ -13,6 +14,7 @@ import { VenueDetails } from './components/VenueDetails'
 import { loadProfile, profileLabel, saveProfile } from './profiles'
 import { planAPI } from './services/plan/api'
 import type { Plan, PlanAnswer, Profile } from './services/plan/types'
+import { useBlocks } from './useBlocks'
 
 function App() {
   const [profile, setProfile] = useState<Profile | null>(loadProfile)
@@ -32,6 +34,9 @@ function App() {
     setShownLeg(null)
     setOpenVenue(null)
   }
+  // Feature 13: parts the user has blocked, and the plan re-routed round them (null = nothing blocked).
+  const blocking = useBlocks(shown)
+  const plan = blocking.plan ?? shown
   const planMutation = useMutation({
     mutationFn: planAPI.getPlan,
     onSuccess: (a: PlanAnswer) => {
@@ -68,15 +73,16 @@ function App() {
           <AnswerMessage answer={answer} />
           {answer.dont_know && <DontKnowCard dontKnow={answer.dont_know} offered={answer.offered} />}
           <Notes notes={answer.notes} />
-          {shown && (
+          {shown && plan && (
             <>
               <p className="planned-for">
-                Planned for: {profileLabel(shown.profile)}
+                Planned for: {profileLabel(plan.profile)}
                 {shown !== answer.plan && ' (a better plan)'}
+                {blocking.blocks.length > 0 && ', re-routed round what you blocked'}
               </p>
-              <ScoreCard score={shown.score} verdict={shown.verdict} expect={shown.expect} />
+              <ScoreCard score={plan.score} verdict={plan.verdict} expect={plan.expect} />
               <ScoreBreakdown
-                parts={shown.score.parts}
+                parts={plan.score.parts}
                 shownLeg={shownLeg}
                 onShowLeg={(leg) => {
                   setShownLeg(leg)
@@ -85,8 +91,16 @@ function App() {
                 onOpenVenue={setOpenVenue}
               />
               {/* A new profile starts the map with that profile's own view and layers. */}
-              <PlanMap key={shown.profile} plan={shown} shownLeg={shownLeg} onOpenVenue={setOpenVenue} />
-              <Timeline stops={shown.stops} timing={shown.timing} onOpenVenue={setOpenVenue} />
+              <BlockBar
+                blocks={blocking.blocks}
+                detour={blocking.detour}
+                problem={blocking.problem}
+                pending={blocking.pending}
+                onUnblock={blocking.unblock}
+                onClear={blocking.clear}
+              />
+              <PlanMap key={plan.profile} plan={plan} shownLeg={shownLeg} onOpenVenue={setOpenVenue} onBlock={blocking.block} />
+              <Timeline stops={plan.stops} timing={plan.timing} onOpenVenue={setOpenVenue} />
               {openVenue && <VenueDetails venueId={openVenue} onClose={() => setOpenVenue(null)} />}
             </>
           )}

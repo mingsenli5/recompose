@@ -33,10 +33,11 @@ class BuiltPlan:
 
 
 def build_plan(network: nx.MultiDiGraph, places: Places, profile: Profile, venues: list[Venue],
-               start: tuple[float, float]) -> BuiltPlan:
-    """Route from the start (lat, lon) through the venues in order for this profile, and score the plan."""
+               start: tuple[float, float], blocked: set[str] | None = None) -> BuiltPlan:
+    """Route from the start (lat, lon) through the venues in order for this profile, and score the plan.
+    blocked: parts the user has blocked (feature 13); raises NoWayRound if a leg can't get round them."""
     points = [start] + [(v.lat, v.lon) for v in venues]
-    legs = [plan_route(network, profile, a, b) for a, b in zip(points, points[1:])]
+    legs = [plan_route(network, profile, a, b, blocked) for a, b in zip(points, points[1:])]
     parts = []  # in the order of the day: leg, venue, leg, venue, ...
     for i, (leg, venue) in enumerate(zip(legs, venues), start=1):
         parts += [score_leg(leg, f"Leg {i}"), score_venue(venue, profile)]
@@ -56,8 +57,8 @@ def to_plan(plan: BuiltPlan, profile: Profile, text: str, times: DayTimes | None
                                              walk_minutes=t.walk_minutes, rest_minutes=t.rest_minutes))
                  for stop, t in zip(stops, times.stops)]
         timing = DayTiming(start=clock(times.start), day=DAY_WORDS[times.start.weekday()], start_asked=start_asked,
-                           problems=times.problems)
-    pieces = [MapPiece(leg=i, line=p.line, length_m=p.length_m, name=p.name, grade=p.grade, notes=p.notes,
+                           problems=times.problems, arrive_by=times.arrive_by)
+    pieces = [MapPiece(leg=i, line=p.line, edge=p.edge, length_m=p.length_m, name=p.name, grade=p.grade, notes=p.notes,
                        cannot_use=p.cannot_use, slope_percent=p.slope_percent, steepness=p.steepness,
                        slope_sure=p.slope_sure, surface_kind=p.surface_kind, busy_road=p.busy_road, details=p.details)
               for i, leg in enumerate(plan.legs, start=1) for p in leg.pieces]

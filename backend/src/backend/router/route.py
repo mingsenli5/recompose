@@ -28,6 +28,17 @@ SNAP_WARN_M = 25  # say so if the route has to start or end further than this fr
 NAMES_SHOWN = 3  # streets named per reason, so the summary stays short
 
 
+class NoWayRound(Exception):
+    """Feature 13: with the blocked parts left out, this profile can't get from start to end at all."""
+
+
+def without(graph: nx.MultiDiGraph, blocked: set[str]) -> nx.MultiDiGraph:
+    """A view of the network without the blocked parts (feature 13), both ways. A part is "u|v", the
+    edge id each route piece carries (RoutePiece.edge); nothing is copied."""
+    pairs = {frozenset(part.split("|")) for part in blocked}
+    return nx.subgraph_view(graph, filter_edge=lambda u, v, k: frozenset((str(u), str(v))) not in pairs)
+
+
 # ---- 1. Snap
 
 def usable_network(graph: nx.MultiDiGraph, profile: str, max_slope: float) -> nx.MultiDiGraph:
@@ -127,11 +138,19 @@ def line_of(graph, u, v, piece) -> list[tuple[float, float]]:
     return [(graph.nodes[p]["y"], graph.nodes[p]["x"]) for p in (u, v)]
 
 
-def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float], end: tuple[float, float]) -> Route:
-    """The route for this profile from start to end (lat, lon), graded and explained."""
+def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float], end: tuple[float, float],
+               blocked: set[str] | None = None) -> Route:
+    """The route for this profile from start to end (lat, lon), graded and explained.
+    blocked: parts the user has blocked (feature 13, e.g. roadworks), as edge ids "u|v": the route goes round
+    them, or raises NoWayRound if it can't. Start and end snap on the whole network, so a block can't
+    quietly move them."""
     warnings = []
     a, a_m = snap(graph, profile, *start)
     b, b_m = snap(graph, profile, *end)
+    if blocked:
+        graph = without(graph, blocked)
+        if not nx.has_path(usable_network(graph, profile, math.inf), a, b):
+            raise NoWayRound()
     for label, metres in (("start", a_m), ("end", b_m)):
         if metres > SNAP_WARN_M:
             warnings.append(f"The route {label}s {metres:.0f} m from where you asked: "
@@ -153,7 +172,7 @@ def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float],
         used.append(piece)
         grade, notes = grade_piece(profile, piece, point)
         extras = piece_extras(profile, piece, point)  # with the profile's real limit
-        pieces.append(RoutePiece(line=line_of(graph, u, v, piece), length_m=round(piece["length"], 1),
+        pieces.append(RoutePiece(line=line_of(graph, u, v, piece), edge=f"{u}|{v}", length_m=round(piece["length"], 1),
                                  name=street(piece), grade=grade, notes=notes,
                                  slope_percent=round(piece["grade"] * 100, 1), steepness=steepness(piece),
                                  slope_sure=bool(piece["slope_sure"]), surface_kind=surface_kind(piece),

@@ -34,6 +34,27 @@ export type DayTiming = {
   day: string // e.g. "Monday"
   start_asked: boolean // true: the time the user asked for; false: now
   problems: TimeProblem[]
+  arrive_by?: Record<string, string> // venue id -> "HH:MM", sent back when re-routing
+}
+
+// Feature 13: the same day, re-routed round parts the user has blocked (Gemini isn't asked again).
+export type RerouteRequest = {
+  profile: Profile
+  text: string
+  start: [number, number]
+  venue_ids: string[]
+  blocked: string[] // edge ids from the plan's route pieces
+  start_time: string
+  start_asked: boolean
+  stays: Record<string, number>
+  arrive_by: Record<string, string>
+}
+
+export type RerouteAnswer = {
+  plan: Plan
+  detour_m: number // how much longer than with nothing blocked
+  detour_minutes: number
+  blocked: string[] // street names
 }
 
 // The score in words, decided only by the back end (scoring.py); the page never has cut-offs of its own.
@@ -92,6 +113,7 @@ export type OrdinaryRoute = {
 export type MapPiece = {
   leg: number // which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
   line: [number, number][] // [lat, lon] points, in walking order
+  edge?: string // which bit of path it is ("u|v"), so the user can block it (feature 13)
   length_m?: number
   name: string
   grade: Grade

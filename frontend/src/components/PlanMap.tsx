@@ -5,6 +5,7 @@ import { MapContainer, Polyline, Popup, TileLayer, useMap, useMapEvents } from '
 import { BUSY_ROAD, CANNOT_USE, GRADES, ORDINARY, STEEPNESS } from '../grades'
 import { DETAIL_ZOOM, LAYER_WORDS, PROFILE_MAP, type Layer, type MapView } from '../mapLayers'
 import type { MapPiece, Plan } from '../services/plan/types'
+import { stretchAround, type Block } from '../useBlocks'
 import { MapControls } from './MapControls'
 import { BenchMarkers, PointMarkers, StopPins, ToiletMarkers, WarningMarkers } from './MapMarkers'
 import { RouteKey } from './RouteKey'
@@ -15,10 +16,12 @@ import { EndMarker, StartMarker } from './StartPicker'
 // the back end), with layers on top: parts you can't use, the ordinary shortest way, crossings and kerbs,
 // benches, toilets, busy roads. Each profile starts with the view and layers that matter to it.
 // shownLeg: a leg chosen in the score breakdown, which the map zooms to while the other legs fade.
-export function PlanMap({ plan, shownLeg, onOpenVenue }: {
+// onBlock: block the street a tapped part is on (feature 13); the page re-routes round it.
+export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock }: {
   plan: Plan
   shownLeg: number | null
   onOpenVenue: (venueId: string) => void
+  onBlock: (block: Block) => void
 }) {
   const [view, setView] = useState<MapView>(PROFILE_MAP[plan.profile].view)
   const [layers, setLayers] = useState<Layer[]>(PROFILE_MAP[plan.profile].layers)
@@ -121,6 +124,21 @@ export function PlanMap({ plan, shownLeg, onOpenVenue }: {
             >
               <Popup>
                 <PieceWords piece={piece} />
+                {piece.edge && (
+                  <>
+                    <button
+                      type="button"
+                      className="block-button"
+                      onClick={() => {
+                        map?.closePopup()
+                        onBlock(stretchAround(plan.route_pieces, i))
+                      }}
+                    >
+                      Block this part
+                    </button>
+                    <span className="block-note">e.g. roadworks, or a lift that's out: we'll find a way round</span>
+                  </>
+                )}
               </Popup>
             </Polyline>
           )

@@ -12,7 +12,7 @@ chose (not measured or official): change them here.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -49,6 +49,7 @@ class DayTimes:
     start: datetime
     stops: list[StopTime]  # one for each venue, in order
     problems: list[TimeProblem]  # deadlines that can't be met, venues closed when you'd be there, hours not known
+    arrive_by: dict[str, str] = field(default_factory=dict)  # the deadlines checked (venue id -> "HH:MM"), so a re-route can check them again
 
 
 def clock(when: datetime) -> str:
@@ -107,7 +108,7 @@ def time_day(legs: list[Route], venues: list[Venue], profile: Profile, start: da
         if venue.id in arrive_by:
             problems += deadline_problem(venue, stop, arrive_by[venue.id], start, venues[:i], stops[:i])
         problems += hours_problem(venue, stop)
-    return DayTimes(start=start, stops=stops, problems=problems)
+    return DayTimes(start=start, stops=stops, problems=problems, arrive_by=arrive_by)
 
 
 def deadline_problem(venue: Venue, stop: StopTime, by: str, start: datetime, earlier: list[Venue],
