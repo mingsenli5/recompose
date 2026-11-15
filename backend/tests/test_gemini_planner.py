@@ -13,17 +13,17 @@ from backend.venues import Places
 STEP = 0.0045  # about 500 m north
 
 
-def fake_venue(i: int, venue_id: str, type: str, checked=True, step=False) -> Venue:
+def fake_venue(i: int, venue_id: str, type: str, checked=True, step=False, phone=None) -> Venue:
     """FAKE: a made-up venue 500 m north of the last; checked=False means no photo (not known);
     step=True means a step at the entrance (everything else fine)."""
     answers = {item: ChecklistAnswer(answer="no" if step and item == "step_free_entrance" else "yes",
                                      reason="fake") for item in CHECKLIST_ITEMS}
     return Venue(id=venue_id, name=venue_id.replace("-", " ").title(), type=type, lat=54.77 + i * STEP, lon=-1.58,
-                 osm="node/1", checklist=Checklist(answers=answers, model="fake", checked_by="Team member")
+                 osm="node/1", phone=phone, checklist=Checklist(answers=answers, model="fake", checked_by="Team member")
                  if checked else None, no_photo_reason=None if checked else "no open photo shows the door")
 
 
-VENUES = [fake_venue(0, "cafe-a", "cafe"), fake_venue(1, "library-b", "library"),
+VENUES = [fake_venue(0, "cafe-a", "cafe"), fake_venue(1, "library-b", "library", phone="0191 000 0000"),  # FAKE number
           fake_venue(2, "station-c", "station"), fake_venue(3, "cafe-no-photo", "cafe", checked=False),
           fake_venue(4, "cafe-step", "cafe", step=True)]
 PLACES = Places(venues=VENUES, facilities=[])
@@ -163,11 +163,6 @@ def test_a_stop_we_have_no_photo_of_is_said_plainly_by_code():
     assert any("Cafe No Photo" in note and "not known" in note for note in result.notes)
 
 
-def test_dont_know_and_question_answers_come_back_with_no_plan():
-    for kind in ("dont_know", "question"):
-        result = plan(FakeChat(calls(FIND_ALL), answer(kind=kind, message="We haven't checked that place.")))
-        assert result.kind == kind and result.plan is None
-        assert result.message == "We haven't checked that place."
 
 
 # ---- Better plans. Feature 9's Done when: each suggested plan scores higher than the original
@@ -224,3 +219,67 @@ def test_plans_and_scored_plans_start_from_the_start():
     result = plan_with_gemini(chat, fake_network(), PLACES, "wheelchair", "Coffee", start=HOME)
     assert len(result.plan.legs) == 1 and result.plan.line()[0] == HOME
     assert any(t.startswith("score_plan(start → cafe-a)") for t in result.trace)
+
+
+# ---- "I don't know" in the fixed shape (feature 9's Done when: trick requests get an honest answer)
+
+def dont_know(case, offered=(), cant="I can't plan a visit to the Oriental Museum.",
+              why="We haven't checked it, so we don't know how accessible it is.",
+              closest="Museums and libraries we have checked.") -> Reply:
+    return Reply(tool_calls=[], finished=True, text=json.dumps({
+        "kind": "dont_know", "venue_ids": list(offered), "message": "", "alternatives": [],
+        "dont_know": {"case": case, "cant": cant, "why": why, "closest": closest}}))
+
+
+def test_a_place_not_on_our_list_gets_what_we_cant_do_why_and_checked_venues_instead():
+    result = plan(FakeChat(calls(FIND_ALL), dont_know("not_on_our_list", offered=["library-b"])))
+    assert result.kind == "dont_know" and result.plan is None
+    assert (result.dont_know.cant, result.dont_know.why, result.dont_know.closest) == (
+        "I can't plan a visit to the Oriental Museum.", "We haven't checked it, so we don't know how accessible it is.",
+        "Museums and libraries we have checked.")
+    assert [v.id for v in result.offered] == ["library-b"]
+
+
+def test_a_venue_offered_instead_must_come_from_a_tool():
+    chat = FakeChat(calls(FIND_ALL), dont_know("not_on_our_list", offered=["oriental-museum"]),
+                    dont_know("not_on_our_list", offered=["library-b"]))
+    assert plan(chat).offered[0].id == "library-b"
+    assert any(kind == "text" and "oriental-museum" in sent for kind, sent in chat.sent[1:])
+
+
+def test_a_live_information_question_gets_the_phone_number_from_our_data_not_from_gemini():
+    result = plan(FakeChat(calls(FIND_ALL), dont_know(
+        "live_information", offered=["library-b", "cafe-a"], cant="I can't tell if the lift is working today.",
+        why="We don't have live information.", closest="It's worth phoning ahead.")))
+    assert "Phone Library B: 0191 000 0000" in result.notes
+    assert "We don't have a phone number for Cafe A" in result.notes
+
+
+def test_gemini_may_not_write_a_phone_number_itself():
+    bad = dont_know("live_information", offered=["library-b"], closest="Phone them on 0191 999 9999.")
+    assert plan(FakeChat(calls(FIND_ALL), bad, bad)).kind == "failed"
+
+
+def test_a_legal_or_medical_question_is_out_of_scope_briefly():
+    result = plan(FakeChat(dont_know("legal_or_medical", cant="I can't give medical advice.",
+                                     why="I plan days out; I'm not a doctor.", closest="Your GP or NHS 111.")))
+    assert result.kind == "dont_know" and result.dont_know.case == "legal_or_medical"
+
+
+def test_an_unclear_request_gets_one_short_question_back():
+    one = Reply(tool_calls=[], finished=True, text=json.dumps(
+        {"kind": "question", "venue_ids": [], "message": "Which kind of place would you like to visit?"}))
+    result = plan(FakeChat(one))
+    assert result.kind == "question" and result.message == "Which kind of place would you like to visit?"
+
+
+def test_more_than_one_question_back_is_rejected():
+    two = Reply(tool_calls=[], finished=True, text=json.dumps(
+        {"kind": "question", "venue_ids": [], "message": "Where do you want to go? And when?"}))
+    assert plan(FakeChat(two, two)).kind == "failed"
+
+
+def test_an_i_dont_know_answer_missing_its_parts_is_rejected():
+    missing = Reply(tool_calls=[], finished=True, text=json.dumps(
+        {"kind": "dont_know", "venue_ids": [], "message": "Sorry, I don't know."}))
+    assert plan(FakeChat(missing, missing)).kind == "failed"

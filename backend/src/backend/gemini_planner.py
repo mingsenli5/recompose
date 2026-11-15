@@ -6,7 +6,9 @@ the score (plans.build_plan), and rejects any answer that:
     - names a venue id that no find_venues call returned in this conversation;
     - states a distance, slope, time taken or score (the app shows those, from code).
 Gemini gets one retry, told exactly what was wrong; after that the user gets an honest failure.
-Better plans Gemini suggests (at most MAX_BETTER) are kept only if code scores them higher than the
+"I don't know" answers have a fixed shape (what we can't do, why, the closest thing we can offer); a
+live-information answer gets the venue's phone number from our data (Gemini may not write one), and a
+question back must be one question. Better plans Gemini suggests (at most MAX_BETTER) are kept only if code scores them higher than the
 plan, and not less sure (a plan isn't better just because we know less about it).
 
 Gemini is passed in as a Chat, so tests use a fake with scripted replies (no key needed).
@@ -21,7 +23,7 @@ from pydantic import BaseModel, ValidationError
 
 from backend.plans import BuiltPlan, build_plan
 from backend.planner_tools import ToolBox
-from backend.schemas import Profile
+from backend.schemas import Profile, Venue
 from backend.venues import Places, find_venues
 
 MAX_ROUNDS = 6  # rounds of tool calls before we give up on a request
@@ -31,17 +33,29 @@ MAX_BETTER = 2  # better plans shown at most
 # Numbers Gemini must not state: distances, slopes, durations and scores (times of day like "4pm" are fine).
 NUMBERS = re.compile(r"\d+(?:[.,]\d+)?\s*(?:%|percent|°|degrees?|km\b|m\b|metres?|meters?|minutes?|mins?\b)",
                      re.IGNORECASE)
+PHONE = re.compile(r"\d[\d \-]{6,}\d")  # a phone number: code adds those, from our venue data
 
 FAILED_MESSAGE = ("Sorry, I couldn't make a plan I can check. Please try asking in a different way, "
                   "or name the kind of places you'd like to visit.")
 
 
+class DontKnow(BaseModel):
+    """The fixed shape of "I don't know" (BRIEF.md): what we can't do, why, and the closest thing we can offer."""
+    case: Literal["not_on_our_list", "outside_area", "live_information", "legal_or_medical"]
+    cant: str
+    why: str
+    closest: str
+
+
 class GeminiAnswer(BaseModel):
     """The fixed shape of Gemini's final answer (given to Gemini as the reply's shape)."""
     kind: Literal["plan", "dont_know", "question"]
-    venue_ids: list[str]  # the plan's stops in visiting order (empty unless kind is "plan")
-    message: str  # short, plain words, no numbers about distance, slope, time taken or score
+    # plan: the stops in visiting order; dont_know: checked venues offered instead, or the venues a
+    # live-information question is about (code adds their phone numbers); question: empty
+    venue_ids: list[str]
+    message: str  # plan: a short note; question: the one question. No numbers about distance, slope, time taken or score
     alternatives: list[list[str]] = []  # up to 2 better plans' venue ids, if the plan scores low
+    dont_know: DontKnow | None = None  # needed when kind is "dont_know"
 
 
 @dataclass(frozen=True)
@@ -62,6 +76,8 @@ class PlannerResult:
     kind: Literal["plan", "dont_know", "question", "failed"]
     message: str
     plan: BuiltPlan | None = None
+    dont_know: DontKnow | None = None
+    offered: list[Venue] = field(default_factory=list)  # with dont_know: checked venues offered, or asked about
     alternatives: list[BuiltPlan] = field(default_factory=list)  # better plans, each checked higher by code
     notes: list[str] = field(default_factory=list)  # added by code, e.g. a stop we have no photo of
     trace: list[str] = field(default_factory=list)  # what Gemini did, in plain words
@@ -92,9 +108,18 @@ def get_answer(chat: Chat, reply: Reply, tools: ToolBox) -> GeminiAnswer:
         raise Rejected(f"venue ids not returned by find_venues: {', '.join(invented)}")
     if answer.kind == "plan" and not answer.venue_ids:
         raise Rejected("a plan needs at least one venue id")
-    numbers = NUMBERS.findall(answer.message)
+    if answer.kind == "dont_know" and not (answer.dont_know and all(
+            (answer.dont_know.cant.strip(), answer.dont_know.why.strip(), answer.dont_know.closest.strip()))):
+        raise Rejected('an "I don\'t know" answer needs dont_know with cant, why and closest filled in')
+    if answer.kind == "question" and answer.message.count("?") != 1:
+        raise Rejected("a question back must be one short question")
+    words = " ".join([answer.message] + ([answer.dont_know.cant, answer.dont_know.why, answer.dont_know.closest]
+                                         if answer.dont_know else []))
+    numbers = NUMBERS.findall(words)
     if numbers:
-        raise Rejected(f"the message states numbers ({', '.join(numbers)}); the app shows those")
+        raise Rejected(f"the answer states numbers ({', '.join(numbers)}); the app shows those")
+    if PHONE.search(words):
+        raise Rejected("the answer contains a phone number; the app adds phone numbers from our venue data")
     return answer
 
 
@@ -118,8 +143,16 @@ def plan_with_gemini(chat: Chat, network: nx.MultiDiGraph, places: Places, profi
                                    "shape, using only venue ids from find_venues results, and with no numbers "
                                    "about distance, slope, time taken or score.")
 
-    if answer.kind != "plan":
-        return PlannerResult(kind=answer.kind, message=answer.message, trace=tools.trace)
+    if answer.kind == "question":
+        return PlannerResult(kind="question", message=answer.message, trace=tools.trace)
+    if answer.kind == "dont_know":
+        offered = [tools.by_id[i] for i in answer.venue_ids]
+        notes = []
+        if answer.dont_know.case == "live_information":
+            notes = [f"Phone {v.name}: {v.phone}" if v.phone else f"We don't have a phone number for {v.name}"
+                     for v in offered]
+        return PlannerResult(kind="dont_know", message=answer.message, dont_know=answer.dont_know, offered=offered,
+                             notes=notes, trace=tools.trace)
     plan = build_plan(network, places, profile, [tools.by_id[i] for i in answer.venue_ids], start)
     notes = [f"{v.name} is not known: we have no photo of it to check" for v in plan.venues if v.checklist is None]
     alternatives = []
