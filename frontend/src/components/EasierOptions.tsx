@@ -38,7 +38,7 @@ export function EasierOptions({ plan, blocked, onOpenVenue }: {
   const chosenStop = stops.find((s) => s.venue_id === chosen?.id)
   // The demo walk: your plan and every easier option, side by side at the same speed.
   const walkLines = useMemo((): WalkLine[] => [
-    { id: 'current', label: 'Your plan', line: plan.route, colour: '#57606a' },
+    { id: 'current', label: 'Your plan', line: plan.route, colour: '#57606a', profile: plan.profile },
     ...options.map((o) => ({ id: o.id, label: `With ${o.name}`, line: o.plan.route, colour: o === chosen ? '#0b57d0' : EASIER_OTHER })),
   ], [plan, options, chosen])
   const walk = useWalk(Math.max(0, ...walkLines.map((l) => lengthOf(l.line))), JSON.stringify(plan.route) + options.length)

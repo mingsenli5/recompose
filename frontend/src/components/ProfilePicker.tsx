@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { PROFILES } from '../profiles'
 import type { Profile } from '../services/plan/types'
 
-// Each profile's picture and one line on what the route does for it (the rules are in the back end's
-// router/profiles.py; these words only describe them).
+// The 3D figurines (and three.js, which draws them) load after the page, so the page itself opens fast.
+const ProfileAvatar = lazy(() => import('./ProfileAvatar'))
+
+// Each profile's flat icon (shown until its 3D figurine loads, or if the device can't do 3D) and one line on
+// what the route does for it (the rules are in the back end's router/profiles.py; these words only describe them).
 const LOOK: Record<Profile, { icon: ReactNode; does: string }> = {
   wheelchair: {
     does: 'No steps, and the gentlest slopes',
@@ -46,7 +49,13 @@ export function ProfilePicker({
   return (
     <fieldset className="profile-picker">
       <legend className="visually-hidden">Who is this plan for?</legend>
-      {PROFILES.map((p) => (
+      {PROFILES.map((p) => {
+        const icon = (
+          <svg className="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+            {LOOK[p.id].icon}
+          </svg>
+        )
+        return (
         <label key={p.id} className="profile-option">
           <input
             type="radio"
@@ -55,15 +64,18 @@ export function ProfilePicker({
             checked={value === p.id}
             onChange={() => onChange(p.id)}
           />
-          <svg className="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
-            {LOOK[p.id].icon}
-          </svg>
+          <span className="profile-figure">
+            <Suspense fallback={icon}>
+              <ProfileAvatar profile={p.id} fallback={icon} />
+            </Suspense>
+          </span>
           <span className="profile-words">
             <span className="profile-name">{p.label}</span>
             <span className="profile-does">{LOOK[p.id].does}</span>
           </span>
         </label>
-      ))}
+        )
+      })}
     </fieldset>
   )
 }

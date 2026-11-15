@@ -45,7 +45,7 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
   const [zoom, setZoom] = useState(0)
   // The demo walk: you on this route, and someone on the ordinary shortest way, at the same speed.
   const walkLines = useMemo((): WalkLine[] => [
-    { id: 'ours', label: 'You', line: plan.route, colour: '#0b57d0' },
+    { id: 'ours', label: 'You', line: plan.route, colour: '#0b57d0', profile: plan.profile },
     { id: 'ordinary', label: 'Ordinary way', line: plan.ordinary_route.line, colour: '#57606a' },
   ], [plan])
   const walk = useWalk(Math.max(...walkLines.map((l) => lengthOf(l.line))), JSON.stringify(plan.route))

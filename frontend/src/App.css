@@ -5,15 +5,11 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
-/* One column on a phone, two by two on a tablet, all four in a row on a big screen (never three and one). */
-@media (min-width: 560px) {
-  .profile-picker {
-    grid-template-columns: 1fr 1fr;
-  }
-}
+/* Two by two on a phone or tablet, all four in a row on a big screen (never three and one). */
 
 @media (min-width: 1000px) {
   .profile-picker {
@@ -30,12 +26,14 @@
 
 /* Each profile is a big tile (at least 48px tall) that's easy to tap. */
 .profile-option {
+  /* A tall tile: the 3D figurine on top, then the name and what the route does. */
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 12px 14px;
+  gap: 6px;
+  padding: 10px 12px 16px;
+  text-align: center;
   border: 2px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
@@ -2042,21 +2040,47 @@ input[type='checkbox'] {
   font-size: 15px;
 }
 
-/* A tick on the corner of the chosen tile's picture. */
+/* The figurine's stage: dark (in light and dark mode), with a pool of warm light on the floor, so the stage
+   lighting on the figurine shows. The chosen tile's stage gets a gold edge. */
+.profile-figure {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 190px;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 58% 15% at 52% 88%, rgb(255 214 160 / 34%), transparent),
+    radial-gradient(ellipse at 60% 20%, #5b2c65, #230b28 78%);
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow 0.2s;
+}
+
+.profile-option:has(input:checked) .profile-figure {
+  box-shadow: inset 0 0 0 2px #ffd166;
+}
+
+/* The picture keeps its shape (180 by 190, as in avatars/stage.ts) when the tile is narrower. */
+.profile-avatar {
+  width: 180px;
+  max-width: 100%;
+  aspect-ratio: 180 / 190;
+}
+
+/* A tick in the corner of the chosen tile. */
 .profile-option::after {
   content: '✓';
   position: absolute;
-  top: 6px;
-  left: 44px;
+  top: 10px;
+  right: 10px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   border: 2px solid var(--accent-soft);
   border-radius: 50%;
   background: var(--ok);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   transform: scale(0);
   transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -2279,4 +2303,21 @@ input[type='checkbox'] {
 
 @keyframes stop-pulse {
   50% { transform: scale(1.25); }
+}
+
+/* The figurine walking on a map: a white edge and a soft shadow so it stands out from the streets; taps go
+   through it to the map. It shrinks about its feet when the map is zoomed out. */
+.walk-figure {
+  pointer-events: none;
+}
+
+.walk-figure canvas {
+  width: 54px;
+  height: 57px;
+  transform-origin: 50% 81%;
+  filter: drop-shadow(0 0 1px #ffffff) drop-shadow(0 0 1px #ffffff) drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
+}
+
+.walk-figure-small canvas {
+  scale: 0.75;
 }
