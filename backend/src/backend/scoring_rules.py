@@ -53,6 +53,11 @@ NO_ANSWER_WORDS = {
     "quiet": "noisy",
 }
 
+# ---- Legs of the route: score = 100 x length / (length + extra metres), where the extra metres for
+# anything hard (steps, slopes, cobbles, crossings, busy roads) come from router/profiles.py.
+CANNOT_USE_CAP = 20  # a leg with something this profile can't use (least-steep fallback) scores at most this
+LIKELY_SURE = 0.5  # how sure: ✅ metres count fully, 🟡 metres half, ⚪ metres not at all (grading.py)
+
 # ---- How sure we are: how much each kind of check is trusted.
 SURE_FACTOR = {
     "team": 1.0,  # checked by a person in the team

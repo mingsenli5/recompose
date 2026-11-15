@@ -1,8 +1,9 @@
 """Tests for scoring.py (feature 8). Small fake venues, made up here; no files or internet needed."""
 
-from backend.schemas import AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Venue
-from backend.scoring import score_venue
-from backend.scoring_rules import NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
+from backend.schemas import (AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Route, RoutePiece,
+                             RouteSummary, Venue)
+from backend.scoring import score_leg, score_venue
+from backend.scoring_rules import CANNOT_USE_CAP, NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
 
 
 def checklist(checked_by="Team member", default="yes", **answers) -> Checklist:
@@ -72,3 +73,50 @@ def test_the_points_table_only_names_real_checklist_items_and_profiles_and_cover
         assert set(points) <= set(PROFILES), item
     for profile in PROFILES:
         assert any(profile in points for points in NO_ANSWER_POINTS.values()), profile
+
+
+# ---- Legs of the route
+
+def piece(length_m=100, extra_m=0, grade="confirmed", cannot_use=(), name="Fake Street") -> RoutePiece:
+    """FAKE: one made-up piece of path (the line doesn't matter to the leg score)."""
+    return RoutePiece(line=[(54.77, -1.58), (54.771, -1.58)], length_m=length_m, name=name, grade=grade, notes=[],
+                      slope_percent=0.0, extra_m=extra_m, cannot_use=list(cannot_use))
+
+
+def leg(*pieces: RoutePiece, warnings=()) -> Route:
+    """FAKE: a made-up route from its pieces (only what the leg score reads is filled in)."""
+    summary = RouteSummary(length_m=round(sum(p.length_m for p in pieces)), shortest_length_m=0, flights_of_steps=0,
+                           steepest_percent=0, within_slope_limit=True, graded_m={}, reasons=[],
+                           warnings=list(warnings))
+    return Route(profile="wheelchair", start=(54.77, -1.58), end=(54.771, -1.58), summary=summary, pieces=list(pieces))
+
+
+def test_an_easy_confirmed_leg_scores_100_and_is_sure():
+    part = score_leg(leg(piece(), piece()), "Leg 1")
+    assert (part.kind, part.name, part.percent, part.sure_percent) == ("leg", "Leg 1", 100, 100)
+
+
+def test_hard_bits_lower_the_leg_score_by_their_extra_metres():
+    # 100 m that counts as 200 m for this profile (e.g. steep, from router/profiles.py): half as good.
+    part = score_leg(leg(piece(length_m=100, extra_m=100)), "Leg 1")
+    assert part.percent == 50
+
+
+def test_a_leg_with_a_piece_the_profile_cannot_use_scores_no_higher_than_the_cap_and_says_where():
+    part = score_leg(leg(piece(length_m=1000), piece(length_m=10, cannot_use=["slope over 1 in 12 (11%)"],
+                                                      name="Station Approach")), "Leg 1")
+    assert part.percent <= CANNOT_USE_CAP
+    assert any("Station Approach" in r and "slope over 1 in 12" in r for r in part.reasons)
+
+
+def test_likely_and_unknown_metres_lower_how_sure_not_the_leg_score():
+    sure = score_leg(leg(piece(), piece()), "Leg 1")
+    likely = score_leg(leg(piece(), piece(grade="likely")), "Leg 1")
+    unknown = score_leg(leg(piece(), piece(grade="unknown")), "Leg 1")
+    assert sure.percent == likely.percent == unknown.percent == 100
+    assert sure.sure_percent > likely.sure_percent > unknown.sure_percent
+
+
+def test_the_leg_passes_on_the_routes_own_warnings():
+    part = score_leg(leg(piece(), warnings=["Still on the route: cobbles on Saddler Street (80 m)"]), "Leg 1")
+    assert "Still on the route: cobbles on Saddler Street (80 m)" in part.reasons

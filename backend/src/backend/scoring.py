@@ -7,8 +7,12 @@ counts as unknown, not as bad: it lowers "how sure", never the score.
 Everything is passed in, so tests use small fake data. Every number is in scoring_rules.py.
 """
 
-from backend.schemas import AI_REVIEWER, Profile, ScorePart, Venue
-from backend.scoring_rules import NO_ANSWER_POINTS, NO_ANSWER_WORDS, SURE_FACTOR
+from collections import defaultdict
+
+from backend.router.grading import CONFIRMED, LIKELY
+from backend.router.route import short_reason
+from backend.schemas import AI_REVIEWER, Profile, Route, ScorePart, Venue
+from backend.scoring_rules import CANNOT_USE_CAP, LIKELY_SURE, NO_ANSWER_POINTS, NO_ANSWER_WORDS, SURE_FACTOR
 
 KNOWN = ("yes", "no")  # "cant_tell" and "not_shown" are unknown
 
@@ -48,3 +52,31 @@ def score_venue(venue: Venue, profile: Profile) -> ScorePart:
     sure = known_points / sum(matters.values()) * SURE_FACTOR[checker]
     return ScorePart(kind="venue", name=venue.name, percent=max(0, 100 - sum(problems.values())),
                      sure_percent=round(sure * 100), reasons=reasons)
+
+
+def score_leg(route: Route, name: str) -> ScorePart:
+    """A leg's score: 100 x its length / (its length + the extra metres the profile rules add for
+    anything hard on it). A leg with something this profile can't use scores at most CANNOT_USE_CAP."""
+    length = sum(p.length_m for p in route.pieces)
+    counted_as = length + sum(p.extra_m for p in route.pieces)
+    percent = round(100 * length / counted_as) if counted_as else 100
+    reasons = []
+
+    cannot_use = defaultdict(list)  # "slope over 1 in 12" -> ["Station Approach", ...]
+    for piece in route.pieces:
+        for reason in piece.cannot_use:
+            if piece.name not in cannot_use[short_reason(reason)]:
+                cannot_use[short_reason(reason)].append(piece.name)
+    if cannot_use:
+        percent = min(percent, CANNOT_USE_CAP)
+        where = "; ".join(f"{what} on {', '.join(streets)}" for what, streets in cannot_use.items())
+        reasons.append(f"At most {CANNOT_USE_CAP}%: part of this leg is something you can't use ({where})")
+    if counted_as > length:
+        reasons.append(f"{length:,.0f} m, counted as {counted_as:,.0f} m for what's hard on it for you")
+    reasons += route.summary.warnings
+
+    metres = defaultdict(float)
+    for piece in route.pieces:
+        metres[piece.grade] += piece.length_m
+    sure = (metres[CONFIRMED] + LIKELY_SURE * metres[LIKELY]) / length if length else 1.0
+    return ScorePart(kind="leg", name=name, percent=percent, sure_percent=round(sure * 100), reasons=reasons)
