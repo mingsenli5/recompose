@@ -63,7 +63,7 @@ export function EasierOptions({ plan, blocked, onOpenVenue }: {
       {answer.data && (
         <div className="easier-layout">
           <div className="easier-map-block">
-            <WalkControls lines={walkLines} walk={walk} />
+            <WalkControls lines={walkLines} walk={walk} mPerMin={plan.timing?.walk_m_per_min || undefined} />
             <div className="map-frame">
               {walk.started && (
                 <WalkStatus pieces={(chosen?.plan ?? plan).route_pieces} walked={walk.walked}

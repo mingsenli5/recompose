@@ -13,7 +13,7 @@ from backend.expect import verdict, what_to_expect
 from backend.router.route import plan_route
 from backend.schemas import DayTiming, MapPiece, MapWarning, OrdinaryRoute, Plan, Profile, Route, Score, Stop, Venue
 from backend.scoring import score_day, score_leg, score_plan, score_venue
-from backend.timing import DAY_WORDS, DayTimes, clock
+from backend.timing import DAY_WORDS, WALK_M_PER_MIN, DayTimes, clock
 from backend.venues import Places
 
 
@@ -65,7 +65,8 @@ def to_plan(plan: BuiltPlan, profile: Profile, text: str, times: DayTimes | None
                            problems=times.problems, arrive_by=times.arrive_by,
                            end_arrive=clock(times.end.arrive) if times.end else None,
                            end_walk_minutes=times.end.walk_minutes if times.end else None,
-                           end_rest_minutes=times.end.rest_minutes if times.end else 0)
+                           end_rest_minutes=times.end.rest_minutes if times.end else 0,
+                           walk_m_per_min=WALK_M_PER_MIN[profile])
     pieces = [MapPiece(leg=i, line=p.line, edge=p.edge, length_m=p.length_m, name=p.name, grade=p.grade, notes=p.notes,
                        cannot_use=p.cannot_use, slope_percent=p.slope_percent, steepness=p.steepness,
                        slope_sure=p.slope_sure, surface_kind=p.surface_kind, busy_road=p.busy_road, details=p.details)

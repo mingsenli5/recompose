@@ -55,6 +55,7 @@ class DayTiming(BaseModel):
     end_arrive: str | None = None  # "HH:MM" at the plain end point, if the trip has one
     end_walk_minutes: int | None = None
     end_rest_minutes: int = 0
+    walk_m_per_min: int = 0  # the profile's walking speed on the flat (timing.py), for the page's demo walk clock
 
 
 class ScorePart(BaseModel):

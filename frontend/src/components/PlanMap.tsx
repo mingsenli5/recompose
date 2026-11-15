@@ -61,7 +61,7 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
   return (
     <section id="plan-map" className="big-map" aria-label="Map of the route. The same stops are listed under Your day.">
       <MapControls view={view} onView={setView} layers={layers} onLayers={setLayers} />
-      <WalkControls lines={walkLines} walk={walk} />
+      <WalkControls lines={walkLines} walk={walk} mPerMin={plan.timing?.walk_m_per_min || undefined} />
       <div className={`map-with-notes${notesOpen ? ' notes-open' : ''}`}>
       <div className="map-frame">
       {onBackToOriginal && (

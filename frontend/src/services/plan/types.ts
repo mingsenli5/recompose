@@ -38,6 +38,7 @@ export type DayTiming = {
   end_arrive?: string | null // "HH:MM" at the plain end point, if the trip has one
   end_walk_minutes?: number | null
   end_rest_minutes?: number
+  walk_m_per_min?: number // the profile's walking speed on the flat, for the demo walk's clock
 }
 
 // Straight there from the first map (Gemini isn't asked): to a place, or to a plain end point.

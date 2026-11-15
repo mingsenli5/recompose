@@ -230,6 +230,7 @@ def test_go_here_plans_straight_to_a_place_worked_out_by_code(client):
     assert [s["venue_id"] for s in plan["stops"]] == [STOP_IDS[1]] and plan["end_point"] is None
     assert [p["kind"] for p in plan["score"]["parts"]][:2] == ["leg", "venue"]
     assert re.fullmatch(r"\d\d:\d\d", plan["stops"][0]["arrive"])
+    assert plan["timing"]["walk_m_per_min"] == 60  # the wheelchair speed in timing.py, for the demo walk clock
 
 
 def test_go_plans_straight_to_an_end_point_with_its_arrival_time(client):

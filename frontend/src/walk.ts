@@ -4,7 +4,7 @@ import type { MapPiece } from './services/plan/types'
 // The demo walk (like WalkSafe's Simulation): dots move along routes at the same speed, sped up so the
 // longest route takes WALK_SECONDS. Same speed, so a longer route arrives later: the detour you can see.
 
-export const WALK_SECONDS = 30
+export const WALK_SECONDS = 10
 type LatLon = [number, number]
 
 // Metres between two points (haversine; plenty accurate across a city).
@@ -85,4 +85,14 @@ export function useWalk(longest: number, key: string) {
   const pause = useCallback(() => setRun({ key, walked, playing: false }), [key, walked])
   const stop = useCallback(() => setRun({ key, walked: 0, playing: false }), [key])
   return { walked, playing, started: walked > 0 || playing, done, play, pause, stop }
+}
+
+// "45 s", "12 min 05 s", "1 h 5 min": the walking time `metres` take at `mPerMin` metres a minute. Seconds under an
+// hour, so two routes a few metres apart don't both read "22 min".
+export function walkingTime(metresWalked: number, mPerMin: number): string {
+  const seconds = Math.round((metresWalked / mPerMin) * 60)
+  if (seconds < 60) return `${seconds} s`
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`
+  const minutes = Math.round(seconds / 60)
+  return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
 }
