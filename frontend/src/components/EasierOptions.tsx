@@ -4,7 +4,10 @@ import { EASIER_OTHER, ORDINARY } from '../grades'
 import { planAPI } from '../services/plan/api'
 import { dayRequest } from '../services/plan/dayRequest'
 import type { EasierStop, Plan } from '../services/plan/types'
+import { lengthOf, useWalk } from '../walk'
 import { EasierMap, type MapOption } from './EasierMap'
+import { WalkControls, type WalkLine } from './WalkDots'
+import { WalkStatus } from './WalkStatus'
 
 // The "Easier options" tab by the plan map: for each stop that makes the day hard, a place of the same kind that
 // makes that part of the day easier (worked out and scored by the back end, easier.py), or an honest "no easier
@@ -33,6 +36,12 @@ export function EasierOptions({ plan, blocked, onOpenVenue }: {
   )
   const chosen = options.find((o) => o.id === picked) ?? easiest
   const chosenStop = stops.find((s) => s.venue_id === chosen?.id)
+  // The demo walk: your plan and every easier option, side by side at the same speed.
+  const walkLines = useMemo((): WalkLine[] => [
+    { id: 'current', label: 'Your plan', line: plan.route, colour: '#57606a' },
+    ...options.map((o) => ({ id: o.id, label: `With ${o.name}`, line: o.plan.route, colour: o === chosen ? '#0b57d0' : EASIER_OTHER })),
+  ], [plan, options, chosen])
+  const walk = useWalk(Math.max(0, ...walkLines.map((l) => lengthOf(l.line))), JSON.stringify(plan.route) + options.length)
   return (
     <section className="easier big-map" aria-labelledby="easier-heading">
       <h3 id="easier-heading" className="visually-hidden">
@@ -54,7 +63,15 @@ export function EasierOptions({ plan, blocked, onOpenVenue }: {
       {answer.data && (
         <div className="easier-layout">
           <div className="easier-map-block">
-            <EasierMap current={plan} options={options} chosen={chosen} onChoose={setPicked} onOpenVenue={onOpenVenue} />
+            <WalkControls lines={walkLines} walk={walk} />
+            <div className="map-frame">
+              {walk.started && (
+                <WalkStatus pieces={(chosen?.plan ?? plan).route_pieces} walked={walk.walked}
+                  who={chosen ? `With ${chosen.name}` : 'Your plan'} />
+              )}
+              <EasierMap current={plan} options={options} chosen={chosen} onChoose={setPicked} onOpenVenue={onOpenVenue}
+                walk={walk.started ? { lines: walkLines, walked: walk.walked } : null} />
+            </div>
             <MapKey chosen={chosen} others={options.length - 1} />
           </div>
           <div className="easier-side">

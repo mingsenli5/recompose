@@ -10,6 +10,9 @@ import { MapControls } from './MapControls'
 import { BenchMarkers, PointMarkers, StopPins, ToiletMarkers, WarningMarkers } from './MapMarkers'
 import { RouteKey } from './RouteKey'
 import { RouteNotes } from './RouteNotes'
+import { WalkControls, WalkDots, type WalkLine } from './WalkDots'
+import { WalkStatus } from './WalkStatus'
+import { lengthOf, useWalk } from '../walk'
 import { EndMarker, StartMarker } from './StartPicker'
 
 // The plan's map: the route piece by piece, coloured by steepness or by how sure we are (both decided by
@@ -39,6 +42,12 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
   const showing = (layer: Layer) => layers.includes(layer)
   const [map, setMap] = useState<L.Map | null>(null)
   const [zoom, setZoom] = useState(0)
+  // The demo walk: you on this route, and someone on the ordinary shortest way, at the same speed.
+  const walkLines = useMemo((): WalkLine[] => [
+    { id: 'ours', label: 'You', line: plan.route, colour: '#0b57d0' },
+    { id: 'ordinary', label: 'Ordinary way', line: plan.ordinary_route.line, colour: '#57606a' },
+  ], [plan])
+  const walk = useWalk(Math.max(...walkLines.map((l) => lengthOf(l.line))), JSON.stringify(plan.route))
   const detailed = zoom >= DETAIL_ZOOM
   // Layers that only show when zoomed in, so the hint can say what zooming in would show.
   const hidden = (['points', 'benches', 'toilets'] as Layer[]).filter((l) => showing(l) && !detailed)
@@ -52,6 +61,7 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
   return (
     <section id="plan-map" className="big-map" aria-label="Map of the route. The same stops are listed under Your day.">
       <MapControls view={view} onView={setView} layers={layers} onLayers={setLayers} />
+      <WalkControls lines={walkLines} walk={walk} />
       <div className={`map-with-notes${notesOpen ? ' notes-open' : ''}`}>
       <div className="map-frame">
       {onBackToOriginal && (
@@ -59,7 +69,8 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
           <span aria-hidden="true">↩</span> Back to the original route
         </button>
       )}
-      {hidden.length > 0 && (
+      {walk.started && <WalkStatus pieces={plan.route_pieces} walked={walk.walked} who="You" />}
+      {hidden.length > 0 && !walk.started && (
         <p className="zoom-hint">Zoom in to see {listInWords(['labels', ...hidden.map((l) => LAYER_WORDS[l].toLowerCase())])}</p>
       )}
       <MapContainer
@@ -155,6 +166,7 @@ export function PlanMap({ plan, shownLeg, onOpenVenue, onBlock, onBackToOriginal
         {showing('toilets') && detailed && <ToiletMarkers line={plan.route} />}
         {showing('warnings') && <WarningMarkers warnings={plan.warnings} showLabels={detailed} />}
         <FitTo points={legPoints ?? points} />
+        {walk.started && <WalkDots lines={walkLines} walked={walk.walked} />}
         <WatchZoom onZoom={setZoom} />
         <StartMarker at={plan.start} />
         {plan.route.length > 0 && <EndMarker at={plan.route[plan.route.length - 1]} />}

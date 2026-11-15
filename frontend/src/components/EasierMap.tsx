@@ -5,6 +5,7 @@ import { CANNOT_USE, EASIER_OTHER, ORDINARY, STEEPNESS } from '../grades'
 import type { Plan } from '../services/plan/types'
 import { StopPins, WarningMarkers } from './MapMarkers'
 import { EndMarker, StartMarker } from './StartPicker'
+import { WalkDots, type WalkLine } from './WalkDots'
 
 // One easier option on the map: the day with an easier place instead of one stop.
 export type MapOption = {
@@ -20,12 +21,14 @@ export type MapOption = {
 // numbered ⚠ where you can't go on your own, and a hollow pin on the place it replaces; the others as plain
 // purple lines with a pin on their easier place. Tap another option's line or pin to choose it.
 // With nothing chosen (no easier options), your route now is coloured by steepness instead.
-export function EasierMap({ current, options, chosen, onChoose, onOpenVenue }: {
+// walk: while the demo walk runs, a dot per route (your plan, and each option), `walked` metres along.
+export function EasierMap({ current, options, chosen, onChoose, onOpenVenue, walk }: {
   current: Plan
   options: MapOption[]
   chosen: MapOption | null
   onChoose: (id: string) => void
   onOpenVenue: (venueId: string) => void
+  walk: { lines: WalkLine[]; walked: number } | null
 }) {
   const shown = chosen?.plan ?? current
   const points = useMemo(
@@ -112,6 +115,7 @@ export function EasierMap({ current, options, chosen, onChoose, onOpenVenue }: {
       {shown.route.length > 0 && <EndMarker at={shown.route[shown.route.length - 1]} />}
       <StopPins plan={shown} onOpenVenue={onOpenVenue} showLabels={false} />
       <FitTo points={points} />
+      {walk && <WalkDots lines={walk.lines} walked={walk.walked} />}
     </MapContainer>
   )
 }

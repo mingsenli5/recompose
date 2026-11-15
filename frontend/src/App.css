@@ -1674,3 +1674,80 @@
 .timeline-dot-end {
   background: #1f2328;
 }
+
+/* The demo walk (like WalkSafe's Simulation): its buttons and progress above the map, dots on it, and a bar
+   over the map saying where your dot is (red on a part you can't do on your own). */
+.walk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 8px;
+}
+
+.walk-controls button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 15px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.walk-controls .walk-play {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.walk-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.walk-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.walk-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.walk-status {
+  position: absolute;
+  top: 10px;
+  left: 56px;
+  right: 10px;
+  z-index: 1000;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 95%);
+  color: #1f2328;
+  font: 600 15px/1.3 system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  pointer-events: none;
+}
+
+.walk-status-warning {
+  background: #cf222e;
+  color: #ffffff;
+}
+
+.walk-label {
+  font-weight: 700;
+}
