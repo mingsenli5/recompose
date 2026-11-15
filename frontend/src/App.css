@@ -2159,6 +2159,74 @@ input[type='checkbox'] {
   font-weight: 600;
 }
 
+/* The message that acknowledges Go, Go here and Plan my day: fixed to the bottom of the screen, over the
+   maps, so it's seen wherever the page is scrolled. Taps go through it. */
+.click-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2000;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: var(--shadow-lift);
+  pointer-events: none;
+  animation: notice-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.click-notice-ready {
+  background: #1a7f37;
+  color: #ffffff;
+}
+
+.click-notice-failed {
+  background: #b42318;
+  color: #ffffff;
+}
+
+/* Working: a turning ring. Ready or failed: a tick or "!" in a white disc. */
+.click-notice-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #1d1626;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.click-notice-working .click-notice-mark {
+  border: 3px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  background: none;
+  animation: notice-turn 0.8s linear infinite;
+}
+
+@keyframes notice-in {
+  from { translate: -50% 16px; }
+}
+
+@keyframes notice-turn {
+  to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .click-notice { animation: none; }
+  .click-notice-working .click-notice-mark { animation-duration: 3s; }
+}
+
 /* The result arrives piece by piece, top first. (The place panel has its own way in.) */
 .results > *:not(.venue-details) {
   animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;

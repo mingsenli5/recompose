@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
 import { BlockBar } from './components/BlockBar'
+import { ClickNotice, type Notice } from './components/ClickNotice'
 import { Composing } from './components/Composing'
 import { EasierOptions } from './components/EasierOptions'
 import { Hero } from './components/Hero'
@@ -54,9 +55,15 @@ function App() {
   const blocking = useBlocks(shown)
   const plan = blocking.plan ?? shown
   // "Go" / "Go here" on the first map: straight there, planned by code (no Gemini). Shown like any plan.
+  // The message at the bottom of the screen that acknowledges Go, Go here and Plan my day (see ClickNotice).
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const closeNotice = useCallback(() => setNotice(null), [])
+  const failed = () => setNotice({ kind: 'failed', words: "That didn't work: see the message on the page" })
   const directMutation = useMutation({
     mutationFn: planAPI.direct,
+    onError: failed,
     onSuccess: (a: PlanAnswer) => {
+      setNotice({ kind: 'ready', words: 'Your route is ready' })
       setAnswer(a)
       setShown(a.plan)
       document.querySelector('.results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -64,7 +71,9 @@ function App() {
   })
   const planMutation = useMutation({
     mutationFn: planAPI.getPlan,
+    onError: failed,
     onSuccess: (a: PlanAnswer) => {
+      setNotice({ kind: 'ready', words: 'Your result is ready, under step 3' })
       setAnswer(a)
       setShown(a.plan)
     },
@@ -94,6 +103,7 @@ function App() {
             setGoProblem(null)
             if (!profile) return setGoProblem('Pick who the plan is for first (step 1).')
             if (!start) return setGoProblem('Choose where you start first: tap the map with Start selected.')
+            setNotice({ kind: 'working', words: 'Finding the way…' })
             directMutation.mutate({ profile, start, ...('end' in to ? { end: to.end } : { venue_id: to.venueId }) })
           }}
         >
@@ -114,7 +124,9 @@ function App() {
           hint={profile === null ? 'Pick who the plan is for first.' : start === null ? 'Choose where you start first.' : null}
           isPending={planMutation.isPending}
           onSubmit={(text) => {
-            if (profile && start) planMutation.mutate({ profile, text, start, demo })
+            if (!profile || !start) return
+            setNotice({ kind: 'working', words: 'Composing your day…' })
+            planMutation.mutate({ profile, text, start, demo })
           }}
         >
           <label className="demo-switch">
@@ -195,6 +207,7 @@ function App() {
       )}
       <PlacesPage />
     </main>
+    <ClickNotice notice={notice} onClose={closeNotice} />
     </>
   )
 }
