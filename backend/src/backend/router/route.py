@@ -7,7 +7,7 @@
    the main step-free network 38 m away instead, and the route says so.)
 2. Route: the lowest-cost route under this profile's rules (profiles.py).
    If nothing is within the wheelchair slope limit, take the least-steep route instead and
-   say where it goes over (real case: TLC to the station, Station Approach is 11%).
+   say where it goes over (real case: TLC to the station, Station Approach is 11%, over the 5° limit).
 3. Grade each piece ✅/🟡/⚪ (grading.py) and explain the route: what it avoided compared with
    the ordinary shortest way, and what's still on it.
 """
@@ -21,7 +21,7 @@ import osmnx as ox
 
 from backend.router.grading import CONFIRMED, LIKELY, UNKNOWN, grade_piece
 from backend.router.map_details import busy_road, piece_details, point_details, steepness, surface_kind
-from backend.router.profiles import Extra, cost_weight, piece_cost, piece_extras, slope_limit
+from backend.router.profiles import Extra, cost_weight, limit_words, piece_cost, piece_extras, slope_limit
 from backend.schemas import Route, RoutePiece, RouteSummary
 
 SNAP_WARN_M = 25  # say so if the route has to start or end further than this from where asked
@@ -184,7 +184,7 @@ def plan_route(graph: nx.MultiDiGraph, profile: str, start: tuple[float, float],
         reasons.append(f"{length - shortest_length:.0f} m longer than the ordinary shortest way ({shortest_length:.0f} m)")
 
     if not within_limit:
-        warnings.append(f"No route stays within the 1 in {1 / slope_limit(profile):.0f} slope limit; "
+        warnings.append(f"No route stays within the {limit_words(profile)} slope limit; "
                         f"this is the least steep, and it goes over on: {'; '.join(group(over_limit))}")
     warnings += [f"Still on the route: {r}" for r in group(extras_on_route)]
     warnings += [f"Not known: {r}" for r in group(unknown_notes)]

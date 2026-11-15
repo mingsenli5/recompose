@@ -58,7 +58,7 @@ export type MapPoint = {
 export type MapWarning = {
   lat: number
   lon: number
-  label: string // e.g. "Saddler Street: slope over 1 in 12 (10%)"
+  label: string // e.g. "Saddler Street: slope over 5° (10%)"
   slope_percent: number
 }
 

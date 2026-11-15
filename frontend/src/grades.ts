@@ -42,8 +42,8 @@ export const CANNOT_USE = {
 export const STEEPNESS: Record<Steepness, { label: string; meaning: string; color: string; weight: number; dash?: string }> = {
   level: { label: 'Level', meaning: 'up to 2%', color: '#1a7f37', weight: 5 },
   gentle: { label: 'Gentle', meaning: 'under 5%', color: '#9a6700', weight: 7 },
-  steep: { label: 'Steep', meaning: '5% up to 1 in 12 (8.3%)', color: '#d1242f', weight: 9 },
-  very_steep: { label: 'Very steep', meaning: 'over 1 in 12 (8.3%)', color: '#6e0b1e', weight: 11 },
+  steep: { label: 'Steep', meaning: '5% up to 5° (8.7%)', color: '#d1242f', weight: 9 },
+  very_steep: { label: 'Very steep', meaning: 'over 5° (8.7%)', color: '#6e0b1e', weight: 11 },
   steps: { label: 'Steps', meaning: 'a flight of steps', color: '#1f2328', weight: 7, dash: '2 6' },
 }
 export const STEEPNESS_ORDER: Steepness[] = ['level', 'gentle', 'steep', 'very_steep', 'steps']

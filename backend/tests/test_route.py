@@ -111,16 +111,17 @@ def test_each_piece_says_its_slope_in_the_walking_direction():
 
 
 def test_each_piece_says_its_extra_metres_from_the_profile_rules():
-    # Walking aid: Station Approach, 130 m uphill at 10%, counts double (profiles.py), so 130 extra metres.
+    # Walking aid: Station Approach (130 m at 10%, over 5°) counts 3 times (uphill + steep warning), so the
+    # route takes Back Lane: 150 m uphill at 4% counts 1.4 times (60 extra metres), then 150 m downhill (none).
     route = plan_route(slope_network(0.04), "walking_limited_energy", at(0, 0), at(2, 0))
-    assert [p.name for p in route.pieces] == ["Station Approach"]
-    assert route.pieces[0].extra_m == pytest.approx(130)
-    assert route.pieces[0].cannot_use == []
+    assert [p.name for p in route.pieces] == ["Back Lane", "Back Lane"]
+    assert [p.extra_m for p in route.pieces] == [pytest.approx(60), 0]
+    assert all(p.cannot_use == [] for p in route.pieces)
 
 
 def test_a_piece_over_the_limit_on_the_least_steep_route_says_the_profile_cannot_use_it():
     route = plan_route(slope_network(0.12), "wheelchair", at(0, 0), at(2, 0))
-    assert any("slope over 1 in 12" in c for c in route.pieces[0].cannot_use)
+    assert any("slope over 5°" in c for c in route.pieces[0].cannot_use)
 
 
 def test_the_line_runs_from_start_to_end():
@@ -181,3 +182,51 @@ def test_tlc_to_station_gives_a_different_route_for_each_profile():
     lines = {tuple(r.line()) for r in routes.values()}
     assert len(lines) == 4
     assert routes["wheelchair"].summary.flights_of_steps == 0
+
+
+# ---- Feature 20: gradient settings from team research (5° = 8.7%, 4° = 7.0%)
+
+def one_or_two_ways(steep_grade: float, steep_name="Steep Hill", other_grade: float | None = 0.0):
+    """A -> B straight is 100 m at steep_grade; A -> C -> B is 500 m at other_grade (None: no other way)."""
+    graph = network({"A": (0, 0), "B": (2, 0), "C": (1, 1)})
+    add_path(graph, "A", "B", 100, grade=steep_grade, name=steep_name)
+    if other_grade is not None:
+        add_path(graph, "A", "C", 250, grade=other_grade, name="Flat Lane")
+        add_path(graph, "C", "B", 250, grade=-other_grade, name="Flat Lane")
+    return graph
+
+
+def test_wheelchair_never_uses_a_piece_over_5_degrees_where_a_route_under_it_exists():
+    route = plan_route(one_or_two_ways(0.088), "wheelchair", at(0, 0), at(2, 0))  # 8.8%: just over 5°
+    assert [p.name for p in route.pieces] == ["Flat Lane", "Flat Lane"]
+    assert route.summary.within_slope_limit
+
+
+def test_wheelchair_can_use_a_slope_between_1_in_12_and_5_degrees():
+    # 8.5% was over the old 1 in 12 (8.3%) limit, but is under 5° (8.7%): allowed, with a warning.
+    route = plan_route(one_or_two_ways(0.085, other_grade=None), "wheelchair", at(0, 0), at(2, 0))
+    assert route.summary.within_slope_limit
+    assert route.pieces[0].cannot_use == []
+
+
+def test_a_4_to_5_degree_piece_on_a_wheelchair_route_gives_a_warning_and_costs_extra():
+    route = plan_route(one_or_two_ways(0.08, other_grade=None), "wheelchair", at(0, 0), at(2, 0))  # 8%: 4.6°
+    assert route.summary.within_slope_limit
+    assert any("4–5°" in w and "Steep Hill" in w for w in route.summary.warnings)
+    assert route.pieces[0].extra_m > 0 and route.pieces[0].cannot_use == []
+
+
+def test_over_5_degrees_on_a_walking_route_gives_a_warning_but_is_allowed():
+    route = plan_route(one_or_two_ways(0.10, other_grade=None), "walking_limited_energy", at(0, 0), at(2, 0))
+    assert route.pieces[0].cannot_use == []
+    assert any("over 5°" in w and "Steep Hill" in w for w in route.summary.warnings)
+
+
+def test_under_5_degrees_gives_no_slope_warning_for_walking():
+    route = plan_route(one_or_two_ways(0.08, other_grade=None), "walking_limited_energy", at(0, 0), at(2, 0))
+    assert not any("5°" in w for w in route.summary.warnings)
+
+
+def test_the_least_steep_fallback_names_the_5_degree_limit():
+    route = plan_route(slope_network(0.12), "wheelchair", at(0, 0), at(2, 0))
+    assert any("5° (8.7%) slope limit" in w for w in route.summary.warnings)

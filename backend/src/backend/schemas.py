@@ -112,7 +112,7 @@ class MapWarning(BaseModel):
     """A place on the route this profile can't use, with a label always shown on the map."""
     lat: float
     lon: float
-    label: str  # e.g. "Saddler Street: slope over 1 in 12 (10%)"
+    label: str  # e.g. "Saddler Street: slope over 5° (10%)"
     slope_percent: float  # how steep it is there (+ uphill this way), so the map can label the worst first
 
 
@@ -138,7 +138,7 @@ class RoutePiece(BaseModel):
     busy_road: Literal["very_close", "close"] | None
     details: list[str]  # plain words for the piece's tap box, e.g. "Cobbles", "Nearest bench 40 m away"
     extra_m: float  # extra metres for anything hard here, for this profile (0 = nothing hard)
-    cannot_use: list[str]  # what this profile can't use here, e.g. "slope over 1 in 12 (10%)"
+    cannot_use: list[str]  # what this profile can't use here, e.g. "slope over 5° (10%)"
                            # (only ever on the least-steep fallback route)
 
 

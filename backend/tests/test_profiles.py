@@ -8,7 +8,7 @@ import networkx as nx
 import pytest
 
 from backend.router.profiles import (
-    BEEPS_OR_VIBRATES, NO_SIGNALS, SIGNALS, WALKING_BENCH_WITHIN_M, cost_weight, crossing_kind,
+    BEEPS_OR_VIBRATES, NO_SIGNALS, SIGNALS, WALKING_BENCH_WITHIN_M, cost_weight, crossing_kind, piece_extras,
 )
 
 
@@ -92,9 +92,9 @@ def test_walking_still_goes_without_benches_when_there_is_no_other_way():
 
 def test_walking_uphill_costs_more_than_downhill():
     graph = nx.MultiDiGraph()
-    add_path(graph, "A", "B", 100, grade=0.10)  # uphill from A to B
+    add_path(graph, "A", "B", 100, grade=0.06)  # uphill from A to B (under 5°, so no steep warning)
     weight = cost_weight(graph, "walking_limited_energy")
-    assert weight("A", "B", graph["A"]["B"]) == 200  # 10% uphill counts double
+    assert weight("A", "B", graph["A"]["B"]) == pytest.approx(160)  # 6% uphill counts 1.6 times
     assert weight("B", "A", graph["B"]["A"]) == 100  # downhill: no extra
 
 
@@ -138,3 +138,11 @@ def test_sensory_route_stays_further_from_busy_roads_than_the_ordinary_route():
     quiet = route(graph, "sensory")
     closest = lambda path: min(p["busy_road_m"] for p in pieces_on(graph, path))  # noqa: E731
     assert closest(quiet) > closest(ordinary)
+
+
+@pytest.mark.parametrize("grade, shown", [(0.088, "(8.8%)"), (0.10, "(10%)"), (0.129, "(12.9%)")])
+def test_slope_over_the_limit_shows_one_decimal_so_it_never_looks_under_it(grade, shown):
+    # 8.8% would show as "9%" with no decimal; one decimal keeps it close to the 5° (8.7%) limit
+    piece = {"grade_abs": grade, "length": 10, "highway": "footway", "busy_road_m": 500.0, "bench_m": 0.0}
+    reasons = [e.reason for e in piece_extras("wheelchair", piece, {})]
+    assert f"slope over 5° {shown}" in reasons
