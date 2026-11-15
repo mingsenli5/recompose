@@ -75,6 +75,18 @@ export function EasierOptions({ plan, blocked, onOpenVenue }: {
             <MapKey chosen={chosen} others={options.length - 1} />
           </div>
           <div className="easier-side">
+            {options.length === 0 && (
+              <div className="easier-card easier-none">
+                <p className="easier-head">
+                  <strong>No easier options for this day.</strong>
+                </p>
+                <p>
+                  {stops.length === 0
+                    ? "This trip goes straight to a point on the map, with no places on the way. Easier options suggest another place of the same kind instead of one on your day, so there's nothing to swap here."
+                    : 'None of the places on your day has an easier one of the same kind that we know. Each stop below says why.'}
+                </p>
+              </div>
+            )}
             {chosenStop && (
               <>
                 <p className="easier-side-label">{chosen === easiest ? 'The easiest option' : 'The option you chose'}</p>
@@ -102,7 +114,7 @@ export function EasierOptions({ plan, blocked, onOpenVenue }: {
             )}
             {stops.some((s) => s.kind !== 'swap') && (
               <>
-                <p className="easier-side-label">The other stops</p>
+                <p className="easier-side-label">{options.length ? 'The other stops' : 'Each stop'}</p>
                 <ul className="easier-stops">
                   {stops
                     .filter((s) => s.kind !== 'swap')
