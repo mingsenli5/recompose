@@ -1,0 +1,14 @@
+{
+ "id": "tlc",
+ "name": "Teaching and Learning Centre",
+ "type": "library",
+ "lat": 54.767221,
+ "lon": -1.5762218,
+ "entrance": null,
+ "opening_hours": null,
+ "phone": null,
+ "website": null,
+ "osm": "way/737137413",
+ "checked_by": null,
+ "draft_notes": []
+}

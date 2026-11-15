@@ -1,7 +1,10 @@
 """Feature 6: venues and facilities, read from files and searched in Python (no database).
 
-    venues:      test-data/venues/venues.json (22 places, drafted from OpenStreetMap, checked by the team),
-                 plus each venue's photos and checklist in test-data/venues/<id>/ (feature 7)
+    venues:      test-data/venues/venues.json (21 places, drafted from OpenStreetMap, checked by the team),
+                 plus each venue's photos and checklist in test-data/venues/<id>/ (feature 7);
+                 then the team's changes from the Places page (feature 18), kept apart in
+                 test-data/uploaded-images/ (added.json, removed.json, a folder of photos per added venue),
+                 so "Reset to defaults" only has to empty that folder (keeping tlc-demo/, the TLC's demo photos)
     facilities:  backend/data/raw_facilities.json (benches, picnic tables, toilets; saved in feature 5)
 
 The data is tiny (about 25 venues and 370 facilities), so every search simply measures the
@@ -10,9 +13,12 @@ same thing everywhere: on the map, in the score and in Gemini's answers.
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
+from typing import Annotated
+
+from fastapi import Depends
 
 import geopandas as gpd  # comes with OSMnx
 from shapely.geometry import LineString, Point
@@ -22,12 +28,25 @@ from backend.router.build_graph import RAW_FACILITIES_FILE
 from backend.schemas import Checklist, Facility, Venue, VenuePhoto, VenueType
 
 VENUES_FILE = Path(__file__).resolve().parents[3] / "test-data" / "venues" / "venues.json"
+CHANGES_DIR = VENUES_FILE.parents[1] / "uploaded-images"  # only tlc-demo/ is in git
+ADDED_FILE, REMOVED_FILE = "added.json", "removed.json"
 
 
 @dataclass(frozen=True)
 class Places:
     venues: list[Venue]
     facilities: list[Facility]
+    folders: dict[str, Path] = field(default_factory=dict)  # venue id -> its folder (photos, checklist)
+
+
+def get_changes_dir() -> Path:
+    """Where the Places page keeps its changes (tests swap in a temporary folder)."""
+    return CHANGES_DIR
+
+
+def read_list(changes_dir: Path, name: str) -> list:
+    path = changes_dir / name
+    return json.loads(path.read_text()) if path.exists() else []
 
 
 def load_venue_folder(folder: Path) -> tuple[list[VenuePhoto], Checklist | None, str | None]:
@@ -54,21 +73,31 @@ def load_venue_folder(folder: Path) -> tuple[list[VenuePhoto], Checklist | None,
     return photos, checklist, reason
 
 
-def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FACILITIES_FILE) -> Places:
-    """Read both files, and each venue's folder next to venues.json (feature 7).
-    A mistake in venues.json (e.g. "9am" for a time) stops here, naming the venue."""
-    venues = []
+def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FACILITIES_FILE,
+                changes_dir: Path | None = None) -> Places:
+    """Read both files, and each venue's folder next to venues.json (feature 7); then, if changes_dir is
+    given, the Places page's changes (feature 18): default venues removed, and venues added, each with
+    its own folder in changes_dir. A mistake in venues.json (e.g. "9am" for a time) stops here, naming the venue."""
+    venues, folders = [], {}
+    removed = set(read_list(changes_dir, REMOVED_FILE)) if changes_dir else set()
     for v in json.loads(venues_file.read_text()):
         written_here = v.pop("photos", None), v.pop("checklist", None), v.pop("no_photo_reason", None)  # empty = defaults
         if any(written_here):
             raise ValueError(f"{v.get('id')}: photos and checklist go in the venue's folder, not in {venues_file.name}")
-        photos, checklist, reason = load_venue_folder(venues_file.parent / v["id"])
+        if v["id"] in removed:
+            continue
+        folders[v["id"]] = venues_file.parent / v["id"]
+        photos, checklist, reason = load_venue_folder(folders[v["id"]])
+        venues.append(Venue(**v, photos=photos, checklist=checklist, no_photo_reason=reason))
+    for v in read_list(changes_dir, ADDED_FILE) if changes_dir else []:
+        folders[v["id"]] = changes_dir / v["id"]
+        photos, checklist, reason = load_venue_folder(folders[v["id"]])
         venues.append(Venue(**v, photos=photos, checklist=checklist, no_photo_reason=reason))
     ids = [v.id for v in venues]
     if len(ids) != len(set(ids)):
         raise ValueError(f"Two venues share an id in {venues_file.name}")
     facilities = [Facility(**f) for f in json.loads(facilities_file.read_text())]
-    return Places(venues, facilities)
+    return Places(venues, facilities, folders)
 
 
 VENUES_DIR = VENUES_FILE.parent  # each venue's photos are in VENUES_DIR/<id>/
@@ -80,11 +109,12 @@ def get_venues_dir() -> Path:
 
 
 @cache
-def get_places() -> Places:
-    """The venues and facilities for the API, read on the first request and then kept.
+def get_places(changes_dir: Annotated[Path, Depends(get_changes_dir)] = CHANGES_DIR) -> Places:
+    """The venues and facilities for the API (with the Places page's changes), read on the first request
+    and then kept until a change clears them (get_places.cache_clear() in place_changes.py).
 
     Routes ask for them with Depends(get_places), so tests can swap in small fake lists."""
-    return load_places()
+    return load_places(changes_dir=changes_dir)
 
 
 def metres_from(target: BaseGeometry, places: list) -> list[float]:

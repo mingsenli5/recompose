@@ -55,7 +55,7 @@ def venue_photo(places: PlacesDep, venues_dir: Annotated[Path, Depends(get_venue
     venue = venue_by_id(places, venue_id)
     if file not in [photo.file for photo in venue.photos]:
         raise HTTPException(status_code=404, detail=f"{venue.name} has no photo called {file}.")
-    return FileResponse(venues_dir / venue.id / file)
+    return FileResponse(places.folders.get(venue.id, venues_dir / venue.id) / file)  # added venues: their own folder
 
 
 @router.post("/facilities/near-route")

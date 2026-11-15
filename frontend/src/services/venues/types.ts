@@ -51,7 +51,14 @@ export type Venue = {
   type: 'cafe' | 'food' | 'attraction' | 'library' | 'shop' | 'station'
   lat: number
   lon: number
+  osm: string // "added on the Places page" for a venue the team added there (feature 18)
   photos: VenuePhoto[]
   checklist: Checklist | null // null = not filled yet
   no_photo_reason: string | null // why there's no photo (the venue stays not known)
 }
+
+// Feature 18: the Places page.
+export const ADDED_ON_PAGE = 'added on the Places page' // must match place_changes.py
+export type NewVenue = { name: string; type: Venue['type']; lat: number; lon: number }
+// backup: Gemini failed on the TLC demo photos, so its earlier result for them loaded by itself (and says so)
+export type PhotoCheck = { venue: Venue; gemini: 'done' | 'failed' | 'backup'; message: string }

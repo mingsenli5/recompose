@@ -1,0 +1,204 @@
+{
+ "answers": {
+  "step_free_entrance": {
+   "answer": "cant_tell",
+   "reason": "The main automatic doors are marked No entry, with a sign saying to use the doors to the left, which aren't shown, so it can't be judged from the photos.",
+   "photos": [
+    "IMG_5535.jpg"
+   ],
+   "by": "ai_review"
+  },
+  "wide_doorway": {
+   "answer": "cant_tell",
+   "reason": "The main automatic doors are marked No entry, with a sign saying to use the doors to the left, which aren't shown, so it can't be judged from the photos.",
+   "photos": [
+    "IMG_5535.jpg"
+   ],
+   "by": "ai_review"
+  },
+  "easy_door": {
+   "answer": "cant_tell",
+   "reason": "The automatic doors are marked No entry; the doors people are told to use (to the left) aren't shown.",
+   "photos": [
+    "IMG_5535.jpg"
+   ],
+   "by": "ai_review"
+  },
+  "ramp_or_lift": {
+   "answer": "cant_tell",
+   "reason": "Stairs are visible in photo 4 leading to an upper level, but it is not clear from the photos if a lift or ramp is available elsewhere in the building.",
+   "photos": [
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  },
+  "level_floor": {
+   "answer": "yes",
+   "reason": "Floors throughout the entrance, cafeteria counter, and hall are level and smooth.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5539.jpg",
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  },
+  "handrails": {
+   "answer": "cant_tell",
+   "reason": "Stairs are partially visible on the sides in photo 4, but handrails are not clearly visible.",
+   "photos": [
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  },
+  "accessible_toilet": {
+   "answer": "cant_tell",
+   "reason": "The toilet shown has no grab rails, so it isn't an accessible toilet; there may be one elsewhere in the building that isn't shown.",
+   "photos": [
+    "IMG_5543.jpg"
+   ],
+   "by": "ai_review"
+  },
+  "seating": {
+   "answer": "yes",
+   "reason": "There are many chairs arranged in the central hall area.",
+   "photos": [
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  },
+  "seats_with_armrests": {
+   "answer": "yes",
+   "reason": "Two armchairs with armrests are at the back of the hall, but most seats are plain chairs without armrests.",
+   "photos": [
+    "IMG_5545.jpg"
+   ],
+   "by": "ai_review"
+  },
+  "lowered_counter": {
+   "answer": "no",
+   "reason": "The café counter is one height all along, with card readers on top; no lowered section is visible.",
+   "photos": [
+    "IMG_5539.jpg"
+   ],
+   "by": "ai_review"
+  },
+  "good_lighting": {
+   "answer": "yes",
+   "reason": "All photographed areas are well illuminated with overhead lighting.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5539.jpg",
+    "IMG_5543.jpg",
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  },
+  "good_contrast": {
+   "answer": "yes",
+   "reason": "The entrance glass doors feature visible frosted manifestations to enhance contrast and safety.",
+   "photos": [
+    "IMG_5535.jpg"
+   ],
+   "by": "ai"
+  },
+  "clear_signs": {
+   "answer": "yes",
+   "reason": "The building sign and menu displays are clear and easily readable.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5539.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_or_braille_signs": {
+   "answer": "cant_tell",
+   "reason": "No signs are shown close enough to verify tactile or Braille markings.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5539.jpg"
+   ],
+   "by": "ai"
+  },
+  "tactile_paving": {
+   "answer": "not_shown",
+   "reason": "No outdoor pedestrian crossings or platform edges with tactile paving are shown.",
+   "photos": [
+    "IMG_5535.jpg"
+   ],
+   "by": "ai"
+  },
+  "quiet": {
+   "answer": "cant_tell",
+   "reason": "Acoustic levels cannot be determined from photographs.",
+   "photos": [
+    "IMG_5535.jpg",
+    "IMG_5539.jpg",
+    "IMG_5543.jpg",
+    "IMG_5545.jpg"
+   ],
+   "by": "ai"
+  }
+ },
+ "problems": [
+  {
+   "photo": "IMG_5535.jpg",
+   "label": "Main automatic doors marked No entry; the doors to use (to the left) aren't shown",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy"
+   ],
+   "box": [
+    308,
+    300,
+    875,
+    656
+   ],
+   "by": "ai_review"
+  },
+  {
+   "photo": "IMG_5539.jpg",
+   "label": "Counter has no lowered section for wheelchair users",
+   "affects": [
+    "wheelchair"
+   ],
+   "box": [
+    517,
+    69,
+    925,
+    869
+   ],
+   "by": "ai_review"
+  },
+  {
+   "photo": "IMG_5543.jpg",
+   "label": "No grab rails by this toilet",
+   "affects": [
+    "wheelchair",
+    "walking_limited_energy"
+   ],
+   "box": [
+    425,
+    369,
+    983,
+    688
+   ],
+   "by": "ai_review"
+  },
+  {
+   "photo": "IMG_5545.jpg",
+   "label": "Most chairs have no armrests",
+   "affects": [
+    "walking_limited_energy"
+   ],
+   "box": [
+    521,
+    459,
+    821,
+    609
+   ],
+   "by": "ai_review"
+  }
+ ],
+ "model": "gemini-3.5-flash",
+ "checked_by": "Claude Code (AI review)"
+}

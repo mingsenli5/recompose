@@ -1,0 +1,16 @@
+[
+ {
+  "id": "tlc",
+  "name": "TLC",
+  "type": "library",
+  "lat": 54.76738781332316,
+  "lon": -1.5764614516525484,
+  "entrance": null,
+  "opening_hours": null,
+  "phone": null,
+  "website": null,
+  "osm": "added on the Places page",
+  "checked_by": null,
+  "draft_notes": []
+ }
+]

@@ -94,14 +94,15 @@ REPLY_SCHEMA = {"type": "object", "properties": {
 Ask = Callable[[list[tuple[str, bytes]], str], dict]
 
 
-def ask_gemini(photos: list[tuple[str, bytes]], instructions: str) -> dict:
-    """One Gemini call with every photo, labelled "Photo 1", "Photo 2", ... Prints the tokens used."""
+def ask_gemini(photos: list[tuple[str, bytes]], instructions: str, timeout_s: float = 300) -> dict:
+    """One Gemini call with every photo, labelled "Photo 1", "Photo 2", ... Prints the tokens used.
+    timeout_s: give up after this long (the Places page uses a shorter wait than a batch run)."""
     from dotenv import load_dotenv
     from google import genai
     from google.genai import types
 
     load_dotenv()
-    client = genai.Client(http_options=types.HttpOptions(timeout=300_000))
+    client = genai.Client(http_options=types.HttpOptions(timeout=round(timeout_s * 1000)))
     contents = []
     for number, (name, data) in enumerate(photos, 1):
         mime = "image/png" if name.lower().endswith(".png") else "image/jpeg"

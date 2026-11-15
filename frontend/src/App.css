@@ -1140,3 +1140,163 @@
 .block-bar {
   box-sizing: border-box;
 }
+
+/* Feature 18: the Places page (add or remove places), folded away under the planner. */
+.places-page {
+  margin-top: 32px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.places-page > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.places-add {
+  display: grid;
+  gap: 10px;
+}
+
+.places-add label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.places-add input,
+.places-add select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.places-where {
+  margin: 0;
+}
+
+.places-map {
+  height: 320px;
+  border-radius: 10px;
+}
+
+.places-primary {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: 600 16px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.places-primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.places-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.places-upload:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.places-done {
+  color: #1a7f37;
+}
+
+.places-added,
+.places-rows {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.places-added-card {
+  padding: 12px 14px;
+  border-left: 6px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.places-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.places-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.places-name {
+  flex: 1 1 220px;
+  margin: 0 0 6px;
+}
+
+.places-rows .places-name {
+  margin: 0;
+}
+
+.places-delete {
+  color: #a40e26;
+}
+
+.places-reset {
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+/* The Places page's smaller buttons: rounded and outlined, like the Show buttons by the map. */
+.places-where button,
+.places-actions button,
+.places-rows button,
+.places-reset {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent);
+  font: 600 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.places-actions .places-delete,
+.places-rows .places-delete {
+  color: #a40e26;
+}
+
+.places-reset {
+  min-height: 44px;
+  color: #a40e26;
+  border-color: #cf222e;
+}
+
+/* A quiet note (e.g. the TLC's earlier result loaded because Gemini didn't answer): said plainly, not as an error. */
+.places-note {
+  color: var(--muted);
+  font-size: 15px;
+}

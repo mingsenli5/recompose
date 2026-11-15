@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import create_app
+from backend.place_changes import get_photo_checker
 from backend.planner import get_chat_maker
 from backend.router.network import get_network
 from backend.schemas import Facility, Venue
@@ -18,6 +19,7 @@ def app():
     that need Gemini swap in a fake one."""
     app = create_app()
     app.dependency_overrides[get_chat_maker] = lambda: None
+    app.dependency_overrides[get_photo_checker] = lambda: None
     return app
 
 

@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 .DS_Store
 cache/
+# Feature 18: photos and places added on the Places page live here; only the TLC demo folder is kept in git.
+test-data/uploaded-images/*
+!test-data/uploaded-images/tlc-demo/

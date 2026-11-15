@@ -383,3 +383,19 @@ class NearRouteRequest(BaseModel):
     line: list[tuple[float, float]] = Field(min_length=1)  # the route line, (lat, lon) points
     within_m: float = Field(default=200, gt=0, le=2000)
     kind: Literal["bench", "picnic_table", "toilets"] | None = None  # None = all kinds
+
+
+# ---- Feature 18: the Places page (add a venue, add photos, delete, reset to the defaults)
+
+class NewVenue(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    type: VenueType
+    lat: float
+    lon: float
+
+
+class PhotoCheck(BaseModel):
+    """The venue after its photos were added or checked again, and whether Gemini filled its checklist."""
+    venue: Venue
+    gemini: Literal["done", "failed", "backup"]  # backup: Gemini failed on the TLC demo photos, so its earlier result
+    message: str  # e.g. "Gemini boxed 2 problems" or why it failed (the photos are kept either way)

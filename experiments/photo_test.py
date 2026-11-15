@@ -3,7 +3,7 @@
 Run from the project folder (needs internet and GEMINI_API_KEY in .env):
     uv run --project backend python experiments/photo_test.py
 
-Reads the clean TLC photos in test-data/venues/tlc/ (location and time already removed).
+Reads the clean TLC photos (now split: 4 in test-data/uploaded-images/tlc-demo/, 9 in test-data/tlc-more-photos/) (location and time already removed).
 Writes each photo with Gemini's boxes drawn on, plus results.md, to experiments/photo_test_output/.
 A person then compares the results with EXPECTED below and decides if Gemini is good enough.
 """
@@ -18,7 +18,7 @@ from google import genai
 from google.genai import types
 
 ROOT = Path(__file__).resolve().parent.parent
-PHOTOS = ROOT / "test-data" / "venues" / "tlc"
+PHOTOS = ROOT / "test-data" / "tlc-more-photos"  # (the 4 demo photos are in test-data/uploaded-images/tlc-demo/)
 OUT = Path(__file__).resolve().parent / "photo_test_output"
 MODEL = "gemini-3.5-flash"
 

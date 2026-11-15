@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from backend.schemas import CHECKLIST_ITEMS
-from backend.venues import load_places
+from backend.venues import VENUES_FILE, load_places, load_venue_folder
 
 VENUE = {"id": "cafe", "name": "Cafe", "type": "cafe", "lat": 54.77, "lon": -1.58, "osm": "node/1"}
 PHOTO = {"file": "door.jpg", "author": "Recompose team", "licence": "Own photo", "date": "2026-11"}
@@ -88,10 +88,13 @@ def test_photos_written_in_venues_json_are_refused(tmp_path):
 
 # ---- The real data
 
-def test_the_tlc_has_the_teams_13_credited_photos():
-    tlc = next(v for v in load_places().venues if v.id == "tlc")
-    assert len(tlc.photos) == 13
-    assert all(p.author == "Recompose team" and p.licence == "Own photo" for p in tlc.photos)
+def test_the_tlc_is_kept_for_the_demo_with_4_of_the_teams_photos_and_a_checked_checklist():
+    # Taken out of the default venues on purpose: the team adds it live in the demo
+    # (test-data/uploaded-images/tlc-demo/README.md). Its other 9 photos are in test-data/tlc-more-photos/.
+    assert "tlc" not in [v.id for v in load_places().venues]
+    photos, checklist, _ = load_venue_folder(VENUES_FILE.parents[1] / "uploaded-images" / "tlc-demo")
+    assert len(photos) == 4 and checklist is not None and checklist.checked_by is not None
+    assert all(p.author == "Recompose team" and p.licence == "Own photo" for p in photos)
 
 
 # ---- Venues with no usable photo (feature 7 step 8)

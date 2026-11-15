@@ -4,6 +4,7 @@ import './App.css'
 import { AnswerMessage, BetterPlans, DontKnowCard, GeminiTrace, Notes } from './components/AnswerExtras'
 import { BlockBar } from './components/BlockBar'
 import { MapHelp } from './components/MapHelp'
+import { PlacesPage } from './components/PlacesPage'
 import { PlanMap } from './components/PlanMap'
 import { ProfilePicker } from './components/ProfilePicker'
 import { ScoreBreakdown } from './components/ScoreBreakdown'
@@ -116,6 +117,7 @@ function App() {
           <GeminiTrace trace={answer.trace} />
         </div>
       )}
+      <PlacesPage />
     </main>
   )
 }
