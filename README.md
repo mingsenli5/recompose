@@ -13,7 +13,7 @@ Built at DurHack 2026. The full plan is in [BRIEF.md](BRIEF.md).
 - **Testing:** pytest
 - **Front end:** React, TypeScript, Vite, TanStack Query
 - **Map:** Leaflet, React Leaflet, OpenStreetMap tiles
-- **Typeface:** Atkinson Hyperlegible Next (Braille Institute, SIL Open Font Licence), made for low-vision readers; loaded from Google Fonts, falling back to the device's own font without internet
+- **Typeface:** Atkinson Hyperlegible Next (Braille Institute, SIL Open Font Licence), made for low-vision readers; its files come with the app (the Fontsource package), so it works without internet
 - **Map data:** © OpenStreetMap contributors (ODbL)
 - **Venue photos:** the team's own (the TLC, added live on the Places page in the demo), and openly licensed photos from Wikimedia Commons and Geograph (CC BY-SA 2.0), found with their free APIs through httpx (which comes with FastAPI), each credited with its author, licence and date
 

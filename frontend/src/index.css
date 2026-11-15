@@ -17,7 +17,7 @@
   --radius: 16px;
   --tiles: saturate(0.8) contrast(0.96); /* the map's background, calmer so the route stands out */
 
-  font: 18px/1.5 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 18px/1.5 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
   color: var(--text);
   background: var(--bg);
