@@ -12,12 +12,19 @@ from collections import defaultdict
 from backend.router.grading import CONFIRMED, LIKELY
 from backend.router.profiles import WALKING_BENCH_WITHIN_M
 from backend.router.route import short_reason
-from backend.schemas import AI_REVIEWER, Facility, Profile, Route, Score, ScorePart, Venue
-from backend.scoring_rules import (CANNOT_USE_CAP, DAY_LIMITS, DAY_MAX_POINTS, LIKELY_SURE, NO_ANSWER_POINTS,
+from backend.schemas import AI_REVIEWER, Band, Facility, Profile, Route, Score, ScorePart, Venue
+from backend.scoring_rules import (BANDS, CANNOT_USE_CAP, DAY_LIMITS, DAY_MAX_POINTS, LIKELY_SURE, NO_ANSWER_POINTS,
                                    NO_ANSWER_WORDS, SURE_FACTOR, TOILET_WITHIN_M)
 from backend.venues import along_line
 
 KNOWN = ("yes", "no")  # "cant_tell" and "not_shown" are unknown
+
+
+def band(percent: int | None) -> Band | None:
+    """The score in words: "good", "some" (some problems) or "poor" (likely problems); None if not known."""
+    if percent is None:
+        return None
+    return next(name for lowest, name in BANDS if percent >= lowest)
 
 
 def who_checked(checked_by: str | None) -> str:
@@ -33,7 +40,7 @@ def score_venue(venue: Venue, profile: Profile) -> ScorePart:
     if venue.checklist is None:
         why = venue.no_photo_reason or "no checklist yet"
         return ScorePart(kind="venue", name=venue.name, percent=None, sure_percent=0,
-                         reasons=[f"Not known: {why}"])
+                         reasons=[f"Not known: {why}"], band=None)
 
     answers = venue.checklist.answers
     matters = {item: points[profile] for item, points in NO_ANSWER_POINTS.items() if profile in points}
@@ -53,8 +60,9 @@ def score_venue(venue: Venue, profile: Profile) -> ScorePart:
 
     known_points = sum(pts for item, pts in matters.items() if item not in unknown)
     sure = known_points / sum(matters.values()) * SURE_FACTOR[checker]
-    return ScorePart(kind="venue", name=venue.name, percent=max(0, 100 - sum(problems.values())),
-                     sure_percent=round(sure * 100), reasons=reasons)
+    percent = max(0, 100 - sum(problems.values()))
+    return ScorePart(kind="venue", name=venue.name, percent=percent,
+                     sure_percent=round(sure * 100), reasons=reasons, band=band(percent))
 
 
 def score_leg(route: Route, name: str) -> ScorePart:
@@ -82,7 +90,8 @@ def score_leg(route: Route, name: str) -> ScorePart:
     for piece in route.pieces:
         metres[piece.grade] += piece.length_m
     sure = (metres[CONFIRMED] + LIKELY_SURE * metres[LIKELY]) / length if length else 1.0
-    return ScorePart(kind="leg", name=name, percent=percent, sure_percent=round(sure * 100), reasons=reasons)
+    return ScorePart(kind="leg", name=name, percent=percent, sure_percent=round(sure * 100), reasons=reasons,
+                     band=band(percent))
 
 
 def score_plan(parts: list[ScorePart]) -> Score:
@@ -98,7 +107,8 @@ def score_plan(parts: list[ScorePart]) -> Score:
         reasons.append(f"Least sure: {least_sure.name} ({least_sure.sure_percent}% sure)")
     reasons.append(" · ".join(f"{p.name}: {'not known' if p.percent is None else f'{p.percent}%'}" for p in parts))
     sure = sum(p.sure_percent for p in parts) / len(parts)
-    return Score(percent=weakest.percent, sure_percent=round(sure), reasons=reasons, parts=parts)
+    return Score(percent=weakest.percent, sure_percent=round(sure), reasons=reasons, band=band(weakest.percent),
+                 parts=parts)
 
 
 def longest_gap(positions: list[float], length: float) -> float:
@@ -157,5 +167,6 @@ def score_day(legs: list[Route], venues: list[Venue], facilities: list[Facility]
     if "toilet_gap_m" in limits and unknown:
         reasons.append(f"Not known if {len(unknown)} of the {len(near)} toilets near the route are accessible")
     sure = 1 - len(unknown) / len(near) if "toilet_gap_m" in limits and near else 1.0
-    return ScorePart(kind="day", name="Whole day", percent=max(0, 100 - points_off),
-                     sure_percent=round(sure * 100), reasons=reasons)
+    percent = max(0, 100 - points_off)
+    return ScorePart(kind="day", name="Whole day", percent=percent,
+                     sure_percent=round(sure * 100), reasons=reasons, band=band(percent))

@@ -68,6 +68,10 @@ DAY_MAX_POINTS = 40
 TOILET_WITHIN_M = 200  # a toilet this close to the route counts as on the way
 # (benches use WALKING_BENCH_WITHIN_M from router/profiles.py, the same distance the router uses)
 
+# ---- Bands: the score in words. Fixed cut-offs, never ranking (ranking always makes some plans "poor").
+# The front end shows the band; it never has cut-offs of its own.
+BANDS = [(75, "good"), (50, "some"), (0, "poor")]  # (from this percent up, band), best first
+
 # ---- How sure we are: how much each kind of check is trusted.
 SURE_FACTOR = {
     "team": 1.0,  # checked by a person in the team

@@ -14,11 +14,13 @@ from fastapi import Depends
 from backend.fake_plan import fake_planner
 from backend.router.network import get_network
 from backend.schemas import Plan, Profile
+from backend.venues import Places, get_places
 
 Planner = Callable[[Profile, str], Plan]
 
 
-def get_planner(network: Annotated[nx.MultiDiGraph, Depends(get_network)]) -> Planner:
+def get_planner(network: Annotated[nx.MultiDiGraph, Depends(get_network)],
+                places: Annotated[Places, Depends(get_places)]) -> Planner:
     """Return the planner to use. FAKE for now: the hard-coded stops in fake_plan.py, with real
-    routes between them on the network (which tests can swap, like the planner itself)."""
-    return partial(fake_planner, network)
+    routes and a real score (which tests can swap, like the planner itself)."""
+    return partial(fake_planner, network, places)

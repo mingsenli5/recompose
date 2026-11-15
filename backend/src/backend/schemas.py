@@ -25,6 +25,9 @@ class Stop(BaseModel):
     arrive: str  # "HH:MM"
 
 
+Band = Literal["good", "some", "poor"]  # the score in words, decided only by scoring.band()
+
+
 class ScorePart(BaseModel):
     """Feature 8: the score of one part of the day (a leg, a venue, or the whole-day checks), from scoring.py."""
     kind: Literal["leg", "venue", "day"]
@@ -32,12 +35,14 @@ class ScorePart(BaseModel):
     percent: int | None = Field(ge=0, le=100)  # None = not known (no data), never counted as good or bad
     sure_percent: int = Field(ge=0, le=100)
     reasons: list[str]
+    band: Band | None  # None when not known
 
 
 class Score(BaseModel):
     percent: int = Field(ge=0, le=100)  # how accessible the plan is for this profile
     sure_percent: int = Field(ge=0, le=100)  # how sure we are (unknowns lower this, not the score)
     reasons: list[str]
+    band: Band  # the front end shows this; it never works out its own cut-offs
     parts: list[ScorePart] = []  # feature 8: the breakdown, in the order of the day (empty in the fake plan)
 
 

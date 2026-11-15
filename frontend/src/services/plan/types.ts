@@ -15,10 +15,24 @@ export type Stop = {
   arrive: string // "HH:MM"
 }
 
+// The score in words, decided only by the back end (scoring.py); the page never has cut-offs of its own.
+export type Band = 'good' | 'some' | 'poor'
+
+export type ScorePart = {
+  kind: 'leg' | 'venue' | 'day'
+  name: string
+  percent: number | null // null = not known (no data)
+  sure_percent: number
+  reasons: string[]
+  band: Band | null
+}
+
 export type Score = {
   percent: number
   sure_percent: number
   reasons: string[]
+  band: Band
+  parts: ScorePart[] // the breakdown, in the order of the day
 }
 
 export type Plan = {

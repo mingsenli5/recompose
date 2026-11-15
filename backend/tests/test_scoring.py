@@ -2,7 +2,7 @@
 
 from backend.schemas import (AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, Route,
                              RoutePiece, RouteSummary, Venue)
-from backend.scoring import score_day, score_leg, score_plan, score_venue
+from backend.scoring import band, score_day, score_leg, score_plan, score_venue
 from backend.scoring_rules import CANNOT_USE_CAP, DAY_LIMITS, NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
 
 
@@ -245,3 +245,17 @@ def test_toilets_whose_access_is_not_known_lower_how_sure_not_the_score():
                              "wheelchair")
     assert with_unknown.percent == known.percent
     assert with_unknown.sure_percent < known.sure_percent
+
+
+# ---- Bands: the score in words, decided here only (the front end just shows them)
+
+def test_bands_are_decided_by_fixed_cut_offs_not_by_ranking():
+    assert [band(p) for p in (100, 75, 74, 50, 49, 0)] == ["good", "good", "some", "some", "poor", "poor"]
+    assert band(None) is None
+
+
+def test_the_plan_and_each_part_carry_their_band():
+    plan = score_plan([score_leg(leg(piece(extra_m=100)), "Leg 1"),
+                       score_venue(venue(no_photo_reason="no photo"), "wheelchair")])
+    assert plan.band == "some"  # 50%
+    assert [p.band for p in plan.parts] == ["some", None]
