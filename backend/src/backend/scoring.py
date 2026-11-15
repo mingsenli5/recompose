@@ -11,7 +11,7 @@ from collections import defaultdict
 
 from backend.router.grading import CONFIRMED, LIKELY
 from backend.router.route import short_reason
-from backend.schemas import AI_REVIEWER, Profile, Route, ScorePart, Venue
+from backend.schemas import AI_REVIEWER, Profile, Route, Score, ScorePart, Venue
 from backend.scoring_rules import CANNOT_USE_CAP, LIKELY_SURE, NO_ANSWER_POINTS, NO_ANSWER_WORDS, SURE_FACTOR
 
 KNOWN = ("yes", "no")  # "cant_tell" and "not_shown" are unknown
@@ -80,3 +80,19 @@ def score_leg(route: Route, name: str) -> ScorePart:
         metres[piece.grade] += piece.length_m
     sure = (metres[CONFIRMED] + LIKELY_SURE * metres[LIKELY]) / length if length else 1.0
     return ScorePart(kind="leg", name=name, percent=percent, sure_percent=round(sure * 100), reasons=reasons)
+
+
+def score_plan(parts: list[ScorePart]) -> Score:
+    """The plan's score is its weakest part: a day out is a chain, so a perfect leg 2 can't rescue a
+    leg 1 you can't manage. Parts that aren't known are left out of the score, but lower how sure.
+    parts are in the order of the day; when two are equally weak, the earlier one is named."""
+    known = [p for p in parts if p.percent is not None]
+    weakest = min(known, key=lambda p: p.percent)
+    reasons = [f"Weakest part: {weakest.name} ({weakest.percent}%)"
+               + (f": {weakest.reasons[0]}" if weakest.reasons else "")]
+    least_sure = min(parts, key=lambda p: p.sure_percent)
+    if least_sure is not weakest:
+        reasons.append(f"Least sure: {least_sure.name} ({least_sure.sure_percent}% sure)")
+    reasons.append(" · ".join(f"{p.name}: {'not known' if p.percent is None else f'{p.percent}%'}" for p in parts))
+    sure = sum(p.sure_percent for p in parts) / len(parts)
+    return Score(percent=weakest.percent, sure_percent=round(sure), reasons=reasons, parts=parts)

@@ -2,7 +2,7 @@
 
 from backend.schemas import (AI_REVIEWER, CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Route, RoutePiece,
                              RouteSummary, Venue)
-from backend.scoring import score_leg, score_venue
+from backend.scoring import score_leg, score_plan, score_venue
 from backend.scoring_rules import CANNOT_USE_CAP, NO_ANSWER_POINTS, NO_ANSWER_WORDS, PROFILES
 
 
@@ -120,3 +120,34 @@ def test_likely_and_unknown_metres_lower_how_sure_not_the_leg_score():
 def test_the_leg_passes_on_the_routes_own_warnings():
     part = score_leg(leg(piece(), warnings=["Still on the route: cobbles on Saddler Street (80 m)"]), "Leg 1")
     assert "Still on the route: cobbles on Saddler Street (80 m)" in part.reasons
+
+
+# ---- The whole plan: as good as its weakest part
+
+def test_a_plan_with_one_leg_the_user_cant_manage_scores_no_higher_than_that_leg_however_good_the_rest():
+    cant_manage = score_leg(leg(piece(cannot_use=["slope over 1 in 12 (11%)"], name="Station Approach")), "Leg 1")
+    parts = [score_venue(venue(checklist()), "wheelchair"), cant_manage, score_leg(leg(piece()), "Leg 2"),
+             score_venue(venue(checklist()), "wheelchair")]
+    assert score_plan(parts).percent <= cant_manage.percent
+
+
+def test_a_venue_that_is_not_known_lowers_how_sure_not_the_plan_score():
+    good_leg = score_leg(leg(piece()), "Leg 1")
+    plan = score_plan([good_leg, score_venue(venue(no_photo_reason="no photo"), "wheelchair")])
+    assert plan.percent == good_leg.percent
+    assert plan.sure_percent < good_leg.sure_percent
+
+
+def test_the_plan_names_its_weakest_part_and_keeps_the_breakdown():
+    weak = score_leg(leg(piece(length_m=100, extra_m=100, name="Silver Street")), "Leg 2")
+    parts = [score_leg(leg(piece()), "Leg 1"), weak, score_venue(venue(no_photo_reason="no photo"), "wheelchair")]
+    plan = score_plan(parts)
+    assert plan.parts == parts
+    assert plan.reasons[0].startswith("Weakest part: Leg 2 (50%)")
+    assert any("Fake Café: not known" in r for r in plan.reasons)
+
+
+def test_when_two_parts_are_equally_weak_the_earlier_one_is_named():
+    # Leg 2 can only be reached by doing leg 1, so the first problem of the day is the one to fix.
+    plan = score_plan([score_leg(leg(piece(extra_m=100)), "Leg 1"), score_leg(leg(piece(extra_m=100)), "Leg 2")])
+    assert plan.reasons[0].startswith("Weakest part: Leg 1")

@@ -25,12 +25,6 @@ class Stop(BaseModel):
     arrive: str  # "HH:MM"
 
 
-class Score(BaseModel):
-    percent: int = Field(ge=0, le=100)  # how accessible the plan is for this profile
-    sure_percent: int = Field(ge=0, le=100)  # how sure we are (unknowns lower this, not the score)
-    reasons: list[str]
-
-
 class ScorePart(BaseModel):
     """Feature 8: the score of one part of the day (a leg, a venue, or the whole-day checks), from scoring.py."""
     kind: Literal["leg", "venue", "day"]
@@ -38,6 +32,13 @@ class ScorePart(BaseModel):
     percent: int | None = Field(ge=0, le=100)  # None = not known (no data), never counted as good or bad
     sure_percent: int = Field(ge=0, le=100)
     reasons: list[str]
+
+
+class Score(BaseModel):
+    percent: int = Field(ge=0, le=100)  # how accessible the plan is for this profile
+    sure_percent: int = Field(ge=0, le=100)  # how sure we are (unknowns lower this, not the score)
+    reasons: list[str]
+    parts: list[ScorePart] = []  # feature 8: the breakdown, in the order of the day (empty in the fake plan)
 
 
 class Plan(BaseModel):
