@@ -1,9 +1,12 @@
 import 'leaflet/dist/leaflet.css'
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet'
+import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip } from 'react-leaflet'
+import { GRADES } from '../grades'
 import type { Plan } from '../services/plan/types'
+import { RouteKey } from './RouteKey'
 import { StartMarker } from './StartPicker'
 
-// The route line and numbered stops on an OpenStreetMap map.
+// The route, piece by piece in the pattern of its grade (✅ / 🟡 / ⚪, decided by the back end), and the
+// numbered stops, on an OpenStreetMap map, with a key in words underneath.
 // Circle markers are used instead of Leaflet's pin images, which often go missing in Vite builds.
 export function PlanMap({ plan }: { plan: Plan }) {
   const points: [number, number][] = [plan.start, ...plan.route, ...plan.stops.map((s): [number, number] => [s.lat, s.lon])]
@@ -22,7 +25,33 @@ export function PlanMap({ plan }: { plan: Plan }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <Polyline positions={plan.route} pathOptions={{ color: '#0b57d0', weight: 6, opacity: 0.8 }} />
+        {/* A white edge under every piece, so the dashes stand out from the streets behind. */}
+        {plan.route_pieces.map((piece, i) => (
+          <Polyline key={`edge-${i}`} positions={piece.line} pathOptions={{ color: '#ffffff', weight: 10, opacity: 0.9 }} interactive={false} />
+        ))}
+        {plan.route_pieces.map((piece, i) => {
+          const grade = GRADES[piece.grade]
+          return (
+            <Polyline
+              key={`piece-${i}`}
+              positions={piece.line}
+              pathOptions={{ color: grade.color, weight: 6, dashArray: grade.dash, lineCap: grade.dash ? 'butt' : 'round' }}
+            >
+              <Popup>
+                <strong>{piece.name}</strong> (leg {piece.leg})
+                <br />
+                {grade.icon} {grade.label}
+                {piece.notes.length > 0 && (
+                  <ul className="piece-notes">
+                    {piece.notes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                )}
+              </Popup>
+            </Polyline>
+          )
+        })}
         <StartMarker at={plan.start} />
         {plan.stops.map((stop, i) => (
           <CircleMarker
@@ -37,6 +66,7 @@ export function PlanMap({ plan }: { plan: Plan }) {
           </CircleMarker>
         ))}
       </MapContainer>
+      <RouteKey />
     </section>
   )
 }

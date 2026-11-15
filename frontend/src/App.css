@@ -256,3 +256,40 @@
   cursor: pointer;
   color: var(--muted);
 }
+
+/* Feature 10: the key under the map. */
+.route-key h3 {
+  font-size: 16px;
+  margin: 10px 0 4px;
+}
+
+.route-key ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.route-key li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.route-key-line {
+  flex: none;
+  width: 48px;
+  height: 12px;
+}
+
+.route-key-tip {
+  color: var(--muted);
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+
+.piece-notes {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
