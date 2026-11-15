@@ -9,6 +9,7 @@ export type PlanRequest = {
 }
 
 export type Stop = {
+  venue_id: string // which venue, so the page can open its details
   name: string
   kind: string
   lat: number
@@ -26,6 +27,7 @@ export type ScorePart = {
   sure_percent: number
   reasons: string[]
   band: Band | null
+  venue_id: string | null // the venue, for a venue part; null for a leg or the whole day
 }
 
 export type Score = {
@@ -36,12 +38,25 @@ export type Score = {
   parts: ScorePart[] // the breakdown, in the order of the day
 }
 
+// How sure we are about a piece of the route: ✅ / 🟡 / ⚪, decided only in router/grading.py.
+export type Grade = 'confirmed' | 'likely' | 'unknown'
+
+// One piece of a plan's route, for colouring the map by grade.
+export type MapPiece = {
+  leg: number // which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
+  line: [number, number][] // [lat, lon] points, in walking order
+  name: string
+  grade: Grade
+  notes: string[] // why it isn't confirmed (empty if it is)
+}
+
 export type Plan = {
   profile: Profile
   request_text: string
   start: [number, number] // [lat, lon] where the day starts
   stops: Stop[]
   route: [number, number][] // [lat, lon] points of the route line, in order
+  route_pieces: MapPiece[] // the same route, piece by piece
   score: Score
 }
 

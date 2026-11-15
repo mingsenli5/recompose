@@ -19,6 +19,7 @@ class PlanRequest(BaseModel):
 
 
 class Stop(BaseModel):
+    venue_id: str  # feature 10: which venue, so the page can open its details
     name: str
     kind: str  # e.g. "cafe", "library", "station"
     lat: float
@@ -37,6 +38,7 @@ class ScorePart(BaseModel):
     sure_percent: int = Field(ge=0, le=100)
     reasons: list[str]
     band: Band | None  # None when not known
+    venue_id: str | None = None  # feature 10: the venue, for a venue part; None for a leg or the whole day
 
 
 class Score(BaseModel):
@@ -53,6 +55,7 @@ class Plan(BaseModel):
     start: tuple[float, float]  # (lat, lon) where the day starts
     stops: list[Stop]
     route: list[tuple[float, float]]  # (lat, lon) points of the route line, in order
+    route_pieces: list["MapPiece"]  # feature 10: the same route, piece by piece, to colour it by grade
     score: Score
 
 
@@ -99,6 +102,15 @@ class RoutePiece(BaseModel):
     extra_m: float  # extra metres for anything hard here, for this profile (0 = nothing hard)
     cannot_use: list[str]  # what this profile can't use here, e.g. "slope over 1 in 12 (10%)"
                            # (only ever on the least-steep fallback route)
+
+
+class MapPiece(BaseModel):
+    """Feature 10: one piece of a plan's route, for the map. The grade comes from router/grading.py."""
+    leg: int  # which leg of the day (1 = from the start to the first stop), as in the score's "Leg 1"
+    line: list[tuple[float, float]]  # (lat, lon) points, in walking order
+    name: str
+    grade: Grade
+    notes: list[str]  # why it isn't confirmed (empty if it is)
 
 
 class RouteSummary(BaseModel):

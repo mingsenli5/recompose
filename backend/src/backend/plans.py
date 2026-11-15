@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import networkx as nx
 
 from backend.router.route import plan_route
-from backend.schemas import Plan, Profile, Route, Score, Stop, Venue
+from backend.schemas import MapPiece, Plan, Profile, Route, Score, Stop, Venue
 from backend.scoring import score_day, score_leg, score_plan, score_venue
 from backend.venues import Places
 
@@ -45,5 +45,9 @@ def build_plan(network: nx.MultiDiGraph, places: Places, profile: Profile, venue
 def to_plan(plan: BuiltPlan, profile: Profile, text: str, arrive: list[str] | None = None) -> Plan:
     """The plan as the page gets it. arrive: a time for each stop, or None (not worked out yet: feature 22)."""
     times = arrive or [None] * len(plan.venues)
-    stops = [Stop(name=v.name, kind=v.type, lat=v.lat, lon=v.lon, arrive=t) for v, t in zip(plan.venues, times)]
-    return Plan(profile=profile, request_text=text, start=plan.start, stops=stops, route=plan.line(), score=plan.score)
+    stops = [Stop(venue_id=v.id, name=v.name, kind=v.type, lat=v.lat, lon=v.lon, arrive=t)
+             for v, t in zip(plan.venues, times)]
+    pieces = [MapPiece(leg=i, line=p.line, name=p.name, grade=p.grade, notes=p.notes)
+              for i, leg in enumerate(plan.legs, start=1) for p in leg.pieces]
+    return Plan(profile=profile, request_text=text, start=plan.start, stops=stops, route=plan.line(),
+                route_pieces=pieces, score=plan.score)

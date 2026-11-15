@@ -3,7 +3,7 @@ Small fake network and venues, made up here; no files or internet needed."""
 
 import networkx as nx
 
-from backend.plans import build_plan
+from backend.plans import build_plan, to_plan
 from backend.schemas import CHECKLIST_ITEMS, Checklist, ChecklistAnswer, Facility, Venue
 from backend.venues import Places
 
@@ -69,3 +69,20 @@ def test_a_one_stop_plan_at_a_venue_we_have_no_photo_of_is_scored_from_its_walk_
     venue = [p for p in plan.score.parts if p.kind == "venue"][0]
     assert venue.percent is None
     assert plan.score.percent is not None  # from the leg and the whole day; the venue lowers how sure
+
+
+# ---- Feature 10: what the page needs to colour the route by grade and open a venue's details.
+
+def test_the_page_gets_every_route_piece_with_its_grade_and_leg_in_walking_order():
+    built = build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME)
+    plan = to_plan(built, "wheelchair", "coffee")
+    expected = [(i, p.line, p.grade, p.name, p.notes) for i, leg in enumerate(built.legs, start=1) for p in leg.pieces]
+    assert [(p.leg, p.line, p.grade, p.name, p.notes) for p in plan.route_pieces] == expected
+    assert [p.leg for p in plan.route_pieces] == [1, 2, 3]  # the fake network has one piece per leg
+
+
+def test_each_stop_and_each_venue_part_of_the_score_says_which_venue_it_is():
+    plan = to_plan(build_plan(fake_network(), PLACES, "wheelchair", VENUES, HOME), "wheelchair", "coffee")
+    assert [s.venue_id for s in plan.stops] == ["venue-0", "venue-1", "venue-2"]
+    assert [p.venue_id for p in plan.score.parts if p.kind == "venue"] == ["venue-0", "venue-1", "venue-2"]
+    assert all(p.venue_id is None for p in plan.score.parts if p.kind != "venue")

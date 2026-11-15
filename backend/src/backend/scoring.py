@@ -39,7 +39,7 @@ def score_venue(venue: Venue, profile: Profile) -> ScorePart:
     item that matters to this profile and is answered "no"."""
     if venue.checklist is None:
         why = venue.no_photo_reason or "no checklist yet"
-        return ScorePart(kind="venue", name=venue.name, percent=None, sure_percent=0,
+        return ScorePart(kind="venue", name=venue.name, venue_id=venue.id, percent=None, sure_percent=0,
                          reasons=[f"Not known: {why}"], band=None)
 
     answers = venue.checklist.answers
@@ -61,7 +61,7 @@ def score_venue(venue: Venue, profile: Profile) -> ScorePart:
     known_points = sum(pts for item, pts in matters.items() if item not in unknown)
     sure = known_points / sum(matters.values()) * SURE_FACTOR[checker]
     percent = max(0, 100 - sum(problems.values()))
-    return ScorePart(kind="venue", name=venue.name, percent=percent,
+    return ScorePart(kind="venue", name=venue.name, venue_id=venue.id, percent=percent,
                      sure_percent=round(sure * 100), reasons=reasons, band=band(percent))
 
 
