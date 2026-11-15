@@ -71,6 +71,14 @@ def load_places(venues_file: Path = VENUES_FILE, facilities_file: Path = RAW_FAC
     return Places(venues, facilities)
 
 
+VENUES_DIR = VENUES_FILE.parent  # each venue's photos are in VENUES_DIR/<id>/
+
+
+def get_venues_dir() -> Path:
+    """Where the venue folders are, for serving photos (feature 10). Tests swap in a folder of their own."""
+    return VENUES_DIR
+
+
 @cache
 def get_places() -> Places:
     """The venues and facilities for the API, read on the first request and then kept.

@@ -2,15 +2,19 @@
 
     GET  /api/venues                    every venue (optionally of one type), for map pins
     GET  /api/venues/near               venues within a distance of a point, nearest first
+    GET  /api/venues/{id}               one venue, with its photos' credits and checklist (feature 10)
+    GET  /api/venues/{id}/photos/{file} one of its photos, only if photos.json lists it (feature 10)
     POST /api/facilities/near-route     benches / toilets within a distance of a route line
 """
 
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
 
 from backend.schemas import FacilityNearby, NearRouteRequest, Venue, VenueNearby, VenueType
-from backend.venues import Places, facilities_near_route, find_venues, get_places
+from backend.venues import Places, facilities_near_route, find_venues, get_places, get_venues_dir
 
 router = APIRouter(prefix="/api")
 PlacesDep = Annotated[Places, Depends(get_places)]
@@ -28,6 +32,30 @@ def venues_near(places: PlacesDep, lat: float, lon: float,
     """e.g. /api/venues/near?lat=54.7733&lon=-1.5763&within_m=300&type=cafe"""
     found = find_venues(places, (lat, lon), within_m, type)
     return [VenueNearby(venue=v, distance_m=d) for v, d in found]
+
+
+# These two must stay below /venues/near, or FastAPI would read "near" as a venue id.
+
+def venue_by_id(places: Places, venue_id: str) -> Venue:
+    venue = next((v for v in places.venues if v.id == venue_id), None)
+    if venue is None:
+        raise HTTPException(status_code=404, detail=f"We don't have a venue called {venue_id}.")
+    return venue
+
+
+@router.get("/venues/{venue_id}")
+def one_venue(places: PlacesDep, venue_id: str) -> Venue:
+    return venue_by_id(places, venue_id)
+
+
+@router.get("/venues/{venue_id}/photos/{file}")
+def venue_photo(places: PlacesDep, venues_dir: Annotated[Path, Depends(get_venues_dir)],
+                venue_id: str, file: str) -> FileResponse:
+    """Only a file the venue's photos.json lists is sent, so nothing else in the folder can be asked for."""
+    venue = venue_by_id(places, venue_id)
+    if file not in [photo.file for photo in venue.photos]:
+        raise HTTPException(status_code=404, detail=f"{venue.name} has no photo called {file}.")
+    return FileResponse(venues_dir / venue.id / file)
 
 
 @router.post("/facilities/near-route")
