@@ -26,3 +26,10 @@ def test_what_is_left_is_listed_with_what_to_do():
     assert left == ["no-photo: no photo, and no no_photo.txt saying why",
                     "no-checklist: has photos but no checklist (run backend.venues_seed no-checklist)",
                     "unchecked: checklist not checked by the team yet (0 problem box(es) to check)"]
+
+
+def test_an_ai_review_counts_as_checked_and_its_changes_are_labelled():
+    from backend.schemas import AI_REVIEWER
+    reviewed = checklist(AI_REVIEWER)
+    reviewed.answers["quiet"].by = "ai_review"
+    assert still_to_do([venue("a", photos=[PHOTO], checklist=reviewed)]) == []

@@ -1,12 +1,12 @@
 {
  "answers": {
   "step_free_entrance": {
-   "answer": "no",
-   "reason": "The main building entrance has a flight of stone steps without a ramp.",
+   "answer": "cant_tell",
+   "reason": "The Great Hall entrance has steps with no ramp or handrail, but other doors in the courtyard are at ground level; it isn't clear which are public entrances.",
    "photos": [
     "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "wide_doorway": {
    "answer": "yes",
@@ -27,12 +27,12 @@
    "by": "ai"
   },
   "ramp_or_lift": {
-   "answer": "no",
-   "reason": "There is a level change at the main entrance steps without a ramp or lift provided.",
+   "answer": "cant_tell",
+   "reason": "No ramp or lift at the Great Hall steps, but one entrance doesn't show the castle has none.",
    "photos": [
     "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "level_floor": {
    "answer": "no",
@@ -66,12 +66,12 @@
    "by": "ai"
   },
   "seats_with_armrests": {
-   "answer": "no",
-   "reason": "The visible picnic benches have no backrests or armrests.",
+   "answer": "cant_tell",
+   "reason": "Only outdoor picnic benches are shown; seats indoors aren't.",
    "photos": [
     "entrance-to-bishop-bek-s-great-hall-durham-castle-geograph-org-uk-4516834.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "lowered_counter": {
    "answer": "not_shown",
@@ -168,5 +168,5 @@
   }
  ],
  "model": "gemini-3.5-flash",
- "checked_by": null
+ "checked_by": "Claude Code (AI review)"
 }

@@ -1,22 +1,22 @@
 {
  "answers": {
   "step_free_entrance": {
-   "answer": "yes",
-   "reason": "The pathways leading to the building entrances in photos 1 and 2 are level with step-free access.",
+   "answer": "cant_tell",
+   "reason": "The arched door is half-hidden by bushes and its threshold isn't visible.",
    "photos": [
     "crook-hall-durham-geograph-org-uk-7607548.jpg",
     "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "wide_doorway": {
-   "answer": "yes",
-   "reason": "The entrance doorways visible in photos 1 and 2 appear wide enough to accommodate a wheelchair.",
+   "answer": "cant_tell",
+   "reason": "The arched door is half-hidden by bushes; its width can't be judged.",
    "photos": [
     "crook-hall-durham-geograph-org-uk-7607548.jpg",
     "the-garden-front-of-crook-hall-durham-geograph-org-uk-7607539.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "easy_door": {
    "answer": "cant_tell",
@@ -63,12 +63,12 @@
    "by": "ai"
   },
   "seats_with_armrests": {
-   "answer": "yes",
-   "reason": "The wooden benches visible in photo 3 are equipped with armrests.",
+   "answer": "cant_tell",
+   "reason": "The garden benches are too small in the photo to see armrests.",
    "photos": [
     "pond-in-crook-hall-gardens-geograph-org-uk-8296207.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "lowered_counter": {
    "answer": "not_shown",
@@ -124,5 +124,5 @@
  },
  "problems": [],
  "model": "gemini-3.5-flash",
- "checked_by": null
+ "checked_by": "Claude Code (AI review)"
 }

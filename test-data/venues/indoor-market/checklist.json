@@ -66,20 +66,20 @@
    "by": "ai"
   },
   "seating": {
-   "answer": "yes",
-   "reason": "An armchair is visible in one of the stall areas.",
+   "answer": "cant_tell",
+   "reason": "The armchair shown belongs to a stall; public seating isn't shown.",
    "photos": [
     "bookwyrm-bookshop.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "seats_with_armrests": {
-   "answer": "yes",
-   "reason": "The visible armchair features armrests.",
+   "answer": "cant_tell",
+   "reason": "The armchair shown belongs to a stall; public seating isn't shown.",
    "photos": [
     "bookwyrm-bookshop.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "lowered_counter": {
    "answer": "cant_tell",
@@ -148,5 +148,5 @@
  },
  "problems": [],
  "model": "gemini-3.5-flash",
- "checked_by": null
+ "checked_by": "Claude Code (AI review)"
 }

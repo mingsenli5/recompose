@@ -129,7 +129,10 @@ CHECKLIST_ITEMS: tuple[str, ...] = ChecklistItem.__args__
 # yes = clearly fine; no = clearly a problem; cant_tell = shown, but a photo can't prove it
 # (e.g. Braille, how heavy a door is, lighting with the lights off); not_shown = no photo shows it.
 Answer = Literal["yes", "no", "cant_tell", "not_shown"]
-FilledBy = Literal["ai", "team"]  # "team" = a person set or changed it while checking
+# "ai" = Gemini filled it; "ai_review" = a second AI (Claude Code) changed it while checking;
+# "team" = a person set or changed it while checking.
+FilledBy = Literal["ai", "ai_review", "team"]
+AI_REVIEWER = "Claude Code (AI review)"  # checked_by when the check was an AI review, not a person
 
 
 class ChecklistAnswer(BaseModel):
@@ -161,7 +164,7 @@ class Checklist(BaseModel):
     answers: dict[ChecklistItem, ChecklistAnswer]
     problems: list[Problem] = []
     model: str  # which Gemini filled it, e.g. "gemini-3.5-flash"
-    checked_by: str | None = None  # None = not checked by the team yet
+    checked_by: str | None = None  # None = not checked yet; AI_REVIEWER = checked by an AI, not a person
 
     @field_validator("answers")
     @classmethod

@@ -1,12 +1,12 @@
 {
  "answers": {
   "step_free_entrance": {
-   "answer": "yes",
-   "reason": "The pedestrian street walkway has level, step-free access.",
+   "answer": "cant_tell",
+   "reason": "The photo shows the level street outside, not the shop's own door.",
    "photos": [
     "durham-bishopsgate-geograph-org-uk-6216328.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "wide_doorway": {
    "answer": "not_shown",
@@ -27,12 +27,12 @@
    "by": "ai"
   },
   "level_floor": {
-   "answer": "yes",
-   "reason": "The paved walkway is flat and level without steps or steep slopes.",
+   "answer": "not_shown",
+   "reason": "Only the street outside is shown, not the shop floor.",
    "photos": [
     "durham-bishopsgate-geograph-org-uk-6216328.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "handrails": {
    "answer": "not_shown",
@@ -47,12 +47,12 @@
    "by": "ai"
   },
   "seating": {
-   "answer": "no",
-   "reason": "There are no benches or seating areas visible along the pedestrian walkway.",
+   "answer": "not_shown",
+   "reason": "Only the street outside is shown, not the inside of the shop.",
    "photos": [
     "durham-bishopsgate-geograph-org-uk-6216328.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "seats_with_armrests": {
    "answer": "not_shown",
@@ -111,5 +111,5 @@
  },
  "problems": [],
  "model": "gemini-3.5-flash",
- "checked_by": null
+ "checked_by": "Claude Code (AI review)"
 }

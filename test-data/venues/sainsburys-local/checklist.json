@@ -1,20 +1,20 @@
 {
  "answers": {
   "step_free_entrance": {
-   "answer": "yes",
-   "reason": "The entrance from the sidewalk into the store appears level with no steps.",
+   "answer": "cant_tell",
+   "reason": "A blurry 2009 photo from across the road; the threshold can't be seen.",
    "photos": [
     "sainsbury-s-sunderland-road-gilsgate-durham-geograph-org-uk-1586819.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "wide_doorway": {
-   "answer": "yes",
-   "reason": "The entrance doorway appears wide enough for a wheelchair user.",
+   "answer": "cant_tell",
+   "reason": "A blurry 2009 photo from across the road; the door can't be made out.",
    "photos": [
     "sainsbury-s-sunderland-road-gilsgate-durham-geograph-org-uk-1586819.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "easy_door": {
    "answer": "cant_tell",
@@ -115,5 +115,5 @@
  },
  "problems": [],
  "model": "gemini-3.5-flash",
- "checked_by": null
+ "checked_by": "Claude Code (AI review)"
 }

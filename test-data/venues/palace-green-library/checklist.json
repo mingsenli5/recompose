@@ -17,12 +17,12 @@
    "by": "ai"
   },
   "easy_door": {
-   "answer": "yes",
-   "reason": "Photo 1 shows automatic sliding glass doors at the entrance.",
+   "answer": "cant_tell",
+   "reason": "Glass doors inside the entrance arch; nothing in the photo shows they open automatically.",
    "photos": [
     "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "ramp_or_lift": {
    "answer": "not_shown",
@@ -39,12 +39,12 @@
    "by": "ai"
   },
   "handrails": {
-   "answer": "no",
-   "reason": "Photo 3 shows steps leading up to an entrance door without any handrails.",
+   "answer": "cant_tell",
+   "reason": "Only a side door has steps (without handrails); the main entrance in photo 1 is level.",
    "photos": [
     "palace-green-library-2-durham.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "accessible_toilet": {
    "answer": "not_shown",
@@ -107,13 +107,13 @@
    "by": "ai"
   },
   "tactile_paving": {
-   "answer": "no",
-   "reason": "The paved grounds shown in Photos 1 and 2 lack tactile paving.",
+   "answer": "not_shown",
+   "reason": "No crossings or outdoor steps at the main entrance are shown.",
    "photos": [
     "entrance-to-palace-green-library-durham-geograph-org-uk-8393660.jpg",
     "palace-green-library-durham.jpg"
    ],
-   "by": "ai"
+   "by": "ai_review"
   },
   "quiet": {
    "answer": "cant_tell",
@@ -126,24 +126,7 @@
    "by": "ai"
   }
  },
- "problems": [
-  {
-   "photo": "palace-green-library-2-durham.jpg",
-   "label": "Steps to entrance without a ramp or handrail",
-   "affects": [
-    "wheelchair",
-    "walking_limited_energy",
-    "blind_low_vision"
-   ],
-   "box": [
-    924,
-    349,
-    936,
-    436
-   ],
-   "by": "ai"
-  }
- ],
+ "problems": [],
  "model": "gemini-3.5-flash",
- "checked_by": null
+ "checked_by": "Claude Code (AI review)"
 }
