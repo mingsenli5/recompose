@@ -4,7 +4,7 @@ import { Marker } from 'react-leaflet'
 import { facePicture } from '../avatars/face'
 import type { Profile } from '../services/plan/types'
 
-const CIRCLE = 46 // the circle's width, in pixels
+const CIRCLE = 56 // the circle's width, in pixels
 const POINTER = 9 // the triangle's height under it
 const GAP = 15 // from the triangle's tip down to the middle of the dot (the dot's edge is 12.5 from its middle)
 
