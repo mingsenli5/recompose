@@ -1,6 +1,6 @@
 # Recompose
 
-A day planner for disabled people in Durham. Tell it what you want to do in plain English, and it will create a day and a route to meet your access requirements, tells you honestly whether you can manage it, and suggests an easier day when you can't.
+A day planner for disabled people in Durham. Tell it what you want to do in plain English, and it will create a day and a route to meet your access requirements, tell you honestly whether you can manage it, and suggest an easier day when you can't.
 
 ![Recompose's header above four 3D figurines: a wheelchair user, a person with a walking stick, a person with a white cane, and a person wearing ear defenders](docs/images/cover.jpg)
 
